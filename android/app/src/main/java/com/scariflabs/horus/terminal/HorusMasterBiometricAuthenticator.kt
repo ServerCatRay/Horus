@@ -31,6 +31,7 @@ internal class HorusMasterBiometricAuthenticator(context: Context) {
 
   /** Recreates an invalidated biometric key after the owner has authenticated with the password. */
   fun refreshAfterPasswordAuthentication() {
+    if (canAuthenticate() != BiometricManager.BIOMETRIC_SUCCESS) return
     val keyStore = KeyStore.getInstance(ANDROID_KEY_STORE).apply { load(null) }
     keyStore.deleteEntry(KEY_ALIAS)
     createKey()
