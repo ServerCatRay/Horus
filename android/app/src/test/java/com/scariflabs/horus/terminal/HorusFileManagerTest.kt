@@ -48,6 +48,25 @@ class HorusFileManagerTest {
   }
 
   @Test
+  fun refusesCopyingOrMovingDirectoryIntoItself() {
+    val tree = Files.createDirectory(workspace.resolve("tree"))
+    Files.writeString(tree.resolve("notes.txt"), "safe")
+    val child = Files.createDirectory(tree.resolve("child"))
+
+    assertTrue(
+      manager.perform("copy", "workspace", listOf("tree"), "workspace", listOf("tree"), null)
+        is HorusFileManager.Outcome.Failure,
+    )
+    assertTrue(
+      manager.perform("move", "workspace", listOf("tree"), "workspace", listOf("tree", "child"), null)
+        is HorusFileManager.Outcome.Failure,
+    )
+    assertTrue(Files.isRegularFile(tree.resolve("notes.txt")))
+    assertTrue(Files.isDirectory(child))
+    assertFalse(Files.exists(child.resolve("tree")))
+  }
+
+  @Test
   fun rejectsTraversalAndSymbolicLinks() {
     assertTrue(manager.perform("create_file", "workspace", listOf("..", "escape"), null, null, null) is HorusFileManager.Outcome.Failure)
     val outside = Files.createTempFile(root, "outside", ".txt")
