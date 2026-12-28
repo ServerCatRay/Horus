@@ -39,7 +39,8 @@ class HorusBrowserActivity : Activity() {
   private lateinit var handBackButton: Button
   private lateinit var workspaceControlDir: File
   private lateinit var agentHomeControlDirs: List<File>
-  private lateinit var devtoolsFiles: List<File>
+  private var devtoolsFiles: List<File> = emptyList()
+  private var storageReady = false
   private lateinit var commandFile: File
   private lateinit var statusFile: File
   private var userHasControl = false
@@ -69,6 +70,7 @@ class HorusBrowserActivity : Activity() {
     devtoolsFiles = agentHomeControlDirs.map { File(it, DEVTOOLS_FILE_NAME) }
     commandFile = File(workspaceControlDir, COMMAND_FILE_NAME)
     statusFile = File(workspaceControlDir, STATUS_FILE_NAME)
+    storageReady = true
     installAgentMcpScript()
 
     val root = LinearLayout(this).apply {
@@ -183,7 +185,6 @@ class HorusBrowserActivity : Activity() {
 
     val initial = intent.getStringExtra(EXTRA_INITIAL_URL).orEmpty()
     if (initial.isNotBlank()) loadAddress(initial)
-    handler.post(commandWatcher)
   }
 
   private fun installAgentMcpScript() {
@@ -209,6 +210,8 @@ class HorusBrowserActivity : Activity() {
           file.writeText(socketName, Charsets.US_ASCII)
         }
         writeStatus("agent")
+        handler.removeCallbacks(commandWatcher)
+        handler.post(commandWatcher)
         Toast.makeText(this, "Control del agente habilitado para esta sesión", Toast.LENGTH_SHORT).show()
       } catch (error: Exception) {
         WebView.setWebContentsDebuggingEnabled(false)
@@ -218,6 +221,7 @@ class HorusBrowserActivity : Activity() {
       }
     } else {
       WebView.setWebContentsDebuggingEnabled(false)
+      handler.removeCallbacks(commandWatcher)
       devtoolsFiles.forEach { it.delete() }
       writeStatus("disabled")
       handBackButton.visibility = View.GONE
@@ -283,8 +287,10 @@ class HorusBrowserActivity : Activity() {
   override fun onDestroy() {
     handler.removeCallbacks(commandWatcher)
     WebView.setWebContentsDebuggingEnabled(false)
-    devtoolsFiles.forEach { runCatching { it.delete() } }
-    writeStatus("dismissed")
+    if (storageReady) {
+      devtoolsFiles.forEach { runCatching { it.delete() } }
+      writeStatus("dismissed")
+    }
     webView?.apply {
       stopLoading()
       loadUrl("about:blank")
