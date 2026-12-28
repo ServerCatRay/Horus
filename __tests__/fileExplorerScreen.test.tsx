@@ -5,6 +5,11 @@ import {BackHandler} from 'react-native';
 import {FileExplorerScreen} from '../src/ui/FileExplorerScreen';
 import {BrandHeader} from '../src/ui/brand';
 import {exportGuestDirectory, listGuestDirectory, readGuestTextFile} from '../src/files/fileExplorer';
+import {performHorusFileOperation} from '../src/files/horusFileOperations';
+
+jest.mock('../src/files/horusFileOperations', () => ({
+  performHorusFileOperation: jest.fn(async () => undefined),
+}));
 
 jest.mock('../src/files/fileExplorer', () => ({
   listGuestDirectory: jest.fn(async (_root: string, path: readonly string[]) => ({
@@ -141,6 +146,43 @@ describe('FileExplorerScreen', () => {
       await Promise.resolve();
     });
     expect(subscriptions.every(subscription => subscription.remove.mock.calls.length > 0)).toBe(true);
+  });
+
+  test('copies an item from HOME into a folder under WORKSPACE', async () => {
+    let renderer: ReactTestRenderer.ReactTestRenderer | undefined;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(<FileExplorerScreen onBack={() => undefined} />);
+      for (let index = 0; index < 8; index += 1) await Promise.resolve();
+    });
+
+    await ReactTestRenderer.act(async () => {
+      renderer?.root.findByProps({testID: 'file-entry-manage'}).props.onPress();
+    });
+    await ReactTestRenderer.act(async () => {
+      renderer?.root.findByProps({testID: 'file-operation-copy'}).props.onPress();
+    });
+    await ReactTestRenderer.act(async () => {
+      renderer?.root.findByType(TextInput).props.onChangeText('projects/archive');
+      renderer?.root.findByProps({testID: 'file-operation-destination-workspace'}).props.onPress();
+    });
+    expect(renderer?.root.findByProps({testID: 'file-operation-destination-workspace'}).props.accessibilityState.selected).toBe(true);
+
+    await ReactTestRenderer.act(async () => {
+      renderer?.root.findByProps({testID: 'file-operation-confirm'}).props.onPress();
+      for (let index = 0; index < 8; index += 1) await Promise.resolve();
+    });
+    expect(performHorusFileOperation).toHaveBeenCalledWith({
+      operation: 'copy',
+      root: 'home',
+      path: ['projects'],
+      destinationRoot: 'workspace',
+      destinationPath: ['projects', 'archive'],
+    });
+
+    await ReactTestRenderer.act(async () => {
+      renderer?.unmount();
+      await Promise.resolve();
+    });
   });
 
   test('says a file could not be read rather than blaming the folder', async () => {
