@@ -29,6 +29,8 @@ Implementado en el repositorio:
 - `HorusMasterBiometricAuthenticator.kt`: crea una clave HMAC por operación en Android Keystore, vinculada a autenticación biométrica fuerte; Android no entrega datos biométricos a HORUS.
 - `HorusMasterGate.kt`: exige la palabra clave como token separado, valida el perfil, exige confirmación explícita de reclamación cuando no hay propietario y acepta autenticación biométrica verificada o contraseña a través de `PasswordGate`.
 - `HorusDeviceModule.kt`: expone solicitud, consulta, revocación y configuración de duración; la duración se guarda en preferencias privadas y se aplica a la siguiente concesión.
+- `HorusMasterRuntime.kt`: comparte una única instancia del gate entre el módulo React Native y el servicio Android, dentro del proceso principal.
+- `HorusMasterForegroundService.kt`: mantiene una concesión ya autorizada mientras HORUS está en segundo plano, con notificación persistente y acción **DESACTIVAR**. No concede permisos ni restaura autorizaciones; al destruirse revoca el gate.
 - `src/profile/profileStore.ts`: expone `getHorusMasterDuration()` y `setHorusMasterDuration()` para que la interfaz de propietario permita configurar la caducidad.
 - `src/profile/profileStore.ts`: puente TypeScript hacia el módulo nativo.
 - `HorusMasterGateTest.kt` y `__tests__/horusMaster.test.ts`: pruebas de lógica para disparador, autenticación, propietario, expiración y revocación.
@@ -38,10 +40,10 @@ Implementado en el repositorio:
 **HORUS-MASTER todavía no está habilitado para ejecutar operaciones administrativas privilegiadas.**
 
 1. El nuevo registro usa HMAC-SHA256 con clave Android Keystore y rechaza los registros antiguos sin firma. No existe todavía una recuperación segura de una instalación cuyo registro o clave se haya perdido; en ese caso se bloquea, no se permite reclamar de nuevo.
-2. La concesión nativa usa la duración que el propietario haya configurado: cero (valor inicial) significa sin caducidad temporal; también se admiten valores entre 1 minuto y 365 días. La concesión desaparece al morir el proceso. La app ya solicita revocación al bloquear y al cerrar sesión/cambiar de perfil; aún falta probar esos recorridos en Android.
+2. La concesión nativa usa la duración que el propietario haya configurado: cero (valor inicial) significa sin caducidad temporal; también se admiten valores entre 1 minuto y 365 días. El servicio en primer plano mantiene el proceso principal mientras Android lo permita y muestra una notificación persistente con acción **DESACTIVAR**. La concesión desaparece al morir el proceso, forzar la detención o reiniciar el dispositivo. El servicio no es sticky y no se inicia al arrancar el teléfono. La app ya solicita revocación al bloquear y al cerrar sesión/cambiar de perfil; aún falta probar esos recorridos en Android.
 3. No hay todavía operaciones administrativas del runtime conectadas a una comprobación obligatoria de `HorusMasterGate.isActive()`. La mera existencia de la API no protege una operación que no la consulte.
 4. El texto `HORUS-MASTER` aún no está conectado al flujo de mensajes de un agente conversacional de la app; el puente nativo está disponible para esa integración, pero no existe una pantalla de chat HORUS que lo invoque.
-5. Las pruebas Kotlin añadidas no se han ejecutado en un entorno Gradle/Android; falta compilar y verificar el módulo React Native.
+5. Las pruebas Kotlin añadidas no se han ejecutado en un entorno Gradle/Android; falta validar el servicio y el módulo React Native en CI/dispositivo. La notificación requiere que las notificaciones de HORUS estén permitidas; si están desactivadas, la solicitud revoca la concesión y devuelve `notifications_required`.
 6. La confirmación explícita de propiedad se solicita mediante un diálogo Android nativo. La biometría puede usar huella u otro método fuerte admitido por el dispositivo; Android decide el sensor y HORUS no puede forzar exclusivamente el lector de huellas. Falta probarlo en dispositivo y revisar el ciclo completo con el futuro chat/agente. La recuperación de instalaciones bloqueadas por pérdida de clave sigue pendiente.
 7. La configuración de duración ya está disponible en el puente nativo/TypeScript y en Ajustes; la sección solo se muestra al perfil que coincide con el propietario firmado.
 
@@ -49,8 +51,8 @@ Por tanto, el gate nativo es una primera implementación técnica, **no una gara
 
 ## Siguiente integración
 
-1. Ejecutar y revisar las pruebas TypeScript/React Native y Kotlin del gate, incluida la nueva pantalla de caducidad.
-2. Probar en dispositivo la reclamación, autenticación biométrica, fallback de contraseña y revocación.
+1. Añadir y ejecutar pruebas de ciclo de vida del servicio: arranque con gate activo, rechazo sin gate, acción de notificación, expiración, bloqueo, logout y destrucción del servicio.
+2. Probar en dispositivo la reclamación, autenticación biométrica, fallback de contraseña, notificación persistente y revocación desde la notificación.
 3. Conectar revocación al ciclo de vida real de autenticación y bloqueo de HORUS.
 4. Envolver cada operación administrativa nativa con comprobación del gate; denegar por defecto.
 5. Añadir auditoría de acciones, confirmación para cambios irreversibles y pruebas de llamadas directas al módulo.
