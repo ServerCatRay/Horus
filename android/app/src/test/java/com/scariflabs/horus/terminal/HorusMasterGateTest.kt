@@ -6,20 +6,21 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HorusMasterGateTest {
-  private class MapValues : ProfileKeyValues {
-    val values = mutableMapOf<String, Any>()
-    override fun string(key: String): String? = values[key] as? String
-    override fun int(key: String, default: Int): Int = values[key] as? Int ?: default
-    override fun long(key: String, default: Long): Long = values[key] as? Long ?: default
-    override fun commit(changes: Map<String, Any?>) {
-      for ((key, value) in changes) if (value == null) values.remove(key) else values[key] = value
+  private class FakeOwnerStore(
+    var record: HorusMasterOwnerRecord = HorusMasterOwnerRecord.Unclaimed,
+  ) : HorusMasterOwnerStore {
+    override fun read(): HorusMasterOwnerRecord = record
+    override fun claim(distro: String): Boolean {
+      if (record !== HorusMasterOwnerRecord.Unclaimed || distro !in ProfileUsersCore.DISTROS) return false
+      record = HorusMasterOwnerRecord.Valid(distro)
+      return true
     }
   }
 
   private var now = 10_000L
-  private val store = MapValues()
+  private val ownerStore = FakeOwnerStore()
   private val gate = HorusMasterGate(
-    store = store,
+    ownerStore = ownerStore,
     verifyPassword = { distro, password ->
       if (distro in ProfileUsersCore.DISTROS && password == "owner-secret") {
         ProfileUsersCore.Check.Success
@@ -32,33 +33,55 @@ class HorusMasterGateTest {
 
   @Test
   fun triggerAloneNeverGrantsAccess() {
-    assertEquals(HorusMasterGate.Decision.NOT_REQUESTED, gate.request("hello", "alpine", "owner-secret"))
+    assertEquals(HorusMasterGate.Decision.NOT_REQUESTED, gate.request("hello", "alpine", "owner-secret", true))
     assertFalse(gate.isActive())
   }
 
   @Test
-  fun firstSuccessfulReauthenticationClaimsOwnerAndGrantsTemporaryAccess() {
-    assertEquals(HorusMasterGate.Decision.GRANTED, gate.request("HORUS-MASTER", "debian", "owner-secret"))
-    assertEquals("debian", store.string("horus_master_owner_distro"))
+  fun firstClaimRequiresExplicitConfirmationBeforePasswordCanGrant() {
+    assertEquals(
+      HorusMasterGate.Decision.OWNER_CLAIM_CONFIRMATION_REQUIRED,
+      gate.request("HORUS-MASTER", "debian", "owner-secret"),
+    )
+    assertFalse(gate.isActive())
+    assertEquals(HorusMasterOwnerRecord.Unclaimed, ownerStore.read())
+
+    assertEquals(
+      HorusMasterGate.Decision.GRANTED,
+      gate.request("HORUS-MASTER", "debian", "owner-secret", confirmOwnerClaim = true),
+    )
+    assertEquals(HorusMasterOwnerRecord.Valid("debian"), ownerStore.read())
     assertTrue(gate.isActive())
   }
 
   @Test
   fun failedPasswordCannotClaimOwner() {
-    assertEquals(HorusMasterGate.Decision.INCORRECT_PASSWORD, gate.request("HORUS-MASTER", "alpine", "wrong"))
-    assertEquals(null, store.string("horus_master_owner_distro"))
+    assertEquals(
+      HorusMasterGate.Decision.INCORRECT_PASSWORD,
+      gate.request("HORUS-MASTER", "alpine", "wrong", confirmOwnerClaim = true),
+    )
+    assertEquals(HorusMasterOwnerRecord.Unclaimed, ownerStore.read())
     assertFalse(gate.isActive())
   }
 
   @Test
   fun onlyTheClaimedOwnerProfileCanRequestAdministration() {
+    ownerStore.record = HorusMasterOwnerRecord.Valid("alpine")
     assertEquals(HorusMasterGate.Decision.GRANTED, gate.request("HORUS-MASTER", "alpine", "owner-secret"))
     assertEquals(HorusMasterGate.Decision.NOT_OWNER, gate.request("HORUS-MASTER", "debian", "owner-secret"))
     assertTrue(gate.isActive())
   }
 
   @Test
+  fun invalidOwnerRecordFailsClosed() {
+    ownerStore.record = HorusMasterOwnerRecord.Invalid
+    assertEquals(HorusMasterGate.Decision.UNAVAILABLE, gate.request("HORUS-MASTER", "alpine", "owner-secret", true))
+    assertFalse(gate.isActive())
+  }
+
+  @Test
   fun grantExpiresAndCanBeRevoked() {
+    ownerStore.record = HorusMasterOwnerRecord.Valid("alpine")
     gate.request("HORUS-MASTER", "alpine", "owner-secret")
     now += HorusMasterGate.GRANT_LIFETIME_MS
     assertFalse(gate.isActive())
@@ -71,7 +94,7 @@ class HorusMasterGateTest {
   @Test
   fun nativePasswordLockoutPreventsMasterGrant() {
     val lockedGate = HorusMasterGate(
-      store = MapValues(),
+      ownerStore = FakeOwnerStore(HorusMasterOwnerRecord.Valid("alpine")),
       verifyPassword = { _, _ -> ProfileUsersCore.Check.Locked(30_000L) },
       clock = { now },
     )
@@ -81,13 +104,13 @@ class HorusMasterGateTest {
 
   @Test
   fun invalidProfileCannotClaimOwner() {
-    assertEquals(HorusMasterGate.Decision.INVALID_PROFILE, gate.request("HORUS-MASTER", "ubuntu", "owner-secret"))
-    assertEquals(null, store.string("horus_master_owner_distro"))
+    assertEquals(HorusMasterGate.Decision.INVALID_PROFILE, gate.request("HORUS-MASTER", "ubuntu", "owner-secret", true))
+    assertEquals(HorusMasterOwnerRecord.Unclaimed, ownerStore.read())
   }
 
   @Test
   fun triggerMustBeASeparateToken() {
-    assertEquals(HorusMasterGate.Decision.NOT_REQUESTED, gate.request("XHORUS-MASTER", "alpine", "owner-secret"))
-    assertEquals(HorusMasterGate.Decision.NOT_REQUESTED, gate.request("HORUS-MASTER-extra", "alpine", "owner-secret"))
+    assertEquals(HorusMasterGate.Decision.NOT_REQUESTED, gate.request("XHORUS-MASTER", "alpine", "owner-secret", true))
+    assertEquals(HorusMasterGate.Decision.NOT_REQUESTED, gate.request("HORUS-MASTER-extra", "alpine", "owner-secret", true))
   }
 }
