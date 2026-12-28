@@ -107,6 +107,17 @@ internal class HorusMasterGate(
     return true
   }
 
+  /**
+   * Remaining lease time for the foreground service. Null means a valid
+   * manual lease (no time expiry); zero means inactive or expired.
+   */
+  @Synchronized
+  fun remainingGrantMs(): Long? {
+    if (!isActive()) return 0L
+    val expiresAt = grantExpiresAtMs ?: return null
+    return (expiresAt - clock()).coerceAtLeast(0L)
+  }
+
   @Synchronized
   fun revoke() {
     grantActive = false
