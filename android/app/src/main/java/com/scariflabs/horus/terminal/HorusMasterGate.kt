@@ -35,7 +35,7 @@ internal class HorusMasterGate(
     password: String?,
     confirmOwnerClaim: Boolean = false,
   ): Decision {
-    val preflight = preflight(input, distro, confirmOwnerClaim)
+    val preflight = inspectRequest(input, distro, confirmOwnerClaim)
     if (preflight != null) return preflight
     return when (verifyPassword(requireNotNull(distro), password)) {
       ProfileUsersCore.Check.Success -> grant(requireNotNull(distro), confirmOwnerClaim)
@@ -57,7 +57,8 @@ internal class HorusMasterGate(
     return grant(requireNotNull(distro), confirmOwnerClaim)
   }
 
-  private fun preflight(input: String, distro: String?, confirmOwnerClaim: Boolean): Decision? {
+  @Synchronized
+  fun inspectRequest(input: String, distro: String?, confirmOwnerClaim: Boolean = false): Decision? {
     if (!TRIGGER_PATTERN.containsMatchIn(input)) return Decision.NOT_REQUESTED
     if (distro == null || distro !in ProfileUsersCore.DISTROS) return Decision.INVALID_PROFILE
 
