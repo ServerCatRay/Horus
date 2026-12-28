@@ -52,6 +52,7 @@ describe('SessionSettingsScreen', () => {
   test('shows owner-only HORUS-MASTER expiry controls and saves the selected duration', async () => {
     const setDuration = jest.fn(async (_distro: string, value: number) => value);
     NativeModules.HorusDevice = {
+      getHorusMasterOwnershipStatus: jest.fn(async () => 'owner'),
       isHorusMasterOwner: jest.fn(async () => true),
       getHorusMasterDuration: jest.fn(async () => 0),
       setHorusMasterDuration: setDuration,
@@ -120,8 +121,40 @@ describe('SessionSettingsScreen', () => {
     delete NativeModules.HorusDevice;
   });
 
+  test('allows the first profile to claim ownership through native confirmation', async () => {
+    const ownership = jest.fn().mockResolvedValueOnce('unclaimed').mockResolvedValue('owner');
+    const requestMaster = jest.fn(async () => ({status: 'success', active: true}));
+    NativeModules.HorusDevice = {
+      getHorusMasterOwnershipStatus: ownership,
+      isHorusMasterOwner: jest.fn(async () => true),
+      getHorusMasterDuration: jest.fn(async () => 0),
+      isHorusMasterActive: jest.fn(async () => true),
+      requestHorusMaster: requestMaster,
+    };
+    let renderer: ReactTestRenderer.ReactTestRenderer | undefined;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(
+        <SessionSettingsScreen onBack={() => undefined} distro="alpine" readSettings={async () => settings(1)} />,
+      );
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(renderer?.root.findByProps({testID: 'settings-master-trigger'})).toBeDefined();
+    await ReactTestRenderer.act(async () => {
+      renderer?.root.findByProps({testID: 'settings-master-trigger'}).props.onChangeText('HORUS-MASTER');
+      renderer?.root.findByProps({testID: 'settings-master-activate'}).props.onPress();
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(requestMaster).toHaveBeenCalledWith({input: 'HORUS-MASTER', distro: 'alpine', password: ''});
+    expect(ownership).toHaveBeenCalledTimes(2);
+    await ReactTestRenderer.act(async () => { renderer?.unmount(); });
+    delete NativeModules.HorusDevice;
+  });
+
   test('does not expose HORUS-MASTER expiry settings to a non-owner profile', async () => {
-    NativeModules.HorusDevice = {isHorusMasterOwner: jest.fn(async () => false)};
+    NativeModules.HorusDevice = {getHorusMasterOwnershipStatus: jest.fn(async () => 'not_owner'), isHorusMasterOwner: jest.fn(async () => false)};
     let renderer: ReactTestRenderer.ReactTestRenderer | undefined;
     await ReactTestRenderer.act(async () => {
       renderer = ReactTestRenderer.create(
