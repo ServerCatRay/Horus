@@ -125,6 +125,13 @@ internal class HorusMasterGate(
     return (expiresAt - clock()).coerceAtLeast(0L)
   }
 
+  /** Runs a privileged operation while holding the grant lock, so revocation cannot race its authorization check. */
+  @Synchronized
+  fun <T> runIfActive(action: () -> T): T? {
+    if (!isActive()) return null
+    return action()
+  }
+
   @Synchronized
   fun revoke() {
     grantActive = false
