@@ -47,7 +47,7 @@ Implementado en el repositorio:
 6. La confirmación explícita de propiedad se solicita mediante un diálogo Android nativo. La biometría puede usar huella u otro método fuerte admitido por el dispositivo; Android decide el sensor y HORUS no puede forzar exclusivamente el lector de huellas. Falta probarlo en dispositivo y revisar el ciclo completo con el futuro chat/agente. La recuperación de instalaciones bloqueadas por pérdida de clave sigue pendiente.
 7. La configuración de duración ya está disponible en el puente nativo/TypeScript y en Ajustes; la sección solo se muestra al perfil que coincide con el propietario firmado.
 
-Por tanto, el gate nativo es una primera implementación técnica, **no una garantía de seguridad terminada ni un modo de administración operativo**. No mostrar HORUS-MASTER como activo ni permitir acciones privilegiadas hasta cerrar y probar todos los puntos anteriores.
+Por tanto, el estado «activo» solo confirma que existe una concesión nativa en memoria; **no significa que HORUS-MASTER sea todavía un administrador completo ni una garantía de seguridad terminada**. No habilitar nuevas operaciones privilegiadas hasta integrar y probar cada control.
 
 ## Siguiente integración
 
