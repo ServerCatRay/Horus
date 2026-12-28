@@ -69,6 +69,7 @@ class HorusDeviceModule(
       return
     }
     activity.runOnUiThread {
+      if (completion.get()) return@runOnUiThread
       if (activity.isFinishing || activity.isDestroyed) {
         resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise, completion)
         return@runOnUiThread
@@ -105,6 +106,7 @@ class HorusDeviceModule(
       return
     }
     activity.runOnUiThread {
+      if (completion.get()) return@runOnUiThread
       if (activity.isFinishing || activity.isDestroyed) {
         resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise, completion)
         return@runOnUiThread
@@ -133,7 +135,11 @@ class HorusDeviceModule(
         ContextCompat.getMainExecutor(fragmentActivity),
         object : BiometricPrompt.AuthenticationCallback() {
           override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-            if (completion.get() || activity.isFinishing || activity.isDestroyed) return
+            if (completion.get()) return
+            if (activity.isFinishing || activity.isDestroyed) {
+              resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise, completion)
+              return
+            }
             val verified = runCatching { horusMasterBiometric.verify(result) }.getOrDefault(false)
             val decision = if (verified) {
               horusMasterGate.requestAfterBiometric(input, distro, confirmOwnerClaim)
@@ -187,6 +193,7 @@ class HorusDeviceModule(
       return
     }
     activity.runOnUiThread {
+      if (completion.get()) return@runOnUiThread
       if (activity.isFinishing || activity.isDestroyed) {
         resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise, completion)
         return@runOnUiThread
