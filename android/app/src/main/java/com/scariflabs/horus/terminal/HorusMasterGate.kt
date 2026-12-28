@@ -91,10 +91,17 @@ internal class HorusMasterGate(
   }
 
   @Synchronized
-  fun isOwner(distro: String?): Boolean {
-    if (distro == null || distro !in ProfileUsersCore.DISTROS) return false
-    return (ownerStore.read() as? HorusMasterOwnerRecord.Valid)?.distro == distro
+  fun ownershipStatus(distro: String?): String {
+    if (distro == null || distro !in ProfileUsersCore.DISTROS) return "invalid_profile"
+    return when (val record = ownerStore.read()) {
+      HorusMasterOwnerRecord.Unclaimed -> "unclaimed"
+      is HorusMasterOwnerRecord.Valid -> if (record.distro == distro) "owner" else "not_owner"
+      HorusMasterOwnerRecord.Invalid -> "unavailable"
+    }
   }
+
+  @Synchronized
+  fun isOwner(distro: String?): Boolean = ownershipStatus(distro) == "owner"
 
   @Synchronized
   fun isActive(): Boolean {
