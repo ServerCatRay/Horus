@@ -69,6 +69,17 @@ class HorusMasterGateTest {
   }
 
   @Test
+  fun nativePasswordLockoutPreventsMasterGrant() {
+    val lockedGate = HorusMasterGate(
+      store = MapValues(),
+      verifyPassword = { _, _ -> ProfileUsersCore.Check.Locked(30_000L) },
+      clock = { now },
+    )
+    assertEquals(HorusMasterGate.Decision.LOCKED, lockedGate.request("HORUS-MASTER", "alpine", "owner-secret"))
+    assertFalse(lockedGate.isActive())
+  }
+
+  @Test
   fun invalidProfileCannotClaimOwner() {
     assertEquals(HorusMasterGate.Decision.INVALID_PROFILE, gate.request("HORUS-MASTER", "ubuntu", "owner-secret"))
     assertEquals(null, store.string("horus_master_owner_distro"))
