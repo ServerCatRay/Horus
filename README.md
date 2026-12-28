@@ -28,11 +28,11 @@ HORUS conservará su identidad, su experiencia de usuario y su runtime. Las capa
 - [x] Versiones de referencia y arquitectura upstream inspeccionadas.
 - [x] Diseño inicial de adaptación documentado.
 - [x] Importar al repositorio el código principal de la UI React Native y del runtime Android de HORUS v1.2.2; quedan fuera algunos binarios, metadatos y archivos de desarrollo upstream.
-- [x] Integrar HORUS Browser, servidor MCP adaptado y configuración de los tres harnesses.
-- [x] Añadir operaciones nativas de creación, renombrado, copia, movimiento y borrado; la UI ya expone creación, renombrado y borrado.
+- [x] Integrar HORUS Browser, servidor MCP adaptado y configuración de los tres harnesses (pendiente validación en dispositivo).
+- [x] Añadir operaciones nativas de creación, renombrado, copia, movimiento y borrado; la UI expone creación, renombrado, borrado, copia y movimiento.
 - [x] Exponer copia y movimiento en la UI del gestor de archivos.
 - [ ] Importar los recursos restantes y revisar el árbol completo.
-- [ ] Ejecutar pruebas unitarias e instrumentadas y generar APK verificable.
+- [ ] Ejecutar pruebas unitarias e instrumentadas, verificar módulos nativos en dispositivo y generar APK verificable.
 
 Consulta [la arquitectura de integración](docs/architecture/andcode-in-horus.md) y la política de [HORUS-MASTER](docs/security/HORUS-MASTER.md).
 
