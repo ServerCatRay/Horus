@@ -25,8 +25,9 @@ import time
 from pathlib import Path
 from urllib.parse import urlparse
 
-COMMAND_FILE = Path(".horus") / "browser-command.json"
-STATUS_FILE = Path(".horus") / "browser-status.json"
+WORKSPACE_ROOT = Path(os.environ.get("HORUS_WORKSPACE_ROOT") or "/workspace")
+COMMAND_FILE = WORKSPACE_ROOT / ".horus" / "browser-command.json"
+STATUS_FILE = WORKSPACE_ROOT / ".horus" / "browser-status.json"
 # The app publishes its devtools socket name under the guest home rather than the project folder
 # so it never dirties git status or travels with project handoff transfers. /proc/net/unix is
 # unreadable from the guest on current Android (SELinux denies it to untrusted_app), so the socket
