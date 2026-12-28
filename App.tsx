@@ -32,6 +32,7 @@ import {setRemoteAccessEnabled} from './src/remote/remoteAccess';
 import {consumeLaunchSessionId} from './src/terminal/session/launchSession';
 import {sessionTitle} from './src/terminal/toolchainLabels';
 import {createRequestIdFactory} from './src/terminal/requestIds';
+import {openHorusBrowser} from './src/browser/horusBrowser';
 
 type AppRoute = 'boot' | 'onboarding' | 'login' | 'home' | 'settings' | 'user' | 'add-user' | 'github-account' | 'projects' | 'files' | 'terminal';
 type BootState = 'checking' | 'installing' | 'error';
@@ -654,6 +655,7 @@ function App(): React.JSX.Element {
         onOpenGithubLogin={openHomeGithubLogin}
         onOpenGithubAccount={openGithubAccount}
         onOpenSettings={openSettings}
+        onOpenBrowser={() => { void openHorusBrowser().catch(error => console.warn('HORUS Browser could not be opened', error)); }}
         onOpen={openTarget}
         onResumeSession={resumeRecentSession}
         onTerminateSession={terminateRecentSession}
