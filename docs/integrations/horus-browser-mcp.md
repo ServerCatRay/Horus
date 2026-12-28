@@ -20,7 +20,7 @@
 
 ## Herramientas MCP
 
-La implementación adaptada expone apertura/preview, estado, navegación, clics, desplazamiento, teclas, historial, escritura, carga de archivos y capturas de pantalla. Las operaciones aceptan únicamente páginas HTTP/HTTPS; las cargas de archivos se restringen al almacenamiento compartido del dispositivo.
+La implementación adaptada expone apertura/preview, estado, navegación, clics, desplazamiento, teclas, historial, escritura, carga de archivos y capturas de pantalla. Las operaciones aceptan únicamente páginas HTTP/HTTPS. La carga de archivos desde el dispositivo está deshabilitada hasta integrar un selector SAF con autorización puntual del usuario; el agente no puede leer ni adjuntar archivos arbitrarios del almacenamiento.
 
 ## Seguridad
 
@@ -29,6 +29,7 @@ La implementación adaptada expone apertura/preview, estado, navegación, clics,
 - El servidor MCP exige estado `agent` antes de las acciones del agente y bloquea cambios mientras el estado es `user`.
 - El navegador cancela errores TLS y bloquea esquemas distintos de HTTP/HTTPS.
 - No se automatizan ni eluden CAPTCHA, MFA ni pasos de aprobación humana.
+- La herramienta de carga de archivos está deshabilitada: se reactivará solo con selección explícita de archivo mediante Android Storage Access Framework.
 - La configuración Codex conserva el contenido existente y añade su bloque solo si no existe.
 - La configuración OpenCode se fusiona con el JSON existente; si el archivo no es JSON válido, se conserva sin sobrescribirlo.
 - La configuración Claude se guarda en un archivo dedicado bajo `~/.horus` y se pasa con `--mcp-config`.
@@ -37,5 +38,6 @@ La implementación adaptada expone apertura/preview, estado, navegación, clics,
 
 - Verificar en dispositivo real la conexión del socket abstracto desde cada HOME PRoot.
 - Confirmar compatibilidad de las versiones instaladas de Claude Code, Codex y OpenCode con las configuraciones generadas.
+- Añadir selector SAF y autorización puntual para adjuntar archivos, sin acceso general del agente al almacenamiento.
 - Añadir pruebas de instrumentación para apertura, navegación, handoff, revocación y cierre.
 - Ejecutar build Android y pruebas unitarias/instrumentadas antes de declarar esta integración estable.
