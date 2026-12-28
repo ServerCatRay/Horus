@@ -29,6 +29,13 @@ internal class HorusMasterBiometricAuthenticator(context: Context) {
     return BiometricPrompt.CryptoObject(mac)
   }
 
+  /** Recreates an invalidated biometric key after the owner has authenticated with the password. */
+  fun refreshAfterPasswordAuthentication() {
+    val keyStore = KeyStore.getInstance(ANDROID_KEY_STORE).apply { load(null) }
+    keyStore.deleteEntry(KEY_ALIAS)
+    createKey()
+  }
+
   /** Proves the CryptoObject was unlocked by Android's biometric prompt. */
   fun verify(result: BiometricPrompt.AuthenticationResult): Boolean {
     val mac = result.cryptoObject?.mac ?: return false
