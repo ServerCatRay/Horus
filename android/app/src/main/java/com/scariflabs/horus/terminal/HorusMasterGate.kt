@@ -52,7 +52,7 @@ internal class HorusMasterGate(
     distro: String?,
     confirmOwnerClaim: Boolean = false,
   ): Decision {
-    val preflight = preflight(input, distro, confirmOwnerClaim)
+    val preflight = inspectRequest(input, distro, confirmOwnerClaim)
     if (preflight != null) return preflight
     return grant(requireNotNull(distro), confirmOwnerClaim)
   }
