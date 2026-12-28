@@ -145,6 +145,28 @@ class HorusMasterGateTest {
   }
 
   @Test
+  fun ownerRecordIsRevalidatedImmediatelyBeforeGrant() {
+    var reads = 0
+    val changingStore = object : HorusMasterOwnerStore {
+      override fun read(): HorusMasterOwnerRecord {
+        reads += 1
+        return if (reads == 1) HorusMasterOwnerRecord.Valid("alpine") else HorusMasterOwnerRecord.Invalid
+      }
+      override fun claim(distro: String): Boolean = false
+    }
+    val changingGate = HorusMasterGate(
+      ownerStore = changingStore,
+      verifyPassword = { _, _ -> throw AssertionError("biometric path must not request password") },
+      clock = { now },
+    )
+    assertEquals(
+      HorusMasterGate.Decision.UNAVAILABLE,
+      changingGate.requestAfterBiometric("HORUS-MASTER", "alpine"),
+    )
+    assertFalse(changingGate.isActive())
+  }
+
+  @Test
   fun nativePasswordLockoutPreventsMasterGrant() {
     val lockedGate = HorusMasterGate(
       ownerStore = FakeOwnerStore(HorusMasterOwnerRecord.Valid("alpine")),
