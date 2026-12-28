@@ -15,7 +15,7 @@ export function buildZshCommand(command?: string): string {
  * explicit path skips that check. Run it with `exec` so `$$` is Claude's own
  * pid and concurrent sessions never share a socket.
  */
-export const CLAUDE_COMMAND = 'claude --messaging-socket-path "/tmp/claude-messaging-$(id -u)/$$.sock"';
+export const CLAUDE_COMMAND = 'claude --messaging-socket-path "/tmp/claude-messaging-$(id -u)/$.sock" --mcp-config "$HOME/.horus/claude-mcp.json"';
 
 /** Runs a fixed guest script without loading interactive or login startup files. */
 export function buildZshScriptCommand(command: string): string {
