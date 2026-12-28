@@ -205,6 +205,11 @@ class HorusDeviceModule(
   }
 
   @ReactMethod
+  fun isHorusMasterOwner(distro: String, promise: Promise) {
+    promise.resolve(horusMasterGate.isOwner(distro))
+  }
+
+  @ReactMethod
   fun isHorusMasterActive(promise: Promise) {
     promise.resolve(horusMasterGate.isActive())
   }
