@@ -63,6 +63,7 @@ jest.mock('../src/profile/profileStore', () => ({
   saveUserProfile: jest.fn(async () => true),
   verifyUserPassword: jest.fn(async () => ({kind: 'incorrect'})),
   lockedOutMessage: jest.fn(() => 'locked'),
+  revokeHorusMaster: jest.fn(async () => undefined),
 }));
 
 jest.mock('../src/profile/sessionTimeout', () => ({
