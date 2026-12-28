@@ -36,7 +36,9 @@ type NativeProfileModule = Readonly<{
   verifyPassword: (request: {distro: string; password: string}) => Promise<unknown>;
   updateProfile: (request: {distro: string; username: string; avatar: string}) => Promise<unknown>;
   dismissAccountIntro: () => Promise<unknown>;
-  requestHorusMaster: (request: {input: string; distro: string; password: string}) => Promise<unknown>;
+  requestHorusMaster: (request: {input: string; distro: string; password?: string}) => Promise<unknown>;
+  getHorusMasterDuration: () => Promise<unknown>;
+  setHorusMasterDuration: (durationMs: number) => Promise<unknown>;
   isHorusMasterActive: () => Promise<unknown>;
   revokeHorusMaster: () => Promise<unknown>;
 }>;
@@ -159,7 +161,7 @@ export type HorusMasterResult =
 export async function requestHorusMaster(
   input: string,
   distro: LinuxDistro,
-  password: string,
+  password = '',
 ): Promise<HorusMasterResult> {
   const module = nativeProfileModule();
   if (module === null) return {kind: 'denied', reason: 'unavailable'};
@@ -170,6 +172,29 @@ export async function requestHorusMaster(
     return {kind: 'denied', reason};
   } catch {
     return {kind: 'denied', reason: 'internal_error'};
+  }
+}
+
+/** Reads the owner-selected time limit in milliseconds; zero means no time-based expiry. */
+export async function getHorusMasterDuration(): Promise<number> {
+  try {
+    const value = await nativeProfileModule()?.getHorusMasterDuration();
+    return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** Sets the expiry for future grants: zero or 1 minute through 365 days. */
+export async function setHorusMasterDuration(durationMs: number): Promise<boolean> {
+  if (!Number.isSafeInteger(durationMs) || (durationMs !== 0 && (durationMs < 60_000 || durationMs > 31_536_000_000))) {
+    return false;
+  }
+  try {
+    const saved = await nativeProfileModule()?.setHorusMasterDuration(durationMs);
+    return saved === durationMs;
+  } catch {
+    return false;
   }
 }
 
