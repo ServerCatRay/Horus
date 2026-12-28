@@ -167,10 +167,11 @@ class HorusDeviceModule(
     promise: Promise,
   ) {
     if (!suppliedPassword.isNullOrEmpty()) {
-      resolveHorusMasterDecision(
-        horusMasterGate.request(input, distro, suppliedPassword, confirmOwnerClaim),
-        promise,
-      )
+      val decision = horusMasterGate.request(input, distro, suppliedPassword, confirmOwnerClaim)
+      if (decision == HorusMasterGate.Decision.GRANTED) {
+        runCatching { horusMasterBiometric.refreshAfterPasswordAuthentication() }
+      }
+      resolveHorusMasterDecision(decision, promise)
       return
     }
     val activity = appContext.currentActivity
