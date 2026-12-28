@@ -366,12 +366,18 @@ def tool_handoff(args: dict) -> str:
 
 
 def tool_status(args: dict) -> str:
+    state = _read_status()
+    if state in ("user", "awaiting_user"):
+        name = _published_devtools_socket()
+        return (
+            f"connected: {name or 'unknown'} / control: user / page details withheld "
+            "until the user hands control back"
+        )
     name = _find_devtools_socket()
     if name is None:
         return "not connected: no WebView devtools socket. " + AGENT_CONTROL_HINT
     pages = [t.get("url", "") for t in CdpSession(name).list_targets() if t.get("type") in ("document", "page")]
-    state = _read_status()
-    control = "user" if state in ("user", "awaiting_user") else "agent"
+    control = "agent" if state == "agent" else "disabled"
     return f"connected: {name} / control: {control} / pages: {pages}"
 
 
@@ -561,7 +567,8 @@ def tool_type(args: dict) -> str:
             expression=(
                 "(() => { const el = document.activeElement; "
                 "return !!el && (el.type === 'password' || "
-                "el.autocomplete === 'current-password' || el.autocomplete === 'new-password'); })()"
+                "['current-password', 'new-password', 'one-time-code', 'cc-number', "
+                "'cc-csc', 'cc-exp', 'cc-exp-month', 'cc-exp-year'].includes(el.autocomplete)); })()"
             ),
             returnByValue=True,
         )
@@ -630,6 +637,7 @@ def tool_screenshot(args: dict) -> str:
 
 
 def tool_info(args: dict) -> str:
+    _require_agent_control()
     page = _session().open_page_session()
     try:
         result = page.call(
