@@ -38,8 +38,8 @@ type NativeProfileModule = Readonly<{
   dismissAccountIntro: () => Promise<unknown>;
   requestHorusMaster: (request: {input: string; distro: string; password?: string}) => Promise<unknown>;
   isHorusMasterOwner: (distro: string) => Promise<unknown>;
-  getHorusMasterDuration: () => Promise<unknown>;
-  setHorusMasterDuration: (durationMs: number) => Promise<unknown>;
+  getHorusMasterDuration: (distro: string) => Promise<unknown>;
+  setHorusMasterDuration: (distro: string, durationMs: number) => Promise<unknown>;
   isHorusMasterActive: () => Promise<unknown>;
   revokeHorusMaster: () => Promise<unknown>;
 }>;
@@ -186,9 +186,9 @@ export async function isHorusMasterOwner(distro: LinuxDistro): Promise<boolean> 
 }
 
 /** Reads the owner-selected time limit in milliseconds; zero means no time-based expiry. */
-export async function getHorusMasterDuration(): Promise<number> {
+export async function getHorusMasterDuration(distro: LinuxDistro): Promise<number> {
   try {
-    const value = await nativeProfileModule()?.getHorusMasterDuration();
+    const value = await nativeProfileModule()?.getHorusMasterDuration(distro);
     return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0;
   } catch {
     return 0;
@@ -196,12 +196,12 @@ export async function getHorusMasterDuration(): Promise<number> {
 }
 
 /** Sets the expiry for future grants: zero or 1 minute through 365 days. */
-export async function setHorusMasterDuration(durationMs: number): Promise<boolean> {
+export async function setHorusMasterDuration(distro: LinuxDistro, durationMs: number): Promise<boolean> {
   if (!Number.isSafeInteger(durationMs) || (durationMs !== 0 && (durationMs < 60_000 || durationMs > 31_536_000_000))) {
     return false;
   }
   try {
-    const saved = await nativeProfileModule()?.setHorusMasterDuration(durationMs);
+    const saved = await nativeProfileModule()?.setHorusMasterDuration(distro, durationMs);
     return saved === durationMs;
   } catch {
     return false;
