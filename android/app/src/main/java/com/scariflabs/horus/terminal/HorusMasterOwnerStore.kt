@@ -38,9 +38,7 @@ internal class AndroidHorusMasterOwnerStore(
   override fun read(): HorusMasterOwnerRecord {
     val owner = preferences.getString(KEY_OWNER_DISTRO, null)
     val signature = preferences.getString(KEY_OWNER_SIGNATURE, null)
-    val legacyOwner = preferences.getString(KEY_LEGACY_OWNER_DISTRO, null)
-
-    if (owner == null && signature == null && legacyOwner == null) {
+    if (owner == null && signature == null) {
       return HorusMasterOwnerRecord.Unclaimed
     }
     if (owner == null || signature.isNullOrBlank() || owner !in ProfileUsersCore.DISTROS) {
@@ -89,6 +87,7 @@ internal class AndroidHorusMasterOwnerStore(
         KEY_ALIAS,
         KeyProperties.PURPOSE_SIGN or KeyProperties.PURPOSE_VERIFY,
       )
+        .setKeySize(256)
         .setDigests(KeyProperties.DIGEST_SHA256)
         .build(),
     )
@@ -110,6 +109,5 @@ internal class AndroidHorusMasterOwnerStore(
     private const val RECORD_DOMAIN = "HORUS-MASTER-OWNER-V1"
     private const val KEY_OWNER_DISTRO = "horus_master_owner_distro"
     private const val KEY_OWNER_SIGNATURE = "horus_master_owner_signature"
-    private const val KEY_LEGACY_OWNER_DISTRO = "horus_master_owner_distro"
   }
 }
