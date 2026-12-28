@@ -3,14 +3,16 @@ package com.scariflabs.horus.terminal
 /**
  * Native owner gate for HORUS-MASTER.
  *
- * The trigger is only a request. First-time ownership requires an explicit
- * confirmation and a successful native password check. Owner identity is
- * accepted only from the Keystore-authenticated installation record.
+ * The trigger is only a request. First-time ownership requires explicit
+ * native confirmation plus either a verified biometric operation or the
+ * existing native password check. Owner identity comes from the signed
+ * Android Keystore installation record.
  */
 internal class HorusMasterGate(
   private val ownerStore: HorusMasterOwnerStore,
   private val verifyPassword: (distro: String, password: String?) -> ProfileUsersCore.Check,
   private val clock: () -> Long = android.os.SystemClock::elapsedRealtime,
+  private val grantDurationMs: () -> Long = { DEFAULT_GRANT_DURATION_MS },
 ) {
   enum class Decision {
     GRANTED,
@@ -23,7 +25,8 @@ internal class HorusMasterGate(
     UNAVAILABLE,
   }
 
-  private var grantExpiresAtMs = 0L
+  private var grantActive = false
+  private var grantExpiresAtMs: Long? = null
 
   @Synchronized
   fun request(
@@ -32,11 +35,33 @@ internal class HorusMasterGate(
     password: String?,
     confirmOwnerClaim: Boolean = false,
   ): Decision {
+    val preflight = preflight(input, distro, confirmOwnerClaim)
+    if (preflight != null) return preflight
+    return when (verifyPassword(requireNotNull(distro), password)) {
+      ProfileUsersCore.Check.Success -> grant(requireNotNull(distro), confirmOwnerClaim)
+      ProfileUsersCore.Check.Incorrect -> Decision.INCORRECT_PASSWORD
+      is ProfileUsersCore.Check.Locked -> Decision.LOCKED
+      ProfileUsersCore.Check.Unavailable -> Decision.UNAVAILABLE
+    }
+  }
+
+  /** Called only after Android BiometricPrompt returns a verified CryptoObject. */
+  @Synchronized
+  fun requestAfterBiometric(
+    input: String,
+    distro: String?,
+    confirmOwnerClaim: Boolean = false,
+  ): Decision {
+    val preflight = preflight(input, distro, confirmOwnerClaim)
+    if (preflight != null) return preflight
+    return grant(requireNotNull(distro), confirmOwnerClaim)
+  }
+
+  private fun preflight(input: String, distro: String?, confirmOwnerClaim: Boolean): Decision? {
     if (!TRIGGER_PATTERN.containsMatchIn(input)) return Decision.NOT_REQUESTED
     if (distro == null || distro !in ProfileUsersCore.DISTROS) return Decision.INVALID_PROFILE
 
-    val ownerRecord = ownerStore.read()
-    when (ownerRecord) {
+    when (val ownerRecord = ownerStore.read()) {
       HorusMasterOwnerRecord.Unclaimed -> if (!confirmOwnerClaim) {
         return Decision.OWNER_CLAIM_CONFIRMATION_REQUIRED
       }
@@ -45,25 +70,27 @@ internal class HorusMasterGate(
       }
       HorusMasterOwnerRecord.Invalid -> return Decision.UNAVAILABLE
     }
+    return null
+  }
 
-    return when (verifyPassword(distro, password)) {
-      ProfileUsersCore.Check.Success -> {
-        if (ownerRecord === HorusMasterOwnerRecord.Unclaimed && !ownerStore.claim(distro)) {
-          return Decision.UNAVAILABLE
-        }
-        grantExpiresAtMs = clock() + GRANT_LIFETIME_MS
-        Decision.GRANTED
-      }
-      ProfileUsersCore.Check.Incorrect -> Decision.INCORRECT_PASSWORD
-      is ProfileUsersCore.Check.Locked -> Decision.LOCKED
-      ProfileUsersCore.Check.Unavailable -> Decision.UNAVAILABLE
+  private fun grant(distro: String, confirmOwnerClaim: Boolean): Decision {
+    if (ownerStore.read() === HorusMasterOwnerRecord.Unclaimed &&
+      (!confirmOwnerClaim || !ownerStore.claim(distro))
+    ) {
+      return Decision.UNAVAILABLE
     }
+    val configuredDuration = grantDurationMs().coerceAtLeast(0L)
+    grantExpiresAtMs = if (configuredDuration == 0L) null else clock() + configuredDuration
+    grantActive = true
+    return Decision.GRANTED
   }
 
   @Synchronized
   fun isActive(): Boolean {
-    if (grantExpiresAtMs == 0L || clock() >= grantExpiresAtMs) {
-      grantExpiresAtMs = 0L
+    if (!grantActive) return false
+    val expiresAt = grantExpiresAtMs
+    if (expiresAt != null && clock() >= expiresAt) {
+      revoke()
       return false
     }
     return true
@@ -71,11 +98,15 @@ internal class HorusMasterGate(
 
   @Synchronized
   fun revoke() {
-    grantExpiresAtMs = 0L
+    grantActive = false
+    grantExpiresAtMs = null
   }
 
   companion object {
-    const val GRANT_LIFETIME_MS = 15L * 60L * 1000L
+    /** Zero means no time-based expiry; app lock/logout/process death still revoke. */
+    const val DEFAULT_GRANT_DURATION_MS = 0L
+    const val MIN_CONFIGURABLE_DURATION_MS = 60L * 1000L
+    const val MAX_CONFIGURABLE_DURATION_MS = 365L * 24L * 60L * 60L * 1000L
     private val TRIGGER_PATTERN = Regex("(?:^|[^A-Z0-9_-])HORUS-MASTER(?:$|[^A-Z0-9_-])")
   }
 }
