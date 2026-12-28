@@ -27,9 +27,12 @@ class HorusBrowserModule(
       return
     }
     try {
+      val storage = HorusGuestStorage.resolve(context)
       activity.startActivity(
         Intent(activity, HorusBrowserActivity::class.java)
-          .putExtra(HorusBrowserActivity.EXTRA_INITIAL_URL, parsed?.toString().orEmpty()),
+          .putExtra(HorusBrowserActivity.EXTRA_INITIAL_URL, parsed?.toString().orEmpty())
+          .putExtra(HorusBrowserActivity.EXTRA_WORKSPACE_PATH, storage.workspace.absolutePath)
+          .putExtra(HorusBrowserActivity.EXTRA_HOME_PATH, storage.home.absolutePath),
       )
       promise.resolve(true)
     } catch (error: Exception) {
