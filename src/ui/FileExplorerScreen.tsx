@@ -66,26 +66,30 @@ function FileRow({entry, onPress, onManage}: {entry: GuestFileEntry; onPress: ()
   const isOpenable = entry.kind === 'directory' || entry.kind === 'file';
   const glyph = entry.kind === 'symlink' ? '↗' : '—';
   return (
-    <Pressable
-      accessibilityLabel={`${entry.kind}, ${entry.name}${entry.kind === 'file' ? `, ${formatSize(entry.sizeBytes)}` : ''}`}
-      accessibilityRole="button"
-      accessibilityState={{disabled: !isOpenable}}
-      disabled={!isOpenable}
-      onPress={onPress}
-      style={[styles.fileRow, !isOpenable && styles.fileRowDisabled]}
-      testID={`file-entry-${entry.kind}`}>
-      {entry.kind === 'directory' ? <EntryIcon kind="folder" />
-        : entry.kind === 'file' ? <EntryIcon kind="file" />
-          : <Text style={styles.fileGlyph}>{glyph}</Text>}
-      <View style={styles.fileCopy}>
-        <Text numberOfLines={1} style={styles.fileName}>{entry.name}</Text>
-        <Text style={styles.fileMeta}>{entry.kind === 'file' ? formatSize(entry.sizeBytes) : entry.kind.toUpperCase()}</Text>
-      </View>
-      {isOpenable ? <Text style={styles.rowArrow}>{entry.kind === 'directory' ? '→' : 'OPEN'}</Text> : null}
-      <Pressable accessibilityLabel={`Manage ${entry.name}`} accessibilityRole="button" onPress={onManage} style={styles.manageButton} testID="file-entry-manage">
-        <Text style={styles.manageButtonText}>⋯</Text>
+    <View style={[styles.fileRow, !isOpenable && styles.fileRowDisabled]}>
+      <Pressable
+        accessibilityLabel={`${entry.kind}, ${entry.name}${entry.kind === 'file' ? `, ${formatSize(entry.sizeBytes)}` : ''}`}
+        accessibilityRole="button"
+        accessibilityState={{disabled: !isOpenable}}
+        disabled={!isOpenable}
+        onPress={onPress}
+        style={styles.fileRowAction}
+        testID={`file-entry-${entry.kind}`}>
+        {entry.kind === 'directory' ? <EntryIcon kind="folder" />
+          : entry.kind === 'file' ? <EntryIcon kind="file" />
+            : <Text style={styles.fileGlyph}>{glyph}</Text>}
+        <View style={styles.fileCopy}>
+          <Text numberOfLines={1} style={styles.fileName}>{entry.name}</Text>
+          <Text style={styles.fileMeta}>{entry.kind === 'file' ? formatSize(entry.sizeBytes) : entry.kind.toUpperCase()}</Text>
+        </View>
+        {isOpenable ? <Text style={styles.rowArrow}>{entry.kind === 'directory' ? '→' : 'OPEN'}</Text> : null}
       </Pressable>
-    </Pressable>
+      {isOpenable ? (
+        <Pressable accessibilityLabel={`Manage ${entry.name}`} accessibilityRole="button" onPress={onManage} style={styles.manageButton} testID="file-entry-manage">
+          <Text style={styles.manageButtonText}>⋯</Text>
+        </Pressable>
+      ) : null}
+    </View>
   );
 }
 
@@ -437,6 +441,7 @@ const styles = StyleSheet.create({
   fileActionRow: {flexDirection: 'row', gap: 8, marginBottom: 9},
   fileActionButton: {alignItems: 'center', borderColor: uiColors.border, borderRadius: 7, borderWidth: 1, justifyContent: 'center', minHeight: 34, paddingHorizontal: 12},
   fileActionText: {color: uiColors.accent, fontFamily: UI_FONT_FAMILY, fontSize: 9, fontWeight: '800'},
+  fileRowAction: {alignItems: 'center', flex: 1, flexDirection: 'row', minWidth: 0},
   manageButton: {alignItems: 'center', justifyContent: 'center', marginLeft: 8, width: 28},
   manageButtonText: {color: uiColors.accent, fontSize: 22, fontWeight: '800'},
   operationBackdrop: {alignItems: 'center', backgroundColor: '#000000B3', flex: 1, justifyContent: 'center', padding: 22},
