@@ -13,6 +13,7 @@ class TerminalRuntimePackage : BaseReactPackage() {
     when (name) {
       TerminalRuntimeContract.MODULE_NAME -> TerminalRuntimeModule(reactContext)
       HorusDeviceModule.NAME -> HorusDeviceModule(reactContext)
+      HorusBrowserModule.NAME -> HorusBrowserModule(reactContext)
       else -> null
     }
 
@@ -29,6 +30,14 @@ class TerminalRuntimePackage : BaseReactPackage() {
       HorusDeviceModule.NAME to ReactModuleInfo(
         HorusDeviceModule.NAME,
         HorusDeviceModule::class.java.name,
+        false,
+        false,
+        false,
+        false,
+      ),
+      HorusBrowserModule.NAME to ReactModuleInfo(
+        HorusBrowserModule.NAME,
+        HorusBrowserModule::class.java.name,
         false,
         false,
         false,
