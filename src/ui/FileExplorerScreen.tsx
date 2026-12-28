@@ -1,5 +1,5 @@
 import React from 'react';
-import {ScrollView, StyleSheet, Text, View} from 'react-native';
+import {Modal, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {UI_FONT_FAMILY} from './typography';
 import {useHardwareBack} from './useHardwareBack';
 import {
@@ -16,6 +16,7 @@ import {ScreenShell} from '../screen/ScreenShell';
 import {BrandBackButton, BrandHeader, uiColors} from './brand';
 import {EntryIcon} from './EntryIcon';
 import {InteractivePressable as Pressable} from './InteractivePressable';
+import {performHorusFileOperation, type HorusFileOperation} from '../files/horusFileOperations';
 
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -61,7 +62,7 @@ function pathLabel(root: GuestFileRoot, path: GuestFilePath): string {
   return path.length === 0 ? rootLabel : `${rootLabel}/${path.join('/')}`;
 }
 
-function FileRow({entry, onPress}: {entry: GuestFileEntry; onPress: () => void}): React.JSX.Element {
+function FileRow({entry, onPress, onManage}: {entry: GuestFileEntry; onPress: () => void; onManage: () => void}): React.JSX.Element {
   const isOpenable = entry.kind === 'directory' || entry.kind === 'file';
   const glyph = entry.kind === 'symlink' ? '↗' : '—';
   return (
@@ -81,6 +82,9 @@ function FileRow({entry, onPress}: {entry: GuestFileEntry; onPress: () => void})
         <Text style={styles.fileMeta}>{entry.kind === 'file' ? formatSize(entry.sizeBytes) : entry.kind.toUpperCase()}</Text>
       </View>
       {isOpenable ? <Text style={styles.rowArrow}>{entry.kind === 'directory' ? '→' : 'OPEN'}</Text> : null}
+      <Pressable accessibilityLabel={`Manage ${entry.name}`} accessibilityRole="button" onPress={onManage} style={styles.manageButton} testID="file-entry-manage">
+        <Text style={styles.manageButtonText}>⋯</Text>
+      </Pressable>
     </Pressable>
   );
 }
@@ -100,6 +104,11 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
   const [exportConfirming, setExportConfirming] = React.useState(false);
   const [exporting, setExporting] = React.useState(false);
   const [exportResult, setExportResult] = React.useState<GuestExportResult | undefined>();
+  const [operation, setOperation] = React.useState<HorusFileOperation | undefined>();
+  const [operationName, setOperationName] = React.useState('');
+  const [selectedEntry, setSelectedEntry] = React.useState<GuestFileEntry | undefined>();
+  const [operationBusy, setOperationBusy] = React.useState(false);
+  const [operationError, setOperationError] = React.useState<string | undefined>();
   const mountedRef = React.useRef(true);
   const querySequenceRef = React.useRef(0);
 
@@ -137,6 +146,42 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
     setExportConfirming(false);
     setExportResult(undefined);
   }, [path, refresh, root]);
+
+  const beginOperation = (next: HorusFileOperation, entry?: GuestFileEntry) => {
+    setSelectedEntry(entry);
+    setOperation(next);
+    setOperationName(next === 'rename' ? entry?.name ?? '' : '');
+    setOperationError(undefined);
+  };
+
+  const runFileOperation = async () => {
+    if (operation === undefined) return;
+    const isCreate = operation === 'create_file' || operation === 'create_directory';
+    const target = selectedEntry;
+    if (!isCreate && target === undefined) return;
+    if ((isCreate || operation === 'rename') && !operationName.trim()) {
+      setOperationError('A name is required.');
+      return;
+    }
+    const pathForOperation = isCreate ? [...path, operationName.trim()] : [...path, target!.name];
+    setOperationBusy(true);
+    setOperationError(undefined);
+    try {
+      await performHorusFileOperation({
+        operation,
+        root,
+        path: pathForOperation,
+        ...(operation === 'rename' ? {newName: operationName.trim()} : {}),
+      });
+      setOperation(undefined);
+      setSelectedEntry(undefined);
+      await refresh(root, path);
+    } catch (error) {
+      setOperationError(error instanceof Error ? error.message : 'File operation failed.');
+    } finally {
+      setOperationBusy(false);
+    }
+  };
 
   const copyToDownloads = async () => {
     setExportConfirming(false);
@@ -237,6 +282,10 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
 
         {previewName === undefined ? (
           <>
+            <View style={styles.fileActionRow}>
+              <Pressable accessibilityRole="button" onPress={() => beginOperation('create_file')} style={styles.fileActionButton} testID="file-create-file"><Text style={styles.fileActionText}>+ FILE</Text></Pressable>
+              <Pressable accessibilityRole="button" onPress={() => beginOperation('create_directory')} style={styles.fileActionButton} testID="file-create-folder"><Text style={styles.fileActionText}>+ FOLDER</Text></Pressable>
+            </View>
             <View style={styles.pathRow}>
               <View style={styles.pathCopy}>
                 <Text style={styles.sectionLabel}>CURRENT FOLDER</Text>
@@ -288,7 +337,7 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
             {error !== undefined ? <Text style={styles.error} testID="file-explorer-error">{error}</Text> : null}
             {!loading && error === undefined && entries.length === 0 ? <Text style={styles.empty}>This folder is empty.</Text> : null}
             {entries.map((entry, index) => (
-              <FileRow key={`${entry.kind}-${entry.name}-${index}`} entry={entry} onPress={() => { void openEntry(entry); }} />
+              <FileRow key={`${entry.kind}-${entry.name}-${index}`} entry={entry} onPress={() => { void openEntry(entry); }} onManage={() => beginOperation('rename', entry)} />
             ))}
             {truncated ? <Text style={styles.note}>Showing the first 200 entries.</Text> : null}
             {hiddenInvalidNameCount > 0 ? (
@@ -299,6 +348,23 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
               </Text>
             ) : null}
             <Text style={styles.note}>Text previews are limited to 64 KB. Symbolic links are shown but not opened.</Text>
+            {operation !== undefined ? (
+              <Modal transparent animationType="fade" visible onRequestClose={() => setOperation(undefined)}>
+                <View style={styles.operationBackdrop}>
+                  <View style={styles.operationDialog}>
+                    <Text style={styles.operationTitle}>{operation === 'create_file' ? 'Create file' : operation === 'create_directory' ? 'Create folder' : operation === 'rename' ? 'Rename item' : 'Delete item'}</Text>
+                    {operation === 'delete' ? <Text style={styles.operationPrompt}>Delete {selectedEntry?.name}? This cannot be undone.</Text> : (
+                      <TextInput autoFocus value={operationName} onChangeText={setOperationName} placeholder="Name" placeholderTextColor={uiColors.subdued} style={styles.operationInput} editable={!operationBusy} />
+                    )}
+                    {operationError !== undefined ? <Text style={styles.error}>{operationError}</Text> : null}
+                    <View style={styles.exportActions}>
+                      <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => setOperation(undefined)} style={styles.exportSecondary}><Text style={styles.exportSecondaryText}>CANCEL</Text></Pressable>
+                      <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { void runFileOperation(); }} style={styles.exportPrimary}><Text style={styles.exportPrimaryText}>{operationBusy ? 'WORKING…' : 'CONFIRM'}</Text></Pressable>
+                    </View>
+                  </View>
+                </View>
+              </Modal>
+            ) : null}
           </>
         ) : (
           <>
@@ -323,6 +389,16 @@ const styles = StyleSheet.create({
   content: {paddingHorizontal: 18, paddingBottom: 26},
   backText: {color: uiColors.accent, fontFamily: UI_FONT_FAMILY, fontSize: 10, fontWeight: '800', letterSpacing: 0.4},
   rootSelector: {flexDirection: 'row', gap: 8, marginBottom: 16},
+  fileActionRow: {flexDirection: 'row', gap: 8, marginBottom: 9},
+  fileActionButton: {alignItems: 'center', borderColor: uiColors.border, borderRadius: 7, borderWidth: 1, justifyContent: 'center', minHeight: 34, paddingHorizontal: 12},
+  fileActionText: {color: uiColors.accent, fontFamily: UI_FONT_FAMILY, fontSize: 9, fontWeight: '800'},
+  manageButton: {alignItems: 'center', justifyContent: 'center', marginLeft: 8, width: 28},
+  manageButtonText: {color: uiColors.accent, fontSize: 22, fontWeight: '800'},
+  operationBackdrop: {alignItems: 'center', backgroundColor: '#000000B3', flex: 1, justifyContent: 'center', padding: 22},
+  operationDialog: {backgroundColor: uiColors.panel, borderColor: uiColors.border, borderRadius: 12, borderWidth: 1, padding: 16, width: '100%'},
+  operationTitle: {color: uiColors.ink, fontFamily: UI_FONT_FAMILY, fontSize: 14, fontWeight: '800', marginBottom: 12},
+  operationPrompt: {color: uiColors.ink, fontFamily: UI_FONT_FAMILY, fontSize: 11, lineHeight: 18},
+  operationInput: {borderColor: uiColors.border, borderRadius: 7, borderWidth: 1, color: uiColors.ink, fontFamily: UI_FONT_FAMILY, minHeight: 42, paddingHorizontal: 10},
   rootButton: {alignItems: 'flex-start', backgroundColor: uiColors.panel, borderColor: uiColors.border, borderRadius: 9, borderWidth: 1, flex: 1, justifyContent: 'center', minHeight: 56, paddingHorizontal: 12},
   rootButtonSelected: {borderColor: uiColors.accent, backgroundColor: uiColors.accentSurface},
   rootText: {color: uiColors.muted, fontFamily: UI_FONT_FAMILY, fontSize: 10, fontWeight: '800', letterSpacing: 0.5},
