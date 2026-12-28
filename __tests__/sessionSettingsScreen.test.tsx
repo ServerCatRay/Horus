@@ -111,6 +111,11 @@ describe('SessionSettingsScreen', () => {
     });
     expect(requestMaster).toHaveBeenCalledWith({input: 'HORUS-MASTER', distro: 'alpine', password: ''});
     expect(renderer?.root.findByProps({testID: 'settings-master-toggle'})).toBeDefined();
+    await ReactTestRenderer.act(async () => {
+      renderer?.root.findByProps({testID: 'settings-master-toggle'}).props.onPress();
+      await Promise.resolve();
+    });
+    expect(NativeModules.HorusDevice.revokeHorusMaster).toHaveBeenCalledTimes(1);
     await ReactTestRenderer.act(async () => { renderer?.unmount(); });
     delete NativeModules.HorusDevice;
   });
