@@ -69,6 +69,7 @@ class HorusBrowserActivity : Activity() {
     commandFile = File(workspaceControlDir, COMMAND_FILE_NAME)
     statusFile = File(workspaceControlDir, STATUS_FILE_NAME)
     devtoolsFile = File(guestHomeControlDir, DEVTOOLS_FILE_NAME)
+    installAgentMcpScript()
 
     val root = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
@@ -183,6 +184,15 @@ class HorusBrowserActivity : Activity() {
     val initial = intent.getStringExtra(EXTRA_INITIAL_URL).orEmpty()
     if (initial.isNotBlank()) loadAddress(initial)
     handler.post(commandWatcher)
+  }
+
+  private fun installAgentMcpScript() {
+    runCatching {
+      guestHomeControlDir.mkdirs()
+      assets.open("scripts/horus-browser-mcp.py").use { input ->
+        File(guestHomeControlDir, "browser-mcp.py").outputStream().use { output -> input.copyTo(output) }
+      }
+    }
   }
 
   private fun setAgentControl(enabled: Boolean) {
