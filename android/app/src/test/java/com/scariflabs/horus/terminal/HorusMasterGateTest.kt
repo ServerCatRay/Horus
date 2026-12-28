@@ -122,8 +122,10 @@ class HorusMasterGateTest {
     assertEquals(HorusMasterGate.Decision.GRANTED, manualGate.request("HORUS-MASTER", "alpine", "owner-secret"))
     now += 10L * 365L * 24L * 60L * 60L * 1000L
     assertTrue(manualGate.isActive())
+    assertEquals(null, manualGate.remainingGrantMs())
     manualGate.revoke()
     assertFalse(manualGate.isActive())
+    assertEquals(0L, manualGate.remainingGrantMs())
   }
 
   @Test
