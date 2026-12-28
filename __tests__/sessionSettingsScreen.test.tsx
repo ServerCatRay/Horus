@@ -1,5 +1,6 @@
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
+import {NativeModules} from 'react-native';
 import {SessionSettingsScreen} from '../src/ui/SessionSettingsScreen';
 import type {SessionSettingsResult} from '../src/terminal/session/sessionSettings';
 
@@ -45,6 +46,47 @@ describe('SessionSettingsScreen', () => {
     await ReactTestRenderer.act(async () => {
       renderer?.unmount();
     });
+  });
+
+
+  test('shows owner-only HORUS-MASTER expiry controls and saves the selected duration', async () => {
+    const setDuration = jest.fn(async (value: number) => value);
+    NativeModules.HorusDevice = {
+      isHorusMasterOwner: jest.fn(async () => true),
+      getHorusMasterDuration: jest.fn(async () => 0),
+      setHorusMasterDuration: setDuration,
+    };
+    let renderer: ReactTestRenderer.ReactTestRenderer | undefined;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(
+        <SessionSettingsScreen onBack={() => undefined} distro="alpine" readSettings={async () => settings(1)} />,
+      );
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(renderer?.root.findByProps({testID: 'settings-master-duration-0'})).toBeDefined();
+    await ReactTestRenderer.act(async () => {
+      renderer?.root.findByProps({testID: 'settings-master-duration-3600000'}).props.onPress();
+      await Promise.resolve();
+    });
+    expect(setDuration).toHaveBeenCalledWith(60 * 60 * 1000);
+    expect(renderer?.root.findByProps({testID: 'settings-master-duration-3600000'})).toBeDefined();
+    await ReactTestRenderer.act(async () => { renderer?.unmount(); });
+    delete NativeModules.HorusDevice;
+  });
+
+  test('does not expose HORUS-MASTER expiry settings to a non-owner profile', async () => {
+    NativeModules.HorusDevice = {isHorusMasterOwner: jest.fn(async () => false)};
+    let renderer: ReactTestRenderer.ReactTestRenderer | undefined;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(
+        <SessionSettingsScreen onBack={() => undefined} distro="debian" readSettings={async () => settings(1)} />,
+      );
+      await Promise.resolve();
+    });
+    expect(renderer?.root.findAllByProps({testID: 'settings-master-duration-0'})).toHaveLength(0);
+    await ReactTestRenderer.act(async () => { renderer?.unmount(); });
+    delete NativeModules.HorusDevice;
   });
 
   test('opens the documentation from the Help section', async () => {
