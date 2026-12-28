@@ -16,8 +16,8 @@ class HorusBrowserModule(
   @ReactMethod
   fun openBrowser(rawUrl: String?, promise: Promise) {
     val url = rawUrl?.trim().orEmpty()
-    val parsed = runCatching { Uri.parse(url) }.getOrNull()
-    if (parsed == null || parsed.scheme !in WEB_SCHEMES || parsed.host.isNullOrBlank()) {
+    val parsed = if (url.isBlank()) null else runCatching { Uri.parse(url) }.getOrNull()
+    if (url.isNotBlank() && (parsed == null || parsed.scheme !in WEB_SCHEMES || parsed.host.isNullOrBlank())) {
       promise.reject("E_INVALID_URL", "HORUS Browser only accepts absolute HTTP or HTTPS URLs.")
       return
     }
@@ -29,7 +29,7 @@ class HorusBrowserModule(
     try {
       activity.startActivity(
         Intent(activity, HorusBrowserActivity::class.java)
-          .putExtra(HorusBrowserActivity.EXTRA_INITIAL_URL, parsed.toString()),
+          .putExtra(HorusBrowserActivity.EXTRA_INITIAL_URL, parsed?.toString().orEmpty()),
       )
       promise.resolve(true)
     } catch (error: Exception) {
