@@ -79,8 +79,10 @@ internal class HorusFileManager(
             } catch (_: IOException) {
               Files.move(source, target)
             }
-          } else {
+          } else if (Files.isDirectory(source, LinkOption.NOFOLLOW_LINKS)) {
             copyTree(source, target)
+          } else {
+            Files.copy(source, target, LinkOption.NOFOLLOW_LINKS)
           }
         }
         else -> return Outcome.Failure("invalid_request")
