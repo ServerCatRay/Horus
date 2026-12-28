@@ -160,6 +160,7 @@ describe('FileExplorerScreen', () => {
     });
     await ReactTestRenderer.act(async () => {
       renderer?.root.findByProps({testID: 'file-operation-copy'}).props.onPress();
+      expect(renderer?.root.findByType(TextInput).props.value).toBe('');
     });
     await ReactTestRenderer.act(async () => {
       renderer?.root.findByType(TextInput).props.onChangeText('projects/archive');
