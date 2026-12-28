@@ -139,3 +139,24 @@ No se concederá acceso indiscriminado al almacenamiento completo del dispositiv
 ## 9. Licencias
 
 HORUS upstream y AndCode publican licencias MIT en sus repositorios. Cualquier código adaptado debe conservar sus avisos aplicables y aparecer en el inventario de terceros de HORUS. Las dependencias y bibliotecas nativas se revisarán individualmente antes de empaquetarlas.
+
+## 10. Primera implementación en el repositorio HORUS
+
+Se han añadido los siguientes elementos al código de HORUS:
+
+- `HorusBrowserActivity.kt`: navegador WebView nativo con navegación HTTP/HTTPS, bloqueo de errores TLS, Safe Browsing y barra de dirección.
+- `HorusBrowserModule.kt`: puente React Native para abrir el navegador.
+- `TerminalRuntimePackage.kt` y `AndroidManifest.xml`: registro del módulo y de la actividad.
+- `src/browser/horusBrowser.ts`, `MetroHomeScreen.tsx` y `App.tsx`: entrada del navegador desde la pantalla principal.
+- `ProotSessionLauncher.kt`: copia el servidor MCP al rootfs invitado como `/usr/local/bin/horus-browser-mcp.py`.
+- `scripts/horus-browser-mcp.py`: servidor MCP stdio con estado, navegación, lectura de página, clic, escritura sin envío automático, atrás y recarga.
+
+### Consentimiento y alcance
+
+El control DevTools se habilita únicamente al marcar la casilla de consentimiento dentro del navegador. HORUS publica el nombre del socket en `~/.horus/browser-devtools.txt` de los HOME de usuario y de harness disponibles; el servidor MCP solo acepta ese nombre publicado y nunca escanea sockets de otras aplicaciones. El marcador se retira al desactivar el control o cerrar el navegador.
+
+El servidor MCP necesita Python 3 en el rootfs invitado y que el agente compatible registre el comando `python3 /usr/local/bin/horus-browser-mcp.py` como servidor MCP local. La configuración automática de agentes aún está pendiente. No se automatizan CAPTCHA, MFA ni pasos que requieren intervención humana.
+
+### Pendiente de verificación
+
+El código se ha incorporado al repositorio, pero todavía no se ha ejecutado la compilación Android ni las pruebas en un dispositivo. La CI añadida debe validar TypeScript, lint y APK debug; cualquier error que aparezca se corregirá antes de considerar esta integración lista.
