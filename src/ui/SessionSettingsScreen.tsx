@@ -1,5 +1,5 @@
 import React from 'react';
-import {Linking, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {Linking, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {ScreenShell} from '../screen/ScreenShell';
 import {BackgroundPermissionsPanel} from './BackgroundPermissions';
 import {BrandBackButton, BrandHeader, uiColors} from './brand';
@@ -8,7 +8,7 @@ import {InteractivePressable as Pressable} from './InteractivePressable';
 import {RemoteAccessPanel} from './RemoteAccessPanel';
 import {SettingsAction, SettingsExternalMark, SettingsRow, SettingsSection} from './SettingsList';
 import {UI_FONT_FAMILY} from './typography';
-import {getHorusMasterDuration, isHorusMasterOwner, setHorusMasterDuration, type LinuxDistro} from '../profile/profileStore';
+import {getHorusMasterDuration, isHorusMasterActive, isHorusMasterOwner, requestHorusMaster, revokeHorusMaster, setHorusMasterDuration, type LinuxDistro} from '../profile/profileStore';
 import {useHardwareBack} from './useHardwareBack';
 import {
   readSessionSettings,
@@ -48,6 +48,9 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
   const [masterOwner, setMasterOwner] = React.useState(false);
   const [masterDuration, setMasterDuration] = React.useState<number>();
   const [masterSaving, setMasterSaving] = React.useState(false);
+  const [masterActive, setMasterActive] = React.useState(false);
+  const [masterTrigger, setMasterTrigger] = React.useState('');
+  const [masterActivating, setMasterActivating] = React.useState(false);
   const [masterError, setMasterError] = React.useState<string | undefined>();
   const mountedRef = React.useRef(true);
 
@@ -73,8 +76,11 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
     if (!mountedRef.current) return;
     setMasterOwner(owner);
     if (owner) {
-      const duration = await getHorusMasterDuration(distro);
-      if (mountedRef.current) setMasterDuration(duration);
+      const [duration, active] = await Promise.all([getHorusMasterDuration(distro), isHorusMasterActive()]);
+      if (mountedRef.current) {
+        setMasterDuration(duration);
+        setMasterActive(active);
+      }
     }
   }, [distro]);
 
@@ -113,6 +119,35 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
     else setMasterError('No se pudo guardar la caducidad de HORUS-MASTER.');
     setMasterSaving(false);
   }, [masterDuration, masterOwner, masterSaving]);
+
+  const activateMaster = React.useCallback(async () => {
+    if (distro === undefined || !masterOwner || masterActivating) return;
+    if (masterTrigger.trim() !== 'HORUS-MASTER') {
+      setMasterError('Escribe exactamente HORUS-MASTER para continuar.');
+      return;
+    }
+    setMasterActivating(true);
+    setMasterError(undefined);
+    const result = await requestHorusMaster('HORUS-MASTER', distro);
+    if (!mountedRef.current) return;
+    if (result.kind === 'granted') {
+      setMasterActive(await isHorusMasterActive());
+      setMasterTrigger('');
+      setMasterError(undefined);
+    } else {
+      setMasterActive(false);
+      setMasterError(`Autorización no concedida: ${result.reason}.`);
+    }
+    setMasterActivating(false);
+  }, [distro, masterActivating, masterOwner, masterTrigger]);
+
+  const deactivateMaster = React.useCallback(async () => {
+    setMasterActivating(true);
+    await revokeHorusMaster();
+    if (!mountedRef.current) return;
+    setMasterActive(false);
+    setMasterActivating(false);
+  }, []);
 
   const masterDurationOptions = [
     {label: 'MANUAL', value: 0},
@@ -179,6 +214,51 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
             title="HORUS-MASTER"
             footer={masterError ?? (masterDuration === 0 ? 'Sin caducidad temporal. Se revoca al bloquear, cerrar sesión o cerrar el proceso.' : 'La duración elegida se aplicará a la próxima activación de HORUS-MASTER.')}>
             <SettingsRow
+              icon={masterActive ? "check" : "shield"}
+              label="Estado"
+              detail={masterActive ? "Autorización activa en este proceso" : "Inactivo"}
+              right={(
+                <SettingsAction
+                  label={masterActive ? "DESACTIVAR" : "ACTIVAR"}
+                  tone={masterActive ? "danger" : "accent"}
+                  disabled={masterActivating}
+                  onPress={() => { if (masterActive) void deactivateMaster(); else void activateMaster(); }}
+                  testID="settings-master-toggle"
+                />
+              )}
+              testID="settings-master-state"
+            />
+            {masterActive ? null : (
+              <SettingsRow
+                icon="key"
+                label="Palabra de activación"
+                detail="La autenticación biométrica o contraseña se solicitará después."
+                right={(
+                  <View style={styles.masterActivation}>
+                    <TextInput
+                      accessibilityLabel="Escribe HORUS-MASTER"
+                      autoCapitalize="characters"
+                      autoCorrect={false}
+                      editable={!masterActivating}
+                      onChangeText={setMasterTrigger}
+                      placeholder="HORUS-MASTER"
+                      placeholderTextColor={uiColors.subdued}
+                      value={masterTrigger}
+                      style={styles.masterTriggerInput}
+                      testID="settings-master-trigger"
+                    />
+                    <SettingsAction
+                      label="VALIDAR"
+                      disabled={masterActivating || masterTrigger.trim().length === 0}
+                      onPress={() => { void activateMaster(); }}
+                      testID="settings-master-activate"
+                    />
+                  </View>
+                )}
+                testID="settings-master-trigger-row"
+              />
+            )}
+            <SettingsRow
               icon="check"
               label="Caducidad"
               detail="La decide el propietario"
@@ -229,6 +309,8 @@ const styles = StyleSheet.create({
   content: {paddingHorizontal: 18, paddingBottom: 28},
   options: {backgroundColor: uiColors.background, borderColor: uiColors.borderSoft, borderRadius: 8, borderWidth: 1, flexDirection: 'row', gap: 2, marginLeft: 10, padding: 2},
   masterOptions: {alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 3, justifyContent: 'flex-end', marginLeft: 8, maxWidth: 210},
+  masterActivation: {alignItems: 'center', flexDirection: 'row', gap: 4, marginLeft: 8, maxWidth: 210},
+  masterTriggerInput: {backgroundColor: uiColors.background, borderColor: uiColors.borderSoft, borderRadius: 6, borderWidth: 1, color: uiColors.ink, fontFamily: UI_FONT_FAMILY, fontSize: 10, minWidth: 104, paddingHorizontal: 6, paddingVertical: 5},
   masterOption: {alignItems: 'center', backgroundColor: uiColors.background, borderColor: uiColors.borderSoft, borderRadius: 6, borderWidth: 1, minHeight: 28, justifyContent: 'center', paddingHorizontal: 6},
   option: {alignItems: 'center', borderRadius: 6, height: 30, justifyContent: 'center', width: 32},
   optionSelected: {backgroundColor: uiColors.accent},
