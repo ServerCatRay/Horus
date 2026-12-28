@@ -1,6 +1,7 @@
 package com.scariflabs.horus.terminal
 
 import android.app.ActivityManager
+import android.app.AlertDialog
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
@@ -40,14 +41,61 @@ class HorusDeviceModule(
 
   override fun getName(): String = NAME
 
-  /** Requests owner administration; the phrase alone never grants access. */
+  /** Requests owner administration; a first-time claim needs native UI confirmation. */
   @ReactMethod
   fun requestHorusMaster(request: ReadableMap, promise: Promise) {
     val input = request.takeIf { it.hasKey("input") }?.getString("input") ?: ""
     val distro = request.takeIf { it.hasKey("distro") }?.getString("distro")
     val password = request.takeIf { it.hasKey("password") }?.getString("password")
-    val confirmOwnerClaim = request.takeIf { it.hasKey("confirmOwnerClaim") }?.getBoolean("confirmOwnerClaim") ?: false
-    val decision = horusMasterGate.request(input, distro, password, confirmOwnerClaim)
+    val decision = horusMasterGate.request(input, distro, password)
+    if (decision != HorusMasterGate.Decision.OWNER_CLAIM_CONFIRMATION_REQUIRED || distro == null) {
+      resolveHorusMasterDecision(decision, promise)
+      return
+    }
+
+    val activity = appContext.currentActivity
+    if (activity == null || activity.isFinishing) {
+      resolveHorusMasterDecision(decision, promise)
+      return
+    }
+    activity.runOnUiThread {
+      if (activity.isFinishing || activity.isDestroyed) {
+        resolveHorusMasterDecision(decision, promise)
+        return@runOnUiThread
+      }
+      AlertDialog.Builder(activity)
+        .setTitle("Claim this HORUS installation?")
+        .setMessage(
+          "This profile will become the only owner allowed to request HORUS-MASTER on this device. " +
+            "This cannot be changed through another profile. Continue only if you are the device owner.",
+        )
+        .setNegativeButton("CANCEL") { _, _ ->
+          promise.resolve(
+            Arguments.createMap().apply {
+              putString("status", "owner_claim_cancelled")
+              putBoolean("active", horusMasterGate.isActive())
+            },
+          )
+        }
+        .setPositiveButton("CLAIM OWNERSHIP") { _, _ ->
+          resolveHorusMasterDecision(
+            horusMasterGate.request(input, distro, password, confirmOwnerClaim = true),
+            promise,
+          )
+        }
+        .setOnCancelListener {
+          promise.resolve(
+            Arguments.createMap().apply {
+              putString("status", "owner_claim_cancelled")
+              putBoolean("active", horusMasterGate.isActive())
+            },
+          )
+        }
+        .show()
+    }
+  }
+
+  private fun resolveHorusMasterDecision(decision: HorusMasterGate.Decision, promise: Promise) {
     promise.resolve(
       Arguments.createMap().apply {
         putString("status", if (decision == HorusMasterGate.Decision.GRANTED) "success" else decision.name.lowercase())
