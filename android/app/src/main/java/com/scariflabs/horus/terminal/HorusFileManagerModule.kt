@@ -34,6 +34,7 @@ class HorusFileManagerModule(
     }
     try {
       executor.execute {
+        try {
         val storePaths = DistroStorePaths(File(context.filesDir, TerminalRuntimeContract.STORAGE_ROOT_DIR_NAME))
         val distro = runCatching {
           DistroStoreCore(
@@ -59,6 +60,9 @@ class HorusFileManagerModule(
           is HorusFileManager.Outcome.Failure -> error(outcome.code)
         }
         promise.resolve(result)
+        } catch (_: Exception) {
+          promise.resolve(error("internal_error"))
+        }
       }
     } catch (_: Exception) {
       promise.resolve(error("internal_error"))
