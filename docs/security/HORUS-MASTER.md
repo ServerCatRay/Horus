@@ -31,8 +31,7 @@ Implementado en el repositorio:
 - `HorusDeviceModule.kt`: expone solicitud, consulta, revocación y configuración de duración; la duración se guarda en preferencias privadas y se aplica a la siguiente concesión.
 - `HorusMasterRuntime.kt`: comparte una única instancia del gate entre el módulo React Native y el servicio Android, dentro del proceso principal.
 - `HorusMasterForegroundService.kt`: mantiene una concesión ya autorizada mientras HORUS está en segundo plano, con notificación persistente y acción **DESACTIVAR**. No concede permisos ni restaura autorizaciones; al destruirse revoca el gate.
-- `src/profile/profileStore.ts`: expone `getHorusMasterDuration()` y `setHorusMasterDuration()` para que la interfaz de propietario permita configurar la caducidad.
-- `src/profile/profileStore.ts`: puente TypeScript hacia el módulo nativo.
+- `src/profile/profileStore.ts`: puente TypeScript hacia el módulo nativo y configuración de caducidad para el propietario.
 - `HorusMasterGateTest.kt` y `__tests__/horusMaster.test.ts`: pruebas de lógica para disparador, autenticación, propietario, expiración y revocación.
 
 ## Limitaciones que impiden habilitarlo como administrador real
