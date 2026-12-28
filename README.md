@@ -37,3 +37,9 @@ Consulta [la arquitectura de integración](docs/architecture/andcode-in-horus.md
 ## Licencias y atribución
 
 Las referencias upstream indican licencia MIT. Antes de incorporar archivos o dependencias concretas se conservarán sus avisos de copyright y se actualizará el inventario de terceros. Véanse los repositorios originales y sus archivos `LICENSE`.
+
+## Navegador HORUS — primera integración
+
+La pantalla principal incorpora **HORUS Browser**, una actividad Android con WebView. El control remoto se mantiene apagado hasta que el usuario activa expresamente la casilla de control de agentes. Durante esa sesión, HORUS publica el nombre del socket DevTools en los HOME invitados; al cerrar el navegador o desactivar el control, elimina los marcadores y deshabilita la depuración.
+
+El servidor MCP está disponible en el entorno invitado como `/usr/local/bin/horus-browser-mcp.py`. Requiere Python 3 y debe añadirse a la configuración MCP del agente que se vaya a utilizar. No se altera automáticamente la configuración personal de Claude Code, Codex u OpenCode.
