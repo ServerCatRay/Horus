@@ -1,5 +1,5 @@
 import {NativeModules} from 'react-native';
-import {getHorusMasterDuration, isHorusMasterOwner, lockedOutMessage, readUserProfile, saveUserProfile, setHorusMasterDuration, usernameProblem, verifyUserPassword} from '../src/profile/profileStore';
+import {getHorusMasterDuration, getHorusMasterOwnershipStatus, isHorusMasterOwner, lockedOutMessage, readUserProfile, saveUserProfile, setHorusMasterDuration, usernameProblem, verifyUserPassword} from '../src/profile/profileStore';
 
 function withNativeResponse(response: unknown): void {
   NativeModules.HorusDevice = {verifyPassword: jest.fn(async () => response)};
@@ -13,11 +13,20 @@ describe('HORUS-MASTER owner expiry bridge', () => {
 
   it('reads owner status and configured expiry from native code', async () => {
     NativeModules.HorusDevice = {
+      getHorusMasterOwnershipStatus: jest.fn(async () => 'owner'),
       isHorusMasterOwner: jest.fn(async () => true),
       getHorusMasterDuration: jest.fn(async (_distro: string) => 3_600_000),
     };
+    await expect(getHorusMasterOwnershipStatus('alpine')).resolves.toBe('owner');
     await expect(isHorusMasterOwner('alpine')).resolves.toBe(true);
     await expect(getHorusMasterDuration('alpine')).resolves.toBe(3_600_000);
+  });
+
+  it('fails closed for missing or unknown native ownership states', async () => {
+    NativeModules.HorusDevice = {getHorusMasterOwnershipStatus: jest.fn(async () => 'unexpected')};
+    await expect(getHorusMasterOwnershipStatus('alpine')).resolves.toBe('unavailable');
+    delete NativeModules.HorusDevice;
+    await expect(getHorusMasterOwnershipStatus('alpine')).resolves.toBe('unavailable');
   });
 
   it('validates and saves owner-selected expiry values', async () => {
