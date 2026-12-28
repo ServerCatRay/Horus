@@ -740,21 +740,30 @@ class TerminalRuntimeModule(
         promise.resolve(resetError(requestId, "invalid_request"))
         return
       }
-      if (TerminalRuntimeContract.resetRequiresHorusMaster(scope)) {
-        if (!HorusMasterRuntime.gate(appContext).isActive()) {
-          TerminalDebugLog.record(appContext, "horus_master_denied action=runtime_reset_all")
-          promise.resolve(resetError(requestId, "horus_master_required"))
-          return
-        }
-        TerminalDebugLog.record(appContext, "horus_master_authorized action=runtime_reset_all")
-      }
-      val result = try {
+      val requiresMaster = TerminalRuntimeContract.resetRequiresHorusMaster(scope)
+      val resetAction = {
         store.reset(
           deleteHome = scope == TerminalRuntimeContract.RESET_SCOPE_HOME ||
             scope == TerminalRuntimeContract.RESET_SCOPE_ALL_USER_DATA,
           deleteWorkspaces = scope == TerminalRuntimeContract.RESET_SCOPE_WORKSPACE ||
             scope == TerminalRuntimeContract.RESET_SCOPE_ALL_USER_DATA,
         )
+      }
+      val result = try {
+        if (requiresMaster) {
+          val authorizedResult = HorusMasterRuntime.gate(appContext).runIfActive {
+            TerminalDebugLog.record(appContext, "horus_master_authorized action=runtime_reset_all")
+            resetAction()
+          }
+          if (authorizedResult == null) {
+            TerminalDebugLog.record(appContext, "horus_master_denied action=runtime_reset_all")
+            promise.resolve(resetError(requestId, "horus_master_required"))
+            return
+          }
+          authorizedResult
+        } else {
+          resetAction()
+        }
       } catch (_: DistroStoreCore.RuntimeBusyException) {
         promise.resolve(resetError(requestId, "runtime_busy"))
         return
