@@ -1,4 +1,4 @@
-name: HORUS Android CI
+name: HORUS validation
 
 on:
   push:
@@ -72,15 +72,3 @@ jobs:
       - name: Terminal boundary validation
         run: npm run scan:terminal-boundary
 
-      - name: Build HORUS debug APK
-        working-directory: android
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace --max-workers=2
-
-      - name: Upload debug APK
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: HORUS-debug-${{ github.sha }}
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 7
