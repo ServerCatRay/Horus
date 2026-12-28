@@ -15,10 +15,10 @@ Condiciones obligatorias:
 3. La contraseña se mantiene como alternativa explícita y se verifica mediante `PasswordGate`, por lo que comparte el bloqueo persistente por intentos fallidos.
 4. JavaScript no puede enviar un booleano de autenticación ni establecer directamente el propietario o el estado de autorización.
 5. La concesión vive en memoria nativa. Su caducidad temporal la configura el propietario; cero significa sin caducidad temporal. El bloqueo, cierre de sesión, cambio de perfil y muerte del proceso siguen revocándola.
-6. Cada operación privilegiada debe consultar el gate nativo justo antes de ejecutarse.
-5. Cada operación privilegiada debe consultar el gate nativo justo antes de ejecutarse.
-6. Las operaciones destructivas o externas requieren confirmación separada y registro de auditoría sin contraseñas, tokens ni contenido privado.
-7. El modo nunca puede saltarse permisos Android, MFA, CAPTCHA, consentimiento ni aprobaciones humanas.
+6. El servicio en primer plano solo mantiene vivo el proceso que contiene esa concesión; no restaura ni persiste autorizaciones después de la muerte del proceso o un reinicio.
+7. Cada operación privilegiada debe consultar el gate nativo justo antes de ejecutarse.
+8. Las operaciones destructivas o externas requieren confirmación separada y registro de auditoría sin contraseñas, tokens ni contenido privado.
+9. El modo nunca puede saltarse permisos Android, MFA, CAPTCHA, consentimiento ni aprobaciones humanas.
 
 ## Estado de implementación
 
