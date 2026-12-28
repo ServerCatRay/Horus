@@ -37,13 +37,13 @@ Implementado en el repositorio:
 3. No hay todavía operaciones administrativas del runtime conectadas a una comprobación obligatoria de `HorusMasterGate.isActive()`. La mera existencia de la API no protege una operación que no la consulte.
 4. El texto `HORUS-MASTER` aún no está conectado al flujo de mensajes de un agente conversacional de la app; el puente nativo está disponible para esa integración, pero no existe una pantalla de chat HORUS que lo invoque.
 5. Las pruebas Kotlin añadidas no se han ejecutado en un entorno Gradle/Android; falta compilar y verificar el módulo React Native.
-6. La confirmación explícita de reclamación está añadida al gate, pero falta comprobar que la interfaz nativa la presente y que ningún agente pueda simularla. La recuperación de instalaciones bloqueadas por pérdida de clave sigue pendiente.
+6. La confirmación explícita se solicita mediante un diálogo Android nativo; falta probarlo en dispositivo y revisar el ciclo completo con el futuro chat/agente. La recuperación de instalaciones bloqueadas por pérdida de clave sigue pendiente.
 
 Por tanto, el gate nativo es una primera implementación técnica, **no una garantía de seguridad terminada ni un modo de administración operativo**. No mostrar HORUS-MASTER como activo ni permitir acciones privilegiadas hasta cerrar y probar todos los puntos anteriores.
 
 ## Siguiente integración
 
-1. Completar y probar la confirmación nativa de reclamación y definir recuperación segura sin permitir apropiación.
+1. Probar el diálogo nativo de reclamación y definir recuperación segura sin permitir apropiación.
 2. Conectar revocación al ciclo de vida real de autenticación y bloqueo de HORUS.
 3. Envolver cada operación administrativa nativa con comprobación del gate; denegar por defecto.
 4. Añadir auditoría de acciones, confirmación para cambios irreversibles y pruebas de llamadas directas al módulo.
