@@ -8,6 +8,7 @@ import android.widget.EditText
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -124,9 +125,14 @@ class HorusDeviceModule(
         completeHorusMasterPasswordFallback(input, distro, password, confirmOwnerClaim, promise)
         return@runOnUiThread
       }
+      val fragmentActivity = activity as? FragmentActivity
+      if (fragmentActivity == null) {
+        completeHorusMasterPasswordFallback(input, distro, password, confirmOwnerClaim, promise)
+        return@runOnUiThread
+      }
       val prompt = BiometricPrompt(
-        activity,
-        ContextCompat.getMainExecutor(activity),
+        fragmentActivity,
+        ContextCompat.getMainExecutor(fragmentActivity),
         object : BiometricPrompt.AuthenticationCallback() {
           override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
             val verified = runCatching { horusMasterBiometric.verify(result) }.getOrDefault(false)
