@@ -151,7 +151,7 @@ class HorusDeviceModule(
       val promptInfo = BiometricPrompt.PromptInfo.Builder()
         .setTitle("HORUS-MASTER")
         .setSubtitle("Confirma que eres el propietario de HORUS")
-        .setDescription("Usa tu huella o selecciona usar contraseña.")
+        .setDescription("Usa la biometría fuerte configurada en Android o selecciona usar contraseña.")
         .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
         .setNegativeButtonText("Usar contraseña")
         .build()
