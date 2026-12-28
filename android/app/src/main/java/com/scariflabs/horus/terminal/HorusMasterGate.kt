@@ -87,6 +87,12 @@ internal class HorusMasterGate(
   }
 
   @Synchronized
+  fun isOwner(distro: String?): Boolean {
+    if (distro == null || distro !in ProfileUsersCore.DISTROS) return false
+    return (ownerStore.read() as? HorusMasterOwnerRecord.Valid)?.distro == distro
+  }
+
+  @Synchronized
   fun isActive(): Boolean {
     if (!grantActive) return false
     val expiresAt = grantExpiresAtMs
