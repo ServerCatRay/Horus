@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.graphics.Color
 import android.os.Bundle
+import android.os.Process
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
@@ -80,7 +81,7 @@ class HorusBrowserActivity : Activity() {
       setPadding(dp(12), 0, dp(12), dp(4))
       isChecked = false
       setOnCheckedChangeListener { _, enabled ->
-        WebView.setWebContentsDebuggingEnabled(enabled)
+        setAgentControlEnabled(enabled)
         Toast.makeText(
           this@HorusBrowserActivity,
           if (enabled) "Control del agente habilitado para esta sesión" else "Control del agente deshabilitado",
@@ -160,13 +161,37 @@ class HorusBrowserActivity : Activity() {
     webView?.loadUrl(uri.toString())
   }
 
+  private fun setAgentControlEnabled(enabled: Boolean) {
+    WebView.setWebContentsDebuggingEnabled(enabled)
+    val socketName = "webview_devtools_remote_${Process.myPid()}"
+    val paths = DistroStorePaths(java.io.File(filesDir, TerminalRuntimeContract.STORAGE_ROOT_DIR_NAME))
+    val homes = buildSet {
+      addAll(paths.userHomes())
+      DistroStorePaths.HARNESS_HOME_KEYS.forEach { harness ->
+        add(paths.harnessHome(harness))
+        RootfsCatalog.entries.forEach { distro -> add(paths.harnessHomeFor(distro.distro, harness)) }
+      }
+    }
+    homes.forEach { home ->
+      val marker = java.io.File(java.io.File(home, ".horus"), "browser-devtools.txt")
+      if (enabled) {
+        runCatching {
+          marker.parentFile?.mkdirs()
+          marker.writeText(socketName, Charsets.US_ASCII)
+        }
+      } else {
+        runCatching { marker.delete() }
+      }
+    }
+  }
+
   override fun onBackPressed() {
     val browser = webView
     if (browser?.canGoBack() == true) browser.goBack() else super.onBackPressed()
   }
 
   override fun onDestroy() {
-    WebView.setWebContentsDebuggingEnabled(false)
+    setAgentControlEnabled(false)
     webView?.apply {
       stopLoading()
       loadUrl("about:blank")
