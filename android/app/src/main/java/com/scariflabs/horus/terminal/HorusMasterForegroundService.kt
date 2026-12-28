@@ -8,7 +8,9 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import androidx.core.app.NotificationCompat
 
 /**
@@ -16,6 +18,19 @@ import androidx.core.app.NotificationCompat
  * backgrounded. It never restores a grant after process death or reboot.
  */
 class HorusMasterForegroundService : Service() {
+  private val handler = Handler(Looper.getMainLooper())
+  private val leaseMonitor = object : Runnable {
+    override fun run() {
+      if (!HorusMasterRuntime.gate(this@HorusMasterForegroundService).isActive()) {
+        HorusMasterRuntime.gate(this@HorusMasterForegroundService).revoke()
+        stopForegroundCompat()
+        stopSelf()
+        return
+      }
+      handler.postDelayed(this, LEASE_CHECK_INTERVAL_MS)
+    }
+  }
+
   override fun onCreate() {
     super.onCreate()
     createChannel()
@@ -38,6 +53,8 @@ class HorusMasterForegroundService : Service() {
 
     return try {
       startForeground(NOTIFICATION_ID, buildNotification())
+      handler.removeCallbacks(leaseMonitor)
+      handler.postDelayed(leaseMonitor, LEASE_CHECK_INTERVAL_MS)
       START_NOT_STICKY
     } catch (_: RuntimeException) {
       gate.revoke()
@@ -49,6 +66,7 @@ class HorusMasterForegroundService : Service() {
   override fun onBind(intent: Intent?): IBinder? = null
 
   override fun onDestroy() {
+    handler.removeCallbacks(leaseMonitor)
     HorusMasterRuntime.gate(this).revoke()
     stopForegroundCompat()
     super.onDestroy()
@@ -102,5 +120,6 @@ class HorusMasterForegroundService : Service() {
     private const val CHANNEL_ID = "horus_master_active"
     private const val NOTIFICATION_ID = 7402
     private const val REQUEST_STOP = 7403
+    private const val LEASE_CHECK_INTERVAL_MS = 1_000L
   }
 }
