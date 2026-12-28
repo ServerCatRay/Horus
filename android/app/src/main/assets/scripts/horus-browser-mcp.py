@@ -403,57 +403,6 @@ def _find_file_input(
     return obj["objectId"]
 
 
-def tool_upload(args: dict) -> str:
-    """Attach a file from device storage to the page's file input without the Android picker.
-
-    The WebView process reads the file itself, so the path must be one it can open: device storage
-    under /sdcard or /storage. Best effort: only an input reachable from document.querySelector is
-    found; pass click_selector for a picker the site creates lazily. The file chooser dialog is
-    intercepted so clicking such a button does not open the native Android chooser.
-    """
-    _require_agent_control()
-    path = os.path.realpath(os.path.expanduser(args["path"]))
-    if not os.path.isfile(path):
-        raise CdpError(f"no such file: {path}")
-    roots = ("/sdcard", "/storage")
-    if not any(path == root or path.startswith(root + os.sep) for root in roots):
-        raise CdpError("attaching is limited to device storage under /sdcard or /storage")
-    selector = args.get("selector") or "input[type=file]"
-    click_selector = args.get("click_selector")
-    page = _session().open_page_session()
-    try:
-        try:
-            page.call("Page.setInterceptFileChooserDialog", enabled=True)
-        except CdpError:
-            pass
-        object_id = _find_file_input(page, selector)
-        if object_id is None and click_selector:
-            page.call(
-                "Runtime.evaluate",
-                expression=(
-                    f"(() => {{ const el = document.querySelector({json.dumps(click_selector)}); "
-                    "if (el) el.click(); return !!el; })()"
-                ),
-                returnByValue=True,
-                userGesture=True,
-            )
-            time.sleep(0.5)
-            object_id = _find_file_input(page, selector)
-        if object_id is None:
-            raise CdpError(
-                "no file input found: pass the site's button as click_selector, or click the "
-                "upload button yourself and retry with a selector that matches the hidden input"
-            )
-        page.call("DOM.setFileInputFiles", files=[path], objectId=object_id)
-        return f"attached {os.path.basename(path)} to {selector}"
-    finally:
-        try:
-            page.call("Page.setInterceptFileChooserDialog", enabled=False)
-        except CdpError:
-            pass
-        page.close()
-
-
 # Reads the CSS viewport and device pixel ratio, so screenshot pixels can be mapped to the CSS
 # coordinates browser_click takes (screenshot pixels / devicePixelRatio = CSS pixels).
 _VIEWPORT_EXPR = (
@@ -717,11 +666,9 @@ TOOLS = [
     {
         "name": "browser_preview",
         "description": (
-            "Show a page as a live, interactive inline card pinned inside the HORUS chat. "
-            "Loopback URLs (localhost / 127.0.0.1) are always allowed; a public https URL is "
-            "allowed when the user has enabled 'Let the agent control the Guest Browser' in "
-            "Settings. Prefer this over browser_show when operating pages autonomously from chat "
-            "so the user can watch the browser card alongside your progress."
+            "Navigate the already-open HORUS Guest Browser to the requested URL. The page remains in "
+            "the browser activity; this is not an inline chat card. Agent navigation requires "
+            "the user to have enabled browser control for this session."
         ),
         "inputSchema": {
             "type": "object",
@@ -830,33 +777,6 @@ TOOLS = [
         },
     },
     {
-        "name": "browser_upload",
-        "description": (
-            "Attach a file from device storage (/sdcard or /storage) to the page's file input, "
-            "bypassing the Android file picker. Best effort: only an input reachable from "
-            "document.querySelector is found; pass click_selector to open the site's upload button "
-            "when the input is created lazily."
-        ),
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "path": {
-                    "type": "string",
-                    "description": "Absolute device-storage path, e.g. /sdcard/DCIM/Camera/photo.jpg",
-                },
-                "selector": {
-                    "type": "string",
-                    "description": "CSS selector for the file input (default input[type=file]).",
-                },
-                "click_selector": {
-                    "type": "string",
-                    "description": "Optional CSS selector for the button that reveals the file input.",
-                },
-            },
-            "required": ["path"],
-        },
-    },
-    {
         "name": "browser_screenshot",
         "description": (
             "Capture the Guest Browser page as PNG. Returns the saved path, then the CSS viewport "
@@ -890,7 +810,6 @@ HANDLERS = {
     "browser_press_key": tool_press_key,
     "browser_history": tool_history,
     "browser_type": tool_type,
-    "browser_upload": tool_upload,
     "browser_screenshot": tool_screenshot,
     "browser_info": tool_info,
 }
