@@ -33,6 +33,17 @@ class HorusMasterGateTest {
   )
 
   @Test
+  fun ownershipStatusDistinguishesUnclaimedOwnerOtherProfileAndInvalidRecord() {
+    assertEquals("unclaimed", gate.ownershipStatus("alpine"))
+    assertEquals("invalid_profile", gate.ownershipStatus("ubuntu"))
+    ownerStore.record = HorusMasterOwnerRecord.Valid("alpine")
+    assertEquals("owner", gate.ownershipStatus("alpine"))
+    assertEquals("not_owner", gate.ownershipStatus("debian"))
+    ownerStore.record = HorusMasterOwnerRecord.Invalid
+    assertEquals("unavailable", gate.ownershipStatus("alpine"))
+  }
+
+  @Test
   fun triggerAloneNeverGrantsAccess() {
     assertEquals(HorusMasterGate.Decision.NOT_REQUESTED, gate.request("hello", "alpine", "owner-secret", true))
     assertFalse(gate.isActive())
