@@ -212,7 +212,7 @@ class HorusBrowserActivity : Activity() {
             val current = if (config.isFile) config.readText(Charsets.UTF_8) else ""
             if (!current.contains("[mcp_servers.horus-browser]")) {
               config.appendText(
-                "\n[mcp_servers.horus-browser]\ncommand = \"python3\"\nargs = [\"\${script.absolutePath}\"]\n",
+                "\n[mcp_servers.horus-browser]\ncommand = \"python3\"\nargs = [\"" + script.absolutePath + "\"]\n",
                 Charsets.UTF_8,
               )
             }
