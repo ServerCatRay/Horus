@@ -6,42 +6,48 @@
 
 ## Regla de seguridad
 
-La mención de la palabra clave nunca concede privilegios por sí sola. La autorización final debe depender de una identidad de propietario obtenida de una fuente nativa de confianza y de una reautenticación reciente del propietario.
+La mención de la palabra clave nunca concede privilegios por sí sola. La autorización final depende de una reautenticación de contraseña validada en Kotlin, del perfil propietario registrado y de una concesión nativa temporal.
 
 Condiciones obligatorias:
 
-1. Existe una sesión HORUS autenticada.
-2. La identidad autenticada coincide con el propietario de la instalación, definido por HORUS y no por un nombre editable del perfil Linux ni por un nombre de usuario de GitHub.
-3. La reautenticación se valida en la capa nativa; JavaScript no puede enviar un booleano que se acepte como prueba.
-4. La concesión es temporal, está ligada a la sesión autenticada y se revoca al cerrar sesión, bloquear la aplicación, reiniciar el proceso, cambiar el propietario o expirar.
-5. Cada operación privilegiada vuelve a comprobar el alcance y registra un evento de auditoría sin contraseñas, tokens ni contenido privado.
-6. La palabra clave puede solicitar el modo, pero nunca puede saltarse confirmaciones del sistema, permisos Android ni controles de seguridad.
+1. La identidad propietaria debe proceder de un registro nativo de instalación íntegro.
+2. La contraseña se verifica mediante `PasswordGate`, por lo que comparte el bloqueo persistente por intentos fallidos.
+3. JavaScript no puede enviar un booleano de autenticación ni establecer directamente el propietario o el estado de autorización.
+4. La concesión vive en memoria nativa, caduca por tiempo y debe revocarse al cerrar sesión, bloquear la aplicación o cambiar el perfil.
+5. Cada operación privilegiada debe consultar el gate nativo justo antes de ejecutarse.
+6. Las operaciones destructivas o externas requieren confirmación separada y registro de auditoría sin contraseñas, tokens ni contenido privado.
+7. El modo nunca puede saltarse permisos Android, MFA, CAPTCHA, consentimiento ni aprobaciones humanas.
 
-## Estado actual del repositorio
+## Estado de implementación
 
-Implementado:
-- `src/security/horusMaster.ts`: detector de mención y evaluador de decisión de autorización.
-- `__tests__/horusMaster.test.ts`: pruebas de lógica aislada para el disparador, ausencia de autenticación, usuario no propietario, reautenticación y concesión ligada a sesión.
+Implementado en el repositorio:
 
-Pendiente antes de considerarlo activo:
-- HORUS todavía no define una identidad de propietario de instalación independiente de los usuarios Linux por distribución.
-- El helper TypeScript acepta datos de identidad como argumentos; por sí solo no autentica, no crea una concesión nativa y no protege operaciones.
-- La reautenticación debe validarse en Kotlin contra un mecanismo nativo de confianza, preservando el bloqueo por intentos fallidos.
-- Las operaciones administrativas del runtime deben consultar un servicio nativo de autorización antes de ejecutarse.
-- Añadir pruebas instrumentadas para revocación, expiración, cambio de usuario y llamadas directas al módulo nativo.
-- Verificar que un estado JavaScript falsificado no pueda elevar privilegios.
+- `src/security/horusMaster.ts`: detector de palabra clave y evaluador de decisión aislado.
+- `android/app/src/main/java/com/scariflabs/horus/terminal/HorusMasterGate.kt`: gate Kotlin; exige la palabra clave como token separado, valida el perfil, verifica la contraseña a través de `PasswordGate`, registra el primer perfil verificado como propietario y emite una concesión solo en memoria.
+- `HorusDeviceModule.kt`: expone solicitud, consulta y revocación del permiso nativo.
+- `src/profile/profileStore.ts`: puente TypeScript hacia el módulo nativo.
+- `HorusMasterGateTest.kt` y `__tests__/horusMaster.test.ts`: pruebas de lógica para disparador, autenticación, propietario, expiración y revocación.
 
-**Por tanto, HORUS-MASTER está definido y probado a nivel de lógica aislada, pero todavía no está habilitado como privilegio real del núcleo.** No se debe mostrar como activo ni permitir operaciones privilegiadas hasta completar los puntos pendientes.
+## Limitaciones que impiden habilitarlo como administrador real
 
-## Diseño de integración requerido
+**HORUS-MASTER todavía no está habilitado para ejecutar operaciones administrativas privilegiadas.**
 
-- Definir el propietario de la instalación durante el primer inicio protegido.
-- Guardar el identificador de propietario en almacenamiento privado Android, con integridad protegida por Android Keystore. No almacenar la contraseña en texto claro ni exportar el registro al HOME/WORKSPACE del invitado.
-- Validar la credencial y emitir la concesión en Kotlin; no aceptar identidad, contraseña validada o estado de reautenticación enviados desde un prompt o perfil editable.
-- Exponer al runtime únicamente operaciones nativas de solicitud, reautenticación, consulta de alcance y revocación. No exponer setters de identidad ni flags de autorización.
-- Mantener la concesión en memoria nativa, ligada a la sesión, con vencimiento por inactividad y revocación inmediata al salir.
-- Exigir confirmación adicional para operaciones irreversibles o que afecten a seguridad, cuentas, almacenamiento o configuración global.
+1. El identificador del propietario se guarda actualmente en las preferencias privadas de la aplicación. Aún falta proteger su integridad con Android Keystore y definir una migración/recuperación segura para instalaciones existentes.
+2. La concesión nativa expira a los 15 minutos y desaparece al morir el proceso, pero la revocación aún no está conectada a todos los eventos de cierre de sesión, bloqueo y cambio de perfil.
+3. No hay todavía operaciones administrativas del runtime conectadas a una comprobación obligatoria de `HorusMasterGate.isActive()`. La mera existencia de la API no protege una operación que no la consulte.
+4. Las pruebas Kotlin añadidas no se han ejecutado en un entorno Gradle/Android; falta compilar y verificar el módulo React Native.
+5. El primer perfil que se reautentica mientras no existe propietario puede reclamar la propiedad. Antes de producción debe añadirse una confirmación explícita de reclamación y una ruta de recuperación que no permita apropiarse de una instalación ya reclamada.
+
+Por tanto, el gate nativo es una primera implementación técnica, **no una garantía de seguridad terminada ni un modo de administración operativo**. No mostrar HORUS-MASTER como activo ni permitir acciones privilegiadas hasta cerrar y probar todos los puntos anteriores.
+
+## Siguiente integración
+
+1. Proteger el registro del propietario con Android Keystore y hacer la reclamación explícita.
+2. Conectar revocación al ciclo de vida real de autenticación y bloqueo de HORUS.
+3. Envolver cada operación administrativa nativa con comprobación del gate; denegar por defecto.
+4. Añadir auditoría de acciones, confirmación para cambios irreversibles y pruebas de llamadas directas al módulo.
+5. Ejecutar pruebas unitarias/instrumentadas y build completo antes de habilitar el modo.
 
 ## Límites de privilegio
 
-El modo de propietario puede administrar la configuración, los agentes, integraciones y operaciones locales de HORUS. No puede anular el sandbox de Android, permisos del sistema, autenticación externa, MFA, CAPTCHA, consentimiento del usuario ni aprobaciones humanas. Las acciones destructivas o externas deben mostrar el objetivo exacto y pedir confirmación separada.
+El modo de propietario puede administrar la configuración, los agentes, integraciones y operaciones locales de HORUS. No puede anular el sandbox de Android, permisos del sistema, autenticación externa, MFA, CAPTCHA, consentimiento del usuario ni aprobaciones humanas.
