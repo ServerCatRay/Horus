@@ -33,10 +33,11 @@ Implementado en el repositorio:
 **HORUS-MASTER todavía no está habilitado para ejecutar operaciones administrativas privilegiadas.**
 
 1. El identificador del propietario se guarda actualmente en las preferencias privadas de la aplicación. Aún falta proteger su integridad con Android Keystore y definir una migración/recuperación segura para instalaciones existentes.
-2. La concesión nativa expira a los 15 minutos y desaparece al morir el proceso, pero la revocación aún no está conectada a todos los eventos de cierre de sesión, bloqueo y cambio de perfil.
+2. La concesión nativa expira a los 15 minutos y desaparece al morir el proceso. La app ya solicita revocación al bloquear y al cerrar sesión/cambiar de perfil; aún falta probar esos recorridos en Android.
 3. No hay todavía operaciones administrativas del runtime conectadas a una comprobación obligatoria de `HorusMasterGate.isActive()`. La mera existencia de la API no protege una operación que no la consulte.
-4. Las pruebas Kotlin añadidas no se han ejecutado en un entorno Gradle/Android; falta compilar y verificar el módulo React Native.
-5. El primer perfil que se reautentica mientras no existe propietario puede reclamar la propiedad. Antes de producción debe añadirse una confirmación explícita de reclamación y una ruta de recuperación que no permita apropiarse de una instalación ya reclamada.
+4. El texto `HORUS-MASTER` aún no está conectado al flujo de mensajes de un agente conversacional de la app; el puente nativo está disponible para esa integración, pero no existe una pantalla de chat HORUS que lo invoque.
+5. Las pruebas Kotlin añadidas no se han ejecutado en un entorno Gradle/Android; falta compilar y verificar el módulo React Native.
+6. El primer perfil que se reautentica mientras no existe propietario puede reclamar la propiedad. Antes de producción debe añadirse una confirmación explícita de reclamación y una ruta de recuperación que no permita apropiarse de una instalación ya reclamada.
 
 Por tanto, el gate nativo es una primera implementación técnica, **no una garantía de seguridad terminada ni un modo de administración operativo**. No mostrar HORUS-MASTER como activo ni permitir acciones privilegiadas hasta cerrar y probar todos los puntos anteriores.
 
