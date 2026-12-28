@@ -66,6 +66,9 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+      - name: Browser MCP security tests
+        run: python3 -m unittest discover -s scripts -p 'test_horus_browser_mcp.py'
+
       - name: Kotlin unit tests
         run: npm run test:kotlin
 
