@@ -740,6 +740,14 @@ class TerminalRuntimeModule(
         promise.resolve(resetError(requestId, "invalid_request"))
         return
       }
+      if (scope == TerminalRuntimeContract.RESET_SCOPE_ALL_USER_DATA) {
+        if (!HorusMasterRuntime.gate(appContext).isActive()) {
+          TerminalDebugLog.record(appContext, "horus_master_denied action=runtime_reset_all")
+          promise.resolve(resetError(requestId, "horus_master_required"))
+          return
+        }
+        TerminalDebugLog.record(appContext, "horus_master_authorized action=runtime_reset_all")
+      }
       val result = try {
         store.reset(
           deleteHome = scope == TerminalRuntimeContract.RESET_SCOPE_HOME ||
