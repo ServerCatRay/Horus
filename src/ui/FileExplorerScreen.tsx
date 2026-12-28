@@ -110,6 +110,7 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
   const [exportResult, setExportResult] = React.useState<GuestExportResult | undefined>();
   const [operation, setOperation] = React.useState<HorusFileOperation | undefined>();
   const [operationName, setOperationName] = React.useState('');
+  const [destinationRoot, setDestinationRoot] = React.useState<GuestFileRoot>('home');
   const [selectedEntry, setSelectedEntry] = React.useState<GuestFileEntry | undefined>();
   const [operationBusy, setOperationBusy] = React.useState(false);
   const [operationError, setOperationError] = React.useState<string | undefined>();
@@ -153,6 +154,7 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
 
   const beginOperation = (next: HorusFileOperation, entry?: GuestFileEntry) => {
     setSelectedEntry(entry);
+    setDestinationRoot(root);
     setOperation(next);
     setOperationName(next === 'rename' ? entry?.name ?? '' : '');
     setOperationError(undefined);
@@ -185,7 +187,7 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
         path: pathForOperation,
         ...(operation === 'rename' ? {newName: operationName.trim()} : {}),
         ...(operation === 'copy' || operation === 'move'
-          ? {destinationRoot: root, destinationPath: destinationParts}
+          ? {destinationRoot, destinationPath: destinationParts}
           : {}),
       });
       setOperation(undefined);
@@ -387,9 +389,20 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
                           style={styles.operationInput}
                           editable={!operationBusy}
                         />
-                        {operation === 'copy' || operation === 'move'
-                          ? <Text style={styles.operationPrompt}>Destination root: {root === 'home' ? 'HOME (~)' : 'WORKSPACE'}. Existing names are never overwritten.</Text>
-                          : null}
+                        {operation === 'copy' || operation === 'move' ? (
+                          <>
+                            <Text style={styles.operationPrompt}>Destination root</Text>
+                            <View style={styles.destinationRootRow}>
+                              <Pressable accessibilityRole="button" accessibilityState={{selected: destinationRoot === 'home'}} onPress={() => setDestinationRoot('home')} style={[styles.rootButton, destinationRoot === 'home' && styles.rootButtonSelected]} testID="file-operation-destination-home">
+                                <Text style={[styles.rootText, destinationRoot === 'home' && styles.rootTextSelected]}>HOME (~)</Text>
+                              </Pressable>
+                              <Pressable accessibilityRole="button" accessibilityState={{selected: destinationRoot === 'workspace'}} onPress={() => setDestinationRoot('workspace')} style={[styles.rootButton, destinationRoot === 'workspace' && styles.rootButtonSelected]} testID="file-operation-destination-workspace">
+                                <Text style={[styles.rootText, destinationRoot === 'workspace' && styles.rootTextSelected]}>WORKSPACE</Text>
+                              </Pressable>
+                            </View>
+                            <Text style={styles.operationPrompt}>Enter a folder path relative to the selected root. Leave blank for its root. Existing names are never overwritten.</Text>
+                          </>
+                        ) : null}
                       </>
                     )}
                     {operationError !== undefined ? <Text style={styles.error}>{operationError}</Text> : null}
@@ -438,6 +451,7 @@ const styles = StyleSheet.create({
   content: {paddingHorizontal: 18, paddingBottom: 26},
   backText: {color: uiColors.accent, fontFamily: UI_FONT_FAMILY, fontSize: 10, fontWeight: '800', letterSpacing: 0.4},
   rootSelector: {flexDirection: 'row', gap: 8, marginBottom: 16},
+  destinationRootRow: {flexDirection: 'row', gap: 8, marginVertical: 8},
   fileActionRow: {flexDirection: 'row', gap: 8, marginBottom: 9},
   fileActionButton: {alignItems: 'center', borderColor: uiColors.border, borderRadius: 7, borderWidth: 1, justifyContent: 'center', minHeight: 34, paddingHorizontal: 12},
   fileActionText: {color: uiColors.accent, fontFamily: UI_FONT_FAMILY, fontSize: 9, fontWeight: '800'},
