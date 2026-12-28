@@ -408,10 +408,10 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
                     {operationError !== undefined ? <Text style={styles.error}>{operationError}</Text> : null}
                     {operation === 'rename' ? (
                       <>
-                        <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { setOperation('copy'); setOperationName(path.join('/')); setOperationError(undefined); }} style={styles.deleteAction} testID="file-operation-copy">
+                        <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { setOperation('copy'); setOperationName(''); setOperationError(undefined); }} style={styles.deleteAction} testID="file-operation-copy">
                           <Text style={styles.fileActionText}>COPY TO FOLDER…</Text>
                         </Pressable>
-                        <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { setOperation('move'); setOperationName(path.join('/')); setOperationError(undefined); }} style={styles.deleteAction} testID="file-operation-move">
+                        <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { setOperation('move'); setOperationName(''); setOperationError(undefined); }} style={styles.deleteAction} testID="file-operation-move">
                           <Text style={styles.fileActionText}>MOVE TO FOLDER…</Text>
                         </Pressable>
                         <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { setOperation('delete'); setOperationError(undefined); }} style={styles.deleteAction}>
