@@ -296,12 +296,17 @@ def _read_status() -> str | None:
 
 
 def _require_agent_control() -> None:
-    """Block agent browser mutations while the user explicitly holds control."""
+    """Require explicit per-session opt-in and respect a user handoff."""
     state = _read_status()
     if state in ("user", "awaiting_user"):
         raise CdpError(
             "the user currently has control of the browser; wait until they tap "
             '"Hand back to agent"'
+        )
+    if state != "agent":
+        raise CdpError(
+            "agent control is not enabled. Open HORUS Browser and enable "
+            '"Permitir control del navegador por agentes" for this session.'
         )
 
 
