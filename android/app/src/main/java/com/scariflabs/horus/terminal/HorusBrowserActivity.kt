@@ -90,7 +90,7 @@ class HorusBrowserActivity : Activity() {
     toolbar.addView(button("›") { if (webView?.canGoForward() == true) webView?.goForward() })
     toolbar.addView(button("↻") { webView?.reload() })
     address = EditText(this).apply {
-      singleLine = true
+      isSingleLine = true
       setTextColor(Color.WHITE)
       setHintTextColor(Color.LTGRAY)
       hint = "https://"
@@ -116,15 +116,12 @@ class HorusBrowserActivity : Activity() {
     }
     root.addView(agentControl)
 
-    handBackButton = button("Devolver control al agente").apply {
-      visibility = View.GONE
-      setOnClickListener {
-        userHasControl = false
-        writeStatus("agent")
-        visibility = View.GONE
-        Toast.makeText(this@HorusBrowserActivity, "Control devuelto al agente", Toast.LENGTH_SHORT).show()
-      }
-    }
+    handBackButton = button("Devolver control al agente") {
+      userHasControl = false
+      writeStatus("agent")
+      handBackButton.visibility = View.GONE
+      Toast.makeText(this@HorusBrowserActivity, "Control devuelto al agente", Toast.LENGTH_SHORT).show()
+    }.apply { visibility = View.GONE }
     root.addView(handBackButton)
 
     progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
@@ -167,8 +164,8 @@ class HorusBrowserActivity : Activity() {
       }
       webChromeClient = object : WebChromeClient() {
         override fun onProgressChanged(view: WebView, newProgress: Int) {
-          progress.progress = newProgress
-          progress.visibility = if (newProgress in 1..99) View.VISIBLE else View.GONE
+          this@HorusBrowserActivity.progress.progress = newProgress
+          this@HorusBrowserActivity.progress.visibility = if (newProgress in 1..99) View.VISIBLE else View.GONE
         }
       }
     }
