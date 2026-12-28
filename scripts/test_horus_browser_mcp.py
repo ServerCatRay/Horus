@@ -34,9 +34,7 @@ class BrowserMcpSecurityTests(unittest.TestCase):
                 browser.tool_info({})
 
     def test_status_withholds_page_details_during_user_handoff(self):
-        with patch.object(browser, "_read_status", return_value="user"), \\
-             patch.object(browser, "_published_devtools_socket", return_value="webview_devtools_remote_123"), \\
-             patch.object(browser, "CdpSession") as cdp:
+        with patch.object(browser, "_read_status", return_value="user"), patch.object(browser, "_published_devtools_socket", return_value="webview_devtools_remote_123"), patch.object(browser, "CdpSession") as cdp:
             result = browser.tool_status({})
         self.assertIn("control: user", result)
         self.assertIn("page details withheld", result)
