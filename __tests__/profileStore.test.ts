@@ -1,9 +1,36 @@
 import {NativeModules} from 'react-native';
-import {lockedOutMessage, readUserProfile, saveUserProfile, usernameProblem, verifyUserPassword} from '../src/profile/profileStore';
+import {getHorusMasterDuration, isHorusMasterOwner, lockedOutMessage, readUserProfile, saveHorusMasterDuration, saveUserProfile, setHorusMasterDuration, usernameProblem, verifyUserPassword} from '../src/profile/profileStore';
 
 function withNativeResponse(response: unknown): void {
   NativeModules.HorusDevice = {verifyPassword: jest.fn(async () => response)};
 }
+
+
+describe('HORUS-MASTER owner expiry bridge', () => {
+  afterEach(() => {
+    delete NativeModules.HorusDevice;
+  });
+
+  it('reads owner status and configured expiry from native code', async () => {
+    NativeModules.HorusDevice = {
+      isHorusMasterOwner: jest.fn(async () => true),
+      getHorusMasterDuration: jest.fn(async () => 3_600_000),
+    };
+    await expect(isHorusMasterOwner('alpine')).resolves.toBe(true);
+    await expect(getHorusMasterDuration()).resolves.toBe(3_600_000);
+  });
+
+  it('validates and saves owner-selected expiry values', async () => {
+    const setDuration = jest.fn(async (value: number) => value);
+    NativeModules.HorusDevice = {setHorusMasterDuration: setDuration};
+    await expect(setHorusMasterDuration(0)).resolves.toBe(true);
+    await expect(setHorusMasterDuration(60_000)).resolves.toBe(true);
+    await expect(setHorusMasterDuration(59_999)).resolves.toBe(false);
+    await expect(setHorusMasterDuration(31_536_000_001)).resolves.toBe(false);
+    expect(setDuration).toHaveBeenNthCalledWith(1, 0);
+    expect(setDuration).toHaveBeenNthCalledWith(2, 60_000);
+  });
+});
 
 describe('verifyUserPassword', () => {
   afterEach(() => {
