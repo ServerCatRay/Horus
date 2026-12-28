@@ -85,7 +85,7 @@ describe('harnessSessionTarget', () => {
     expect(harnessSessionTarget({title: 'Claude Code', eyebrow: 'HARNESS', toolchain: 'claude'}, 'demo', directory)).toEqual({
       title: 'Claude Code',
       eyebrow: 'demo',
-      command: `${preamble} exec zsh -lic 'mkdir -p '\\''/workspace/projects/demo'\\'' && cd '\\''/workspace/projects/demo'\\'' && exec claude --messaging-socket-path "/tmp/claude-messaging-$(id -u)/$$.sock"'`,
+      command: `${preamble} exec zsh -lic 'mkdir -p '\\''/workspace/projects/demo'\\'' && cd '\\''/workspace/projects/demo'\\'' && exec claude --messaging-socket-path "/tmp/claude-messaging-$(id -u)/$.sock" --mcp-config "$HOME/.horus/claude-mcp.json"'`,
       toolchain: 'claude',
       returnTo: 'home',
     });
