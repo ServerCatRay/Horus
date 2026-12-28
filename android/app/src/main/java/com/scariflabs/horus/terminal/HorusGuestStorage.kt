@@ -6,6 +6,7 @@ import java.io.File
 internal data class HorusGuestStoragePaths(
   val workspace: File,
   val home: File,
+  val harnessHomes: List<File>,
 )
 
 /** Resolves the active HORUS guest home and workspace without starting a guest process. */
@@ -30,6 +31,7 @@ internal object HorusGuestStorage {
     return HorusGuestStoragePaths(
       workspace = paths.defaultWorkspace,
       home = paths.homeFor(distro),
+      harnessHomes = listOf("claude", "codex", "opencode").map { paths.harnessHomeFor(distro, it) },
     )
   }
 }
