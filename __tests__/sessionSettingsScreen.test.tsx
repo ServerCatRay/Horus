@@ -75,6 +75,38 @@ describe('SessionSettingsScreen', () => {
     delete NativeModules.HorusDevice;
   });
 
+  test('activates HORUS-MASTER only after the owner enters the exact trigger', async () => {
+    const requestMaster = jest.fn(async () => ({status: 'success', active: true}));
+    NativeModules.HorusDevice = {
+      isHorusMasterOwner: jest.fn(async () => true),
+      getHorusMasterDuration: jest.fn(async () => 0),
+      isHorusMasterActive: jest.fn(async () => true),
+      requestHorusMaster: requestMaster,
+      revokeHorusMaster: jest.fn(async () => undefined),
+    };
+    let renderer: ReactTestRenderer.ReactTestRenderer | undefined;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(
+        <SessionSettingsScreen onBack={() => undefined} distro="alpine" readSettings={async () => settings(1)} />,
+      );
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(renderer?.root.findByProps({testID: 'settings-master-trigger'})).toBeDefined();
+    await ReactTestRenderer.act(async () => {
+      renderer?.root.findByProps({testID: 'settings-master-trigger'}).props.onChangeText('HORUS-MASTER');
+    });
+    await ReactTestRenderer.act(async () => {
+      renderer?.root.findByProps({testID: 'settings-master-activate'}).props.onPress();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(requestMaster).toHaveBeenCalledWith({input: 'HORUS-MASTER', distro: 'alpine', password: ''});
+    expect(renderer?.root.findByProps({testID: 'settings-master-toggle'})).toBeDefined();
+    await ReactTestRenderer.act(async () => { renderer?.unmount(); });
+    delete NativeModules.HorusDevice;
+  });
+
   test('does not expose HORUS-MASTER expiry settings to a non-owner profile', async () => {
     NativeModules.HorusDevice = {isHorusMasterOwner: jest.fn(async () => false)};
     let renderer: ReactTestRenderer.ReactTestRenderer | undefined;
