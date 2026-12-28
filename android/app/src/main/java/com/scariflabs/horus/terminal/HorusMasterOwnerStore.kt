@@ -99,7 +99,7 @@ internal class AndroidHorusMasterOwnerStore(
     val mac = Mac.getInstance(HMAC_ALGORITHM)
     mac.init(key)
     mac.update(RECORD_DOMAIN.toByteArray(Charsets.UTF_8))
-    mac.update(0)
+    mac.update(byteArrayOf(0))
     return mac.doFinal(distro.toByteArray(Charsets.UTF_8))
   }
 
