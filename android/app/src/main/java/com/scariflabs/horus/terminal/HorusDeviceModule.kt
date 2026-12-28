@@ -274,6 +274,11 @@ class HorusDeviceModule(
   }
 
   @ReactMethod
+  fun getHorusMasterOwnershipStatus(distro: String, promise: Promise) {
+    promise.resolve(horusMasterGate.ownershipStatus(distro))
+  }
+
+  @ReactMethod
   fun isHorusMasterOwner(distro: String, promise: Promise) {
     promise.resolve(horusMasterGate.isOwner(distro))
   }
