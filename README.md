@@ -27,10 +27,11 @@ HORUS conservará su identidad, su experiencia de usuario y su runtime. Las capa
 - [x] Repositorio nuevo creado y permisos de escritura verificados.
 - [x] Versiones de referencia y arquitectura upstream inspeccionadas.
 - [x] Diseño inicial de adaptación documentado.
-- [ ] Incorporar la base de código HORUS al repositorio independiente.
-- [ ] Adaptar e integrar el navegador y las herramientas MCP.
-- [ ] Completar el gestor de archivos HORUS.
-- [ ] Ejecutar pruebas y generar APK verificable.
+- [x] Importar al repositorio el código principal de la UI React Native y del runtime Android de HORUS v1.2.2; quedan fuera algunos binarios, metadatos y archivos de desarrollo upstream.
+- [x] Integrar HORUS Browser, servidor MCP adaptado y configuración de los tres harnesses.
+- [x] Añadir operaciones nativas de creación, renombrado, copia, movimiento y borrado; la UI ya expone creación, renombrado y borrado.
+- [ ] Completar acciones de copia/movimiento en la UI, importar los recursos restantes y revisar el árbol completo.
+- [ ] Ejecutar pruebas unitarias e instrumentadas y generar APK verificable.
 
 Consulta [la arquitectura de integración](docs/architecture/andcode-in-horus.md) y la política de [HORUS-MASTER](docs/security/HORUS-MASTER.md).
 
@@ -44,4 +45,4 @@ Las referencias upstream indican licencia MIT. Antes de incorporar archivos o de
 
 La pantalla principal incorpora **HORUS Browser**, una actividad Android con WebView. El control remoto se mantiene apagado hasta que el usuario activa expresamente la casilla de control de agentes. Durante esa sesión, HORUS publica el nombre del socket DevTools en los HOME invitados; al cerrar el navegador o desactivar el control, elimina los marcadores y deshabilita la depuración.
 
-El servidor MCP está disponible en el entorno invitado como `/usr/local/bin/horus-browser-mcp.py`. Requiere Python 3 y debe añadirse a la configuración MCP del agente que se vaya a utilizar. No se altera automáticamente la configuración personal de Claude Code, Codex u OpenCode.
+Al abrir HORUS Browser, el servidor MCP se instala en el HOME privado de cada harness y se registra en las configuraciones de Claude Code, Codex y OpenCode. El control remoto sigue desactivado hasta que el usuario activa la casilla correspondiente. La implementación y sus límites están descritos en [HORUS Browser MCP](docs/integrations/horus-browser-mcp.md).
