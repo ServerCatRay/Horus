@@ -31,7 +31,41 @@ class HorusDeviceModule(
     appContext.getSharedPreferences(PROFILE_PREFERENCES, Context.MODE_PRIVATE)
   }
 
+  private val horusMasterGate by lazy {
+    HorusMasterGate(
+      PasswordGate.PreferenceValues(preferences),
+      verifyPassword = { distro, password -> PasswordGate.verify(appContext, distro, password) },
+    )
+  }
+
   override fun getName(): String = NAME
+
+  /** Requests owner administration; the phrase alone never grants access. */
+  @ReactMethod
+  fun requestHorusMaster(request: ReadableMap, promise: Promise) {
+    val input = request.takeIf { it.hasKey("input") }?.getString("input") ?: ""
+    val distro = request.takeIf { it.hasKey("distro") }?.getString("distro")
+    val password = request.takeIf { it.hasKey("password") }?.getString("password")
+    val decision = horusMasterGate.request(input, distro, password)
+    promise.resolve(
+      Arguments.createMap().apply {
+        putString("status", if (decision == HorusMasterGate.Decision.GRANTED) "success" else decision.name.lowercase())
+        putBoolean("active", horusMasterGate.isActive())
+      },
+    )
+  }
+
+  @ReactMethod
+  fun isHorusMasterActive(promise: Promise) {
+    promise.resolve(horusMasterGate.isActive())
+  }
+
+  /** Must be called when the owner session ends or the app locks. */
+  @ReactMethod
+  fun revokeHorusMaster(promise: Promise) {
+    horusMasterGate.revoke()
+    promise.resolve(null)
+  }
 
   @ReactMethod
   fun getDeviceSnapshot(promise: Promise) {
