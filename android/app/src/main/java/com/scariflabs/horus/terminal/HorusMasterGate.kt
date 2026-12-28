@@ -75,10 +75,14 @@ internal class HorusMasterGate(
   }
 
   private fun grant(distro: String, confirmOwnerClaim: Boolean): Decision {
-    if (ownerStore.read() === HorusMasterOwnerRecord.Unclaimed &&
-      (!confirmOwnerClaim || !ownerStore.claim(distro))
-    ) {
-      return Decision.UNAVAILABLE
+    when (val currentRecord = ownerStore.read()) {
+      HorusMasterOwnerRecord.Unclaimed -> {
+        if (!confirmOwnerClaim || !ownerStore.claim(distro)) return Decision.UNAVAILABLE
+      }
+      is HorusMasterOwnerRecord.Valid -> {
+        if (currentRecord.distro != distro) return Decision.NOT_OWNER
+      }
+      HorusMasterOwnerRecord.Invalid -> return Decision.UNAVAILABLE
     }
     val configuredDuration = grantDurationMs().coerceAtLeast(0L)
     grantExpiresAtMs = if (configuredDuration == 0L) null else clock() + configuredDuration
