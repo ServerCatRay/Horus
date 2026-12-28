@@ -44,7 +44,7 @@ jobs:
           log-accepted-android-sdk-licenses: false
 
       - name: Install Android toolchain
-        run: sdkmanager 'platforms;android-37' 'build-tools;37.0.0' 'ndk;27.1.12297006' 'cmake;3.22.1'
+        run: sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;27.1.12297006' 'cmake;3.22.1'
 
       - name: Install JavaScript dependencies
         run: npm install --no-audit --no-fund
