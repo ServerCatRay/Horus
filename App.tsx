@@ -665,7 +665,12 @@ function App(): React.JSX.Element {
     );
   }
   if (route === 'settings') {
-    return <SessionSettingsScreen onBack={() => setRoute('home')} />;
+    return (
+      <SessionSettingsScreen
+        distro={activeDistro === 'alpine' || activeDistro === 'debian' ? activeDistro : undefined}
+        onBack={() => setRoute('home')}
+      />
+    );
   }
   const signedInUser = profile?.users.find(candidate => candidate.distro === activeDistro);
   if (route === 'user' && profile !== null && signedInUser !== undefined) {
