@@ -97,15 +97,51 @@ class HorusMasterGateTest {
   }
 
   @Test
-  fun grantExpiresAndCanBeRevoked() {
+  fun ownerSelectedDurationControlsExpiryAndCanBeRevoked() {
     ownerStore.record = HorusMasterOwnerRecord.Valid("alpine")
-    gate.request("HORUS-MASTER", "alpine", "owner-secret")
-    now += HorusMasterGate.GRANT_LIFETIME_MS
-    assertFalse(gate.isActive())
+    val configuredGate = HorusMasterGate(
+      ownerStore = ownerStore,
+      verifyPassword = { _, _ -> ProfileUsersCore.Check.Success },
+      clock = { now },
+      grantDurationMs = { 5L * 60L * 1000L },
+    )
+    assertEquals(HorusMasterGate.Decision.GRANTED, configuredGate.request("HORUS-MASTER", "alpine", "owner-secret"))
+    now += 5L * 60L * 1000L
+    assertFalse(configuredGate.isActive())
+  }
 
-    gate.request("HORUS-MASTER", "alpine", "owner-secret")
-    gate.revoke()
-    assertFalse(gate.isActive())
+  @Test
+  fun zeroDurationHasNoTimeExpiryButStillSupportsManualRevocation() {
+    ownerStore.record = HorusMasterOwnerRecord.Valid("alpine")
+    val manualGate = HorusMasterGate(
+      ownerStore = ownerStore,
+      verifyPassword = { _, _ -> ProfileUsersCore.Check.Success },
+      clock = { now },
+      grantDurationMs = { 0L },
+    )
+    assertEquals(HorusMasterGate.Decision.GRANTED, manualGate.request("HORUS-MASTER", "alpine", "owner-secret"))
+    now += 10L * 365L * 24L * 60L * 60L * 1000L
+    assertTrue(manualGate.isActive())
+    manualGate.revoke()
+    assertFalse(manualGate.isActive())
+  }
+
+  @Test
+  fun verifiedBiometricCanGrantWithoutPasswordButCannotSkipOwnerClaimConfirmation() {
+    val biometricGate = HorusMasterGate(
+      ownerStore = FakeOwnerStore(),
+      verifyPassword = { _, _ -> throw AssertionError("biometric path must not request password") },
+      clock = { now },
+    )
+    assertEquals(
+      HorusMasterGate.Decision.OWNER_CLAIM_CONFIRMATION_REQUIRED,
+      biometricGate.requestAfterBiometric("HORUS-MASTER", "alpine"),
+    )
+    assertEquals(
+      HorusMasterGate.Decision.GRANTED,
+      biometricGate.requestAfterBiometric("HORUS-MASTER", "alpine", confirmOwnerClaim = true),
+    )
+    assertTrue(biometricGate.isActive())
   }
 
   @Test
