@@ -59,6 +59,7 @@ export const TERMINAL_RUNTIME_ERROR_CODES = [
   'probe_failed',
   'promote_failed',
   'runtime_busy',
+  'horus_master_required',
   'session_not_found',
   'session_limit_reached',
   'session_exited',
@@ -89,6 +90,7 @@ export type TerminalRuntimeErrorCode =
   | 'probe_failed'
   | 'promote_failed'
   | 'runtime_busy'
+  | 'horus_master_required'
   | 'session_not_found'
   | 'session_limit_reached'
   | 'session_exited'
