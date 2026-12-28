@@ -35,6 +35,14 @@
         </intent-filter>
       </activity>
       <service
+        android:name=".terminal.HorusMasterForegroundService"
+        android:exported="false"
+        android:foregroundServiceType="specialUse">
+        <property
+          android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+          android:value="user-visible owner-authorized HORUS-MASTER administration session with persistent notification and user-controlled revocation" />
+      </service>
+      <service
         android:name=".terminal.TerminalSessionService"
         android:exported="false"
         android:foregroundServiceType="specialUse"
