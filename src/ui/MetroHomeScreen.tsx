@@ -281,8 +281,8 @@ export function MetroHomeScreen({githubAccount, user, onOpenUser, accountIntro, 
 
           <Pressable accessibilityRole="button" onPress={() => onOpen({title: 'Files', eyebrow: 'WORKSPACE', kind: 'files'})} style={styles.filesTile} testID="metro-files">
             <View style={styles.filesCopy}>
-              <Text numberOfLines={1} style={styles.filesTitle}>Browse your files</Text>
-              <Text numberOfLines={1} style={styles.filesDetail}>Read only</Text>
+              <Text numberOfLines={1} style={styles.filesTitle}>Manage your files</Text>
+              <Text numberOfLines={1} style={styles.filesDetail}>Read and write</Text>
             </View>
             <Text style={styles.filesArrow}>→</Text>
           </Pressable>
