@@ -31,8 +31,6 @@ class HorusBrowserModule(
       activity.startActivity(
         Intent(activity, HorusBrowserActivity::class.java)
           .putExtra(HorusBrowserActivity.EXTRA_INITIAL_URL, parsed?.toString().orEmpty())
-          .putExtra(HorusBrowserActivity.EXTRA_WORKSPACE_PATH, storage.workspace.absolutePath)
-          .putExtra(HorusBrowserActivity.EXTRA_HOME_PATH, storage.home.absolutePath)
           .putStringArrayListExtra(HorusBrowserActivity.EXTRA_HARNESS_HOME_PATHS, ArrayList(storage.harnessHomes.map { it.absolutePath })),
       )
       promise.resolve(true)
