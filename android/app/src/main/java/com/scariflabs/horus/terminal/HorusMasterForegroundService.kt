@@ -27,7 +27,10 @@ class HorusMasterForegroundService : Service() {
         stopSelf()
         return
       }
-      handler.postDelayed(this, LEASE_CHECK_INTERVAL_MS)
+      val remaining = HorusMasterRuntime.gate(this@HorusMasterForegroundService).remainingGrantMs()
+      if (remaining != null) {
+        handler.postDelayed(this, remaining.coerceAtLeast(1L))
+      }
     }
   }
 
@@ -54,7 +57,10 @@ class HorusMasterForegroundService : Service() {
     return try {
       startForeground(NOTIFICATION_ID, buildNotification())
       handler.removeCallbacks(leaseMonitor)
-      handler.postDelayed(leaseMonitor, LEASE_CHECK_INTERVAL_MS)
+      val remaining = gate.remainingGrantMs()
+      if (remaining != null) {
+        handler.postDelayed(leaseMonitor, remaining.coerceAtLeast(1L))
+      }
       START_NOT_STICKY
     } catch (_: RuntimeException) {
       gate.revoke()
@@ -120,6 +126,5 @@ class HorusMasterForegroundService : Service() {
     private const val CHANNEL_ID = "horus_master_active"
     private const val NOTIFICATION_ID = 7402
     private const val REQUEST_STOP = 7403
-    private const val LEASE_CHECK_INTERVAL_MS = 1_000L
-  }
+    }
 }
