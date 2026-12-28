@@ -190,13 +190,14 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
           ? {destinationRoot, destinationPath: destinationParts}
           : {}),
       });
+      if (!mountedRef.current) return;
       setOperation(undefined);
       setSelectedEntry(undefined);
       await refresh(root, path);
     } catch (error) {
-      setOperationError(error instanceof Error ? error.message : 'File operation failed.');
+      if (mountedRef.current) setOperationError(error instanceof Error ? error.message : 'File operation failed.');
     } finally {
-      setOperationBusy(false);
+      if (mountedRef.current) setOperationBusy(false);
     }
   };
 
