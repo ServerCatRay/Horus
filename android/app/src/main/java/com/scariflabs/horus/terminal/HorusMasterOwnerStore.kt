@@ -67,10 +67,21 @@ internal class AndroidHorusMasterOwnerStore(
     return try {
       val key = getOrCreateKey()
       val signature = Base64.encodeToString(hmac(key, distro), Base64.NO_WRAP)
-      preferences.edit()
+      val committed = preferences.edit()
         .putString(KEY_OWNER_DISTRO, distro)
         .putString(KEY_OWNER_SIGNATURE, signature)
         .commit()
+      if (!committed) {
+        // SharedPreferences updates its in-memory map before disk I/O. Clear
+        // that transient claim too, so a failed commit cannot grant this run.
+        preferences.edit()
+          .remove(KEY_OWNER_DISTRO)
+          .remove(KEY_OWNER_SIGNATURE)
+          .commit()
+        false
+      } else {
+        (read() as? HorusMasterOwnerRecord.Valid)?.distro == distro
+      }
     } catch (_: Exception) {
       false
     }
