@@ -50,7 +50,7 @@ describe('SessionSettingsScreen', () => {
 
 
   test('shows owner-only HORUS-MASTER expiry controls and saves the selected duration', async () => {
-    const setDuration = jest.fn(async (value: number) => value);
+    const setDuration = jest.fn(async (_distro: string, value: number) => value);
     NativeModules.HorusDevice = {
       isHorusMasterOwner: jest.fn(async () => true),
       getHorusMasterDuration: jest.fn(async () => 0),
@@ -69,7 +69,7 @@ describe('SessionSettingsScreen', () => {
       renderer?.root.findByProps({testID: 'settings-master-duration-3600000'}).props.onPress();
       await Promise.resolve();
     });
-    expect(setDuration).toHaveBeenCalledWith(60 * 60 * 1000);
+    expect(setDuration).toHaveBeenCalledWith('alpine', 60 * 60 * 1000);
     expect(renderer?.root.findByProps({testID: 'settings-master-duration-3600000'})).toBeDefined();
     await ReactTestRenderer.act(async () => { renderer?.unmount(); });
     delete NativeModules.HorusDevice;
