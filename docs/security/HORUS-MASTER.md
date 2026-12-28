@@ -23,7 +23,8 @@ Condiciones obligatorias:
 Implementado en el repositorio:
 
 - `src/security/horusMaster.ts`: detector de palabra clave y evaluador de decisión aislado.
-- `HorusMasterOwnerStore.kt`: registro del propietario firmado con HMAC-SHA256 mediante una clave no exportable de Android Keystore; verifica la firma al leer y falla de forma cerrada si el registro heredado no está firmado, falta la clave o la firma no coincide.\n- `HorusMasterGate.kt`: exige la palabra clave como token separado, valida el perfil, exige confirmación explícita de reclamación cuando no hay propietario, verifica la contraseña a través de `PasswordGate` y emite una concesión solo en memoria.
+- `HorusMasterOwnerStore.kt`: registro del propietario firmado con HMAC-SHA256 mediante una clave no exportable de Android Keystore; verifica la firma al leer y falla de forma cerrada si el registro heredado no está firmado, falta la clave o la firma no coincide.
+- `HorusMasterGate.kt`: exige la palabra clave como token separado, valida el perfil, exige confirmación explícita de reclamación cuando no hay propietario, verifica la contraseña a través de `PasswordGate` y emite una concesión solo en memoria.
 - `HorusDeviceModule.kt`: expone solicitud, consulta y revocación del permiso nativo.
 - `src/profile/profileStore.ts`: puente TypeScript hacia el módulo nativo.
 - `HorusMasterGateTest.kt` y `__tests__/horusMaster.test.ts`: pruebas de lógica para disparador, autenticación, propietario, expiración y revocación.
