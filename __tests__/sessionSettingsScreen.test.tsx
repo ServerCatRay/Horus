@@ -77,10 +77,11 @@ describe('SessionSettingsScreen', () => {
 
   test('activates HORUS-MASTER only after the owner enters the exact trigger', async () => {
     const requestMaster = jest.fn(async () => ({status: 'success', active: true}));
+    const readMasterActive = jest.fn().mockResolvedValueOnce(false).mockResolvedValue(true);
     NativeModules.HorusDevice = {
       isHorusMasterOwner: jest.fn(async () => true),
       getHorusMasterDuration: jest.fn(async () => 0),
-      isHorusMasterActive: jest.fn(async () => true),
+      isHorusMasterActive: readMasterActive,
       requestHorusMaster: requestMaster,
       revokeHorusMaster: jest.fn(async () => undefined),
     };
