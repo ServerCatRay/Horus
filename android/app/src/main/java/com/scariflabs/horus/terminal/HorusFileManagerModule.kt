@@ -34,16 +34,23 @@ class HorusFileManagerModule(
     }
     try {
       executor.execute {
+        val storePaths = DistroStorePaths(File(context.filesDir, TerminalRuntimeContract.STORAGE_ROOT_DIR_NAME))
         val distro = runCatching {
           DistroStoreCore(
-            paths = DistroStorePaths(File(context.filesDir, TerminalRuntimeContract.STORAGE_ROOT_DIR_NAME)),
+            paths = storePaths,
             downloader = HttpArchiveDownloader(),
             extractor = SafeTarExtractor(),
-            prober = UnavailableGuestProber("not_used"),
+            prober = object : GuestProber {
+              override fun probe(
+                rootfsDir: File,
+                guestHomeDir: File,
+                timeoutMs: Long,
+                entry: RootfsCatalogEntry,
+              ): GuestProbeResult = throw UnsupportedOperationException("File manager does not run guest probes")
+            },
           ).readActiveRecord()?.distro
         }.getOrNull() ?: RootfsCatalog.DISTRO_ALPINE
-        val paths = DistroStorePaths(File(context.filesDir, TerminalRuntimeContract.STORAGE_ROOT_DIR_NAME))
-        val manager = HorusFileManager(paths.homeFor(distro).toPath(), paths.defaultWorkspace.toPath())
+        val manager = HorusFileManager(storePaths.homeFor(distro).toPath(), storePaths.defaultWorkspace.toPath())
         val outcome = manager.perform(operation, root, path, destinationRoot, destinationPath, newName)
         val result = when (outcome) {
           is HorusFileManager.Outcome.Success -> Arguments.createMap().apply {
