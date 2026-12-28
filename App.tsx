@@ -12,7 +12,7 @@ import {clearStoredGithubAccount, readStoredGithubAccount, saveGithubAccount} fr
 import {GITHUB_AUTH_LOGIN_COMMAND, openGithubDeviceLoginUrl} from './src/projects/githubDeviceLogin';
 import type {ProjectSummary} from './src/projects/projectTypes';
 import {WORKSPACE_PROJECTS_DIRECTORY, buildProjectCloneCommand, harnessSessionTarget, printHiddenMarker, workspaceProjectDirectory} from './src/projects/projectCommands';
-import {DISTRO_NAMES, LINUX_DISTROS, dismissAccountIntro, lockedOutMessage, readUserProfile, updateUserProfile, verifyUserPassword, type LinuxDistro, type ProfileUser, type UserProfile} from './src/profile/profileStore';
+import {DISTRO_NAMES, LINUX_DISTROS, dismissAccountIntro, lockedOutMessage, readUserProfile, revokeHorusMaster, updateUserProfile, verifyUserPassword, type LinuxDistro, type ProfileUser, type UserProfile} from './src/profile/profileStore';
 import {setupOnboardingProfile} from './src/profile/onboardingSetup';
 import {readDownloadSources, writeDownloadSources} from './src/terminal/downloadSources';
 import {LoadingScreen} from './src/ui/LoadingScreen';
@@ -274,6 +274,7 @@ function App(): React.JSX.Element {
     setProfileError(undefined);
     setLockNotice('Horus locked after 15 minutes in the background. Your sessions are still running.');
     void updateUnlockGrant('revoke');
+    void revokeHorusMaster();
     setRoute('login');
   }, []);
 
@@ -294,6 +295,7 @@ function App(): React.JSX.Element {
     // Switching to a user opens sign in on their password.
     setLoginUser(next?.distro);
     void updateUnlockGrant('revoke');
+    await revokeHorusMaster();
     setRoute(__DEV__ ? 'home' : 'login');
     return true;
   }, [sessionClient, setPendingCompletion]);
