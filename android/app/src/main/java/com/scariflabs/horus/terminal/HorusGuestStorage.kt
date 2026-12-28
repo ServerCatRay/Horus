@@ -3,9 +3,14 @@ package com.scariflabs.horus.terminal
 import android.content.Context
 import java.io.File
 
+internal data class HorusGuestStoragePaths(
+  val workspace: File,
+  val home: File,
+)
+
 /** Resolves the active HORUS guest home and workspace without starting a guest process. */
 internal object HorusGuestStorage {
-  fun paths(context: Context): DistroStorePaths {
+  fun resolve(context: Context): HorusGuestStoragePaths {
     val paths = DistroStorePaths(File(context.filesDir, TerminalRuntimeContract.STORAGE_ROOT_DIR_NAME))
     val distro = runCatching {
       DistroStoreCore(
@@ -22,19 +27,9 @@ internal object HorusGuestStorage {
         },
       ).readActiveRecord()?.distro
     }.getOrNull() ?: RootfsCatalog.DISTRO_ALPINE
-    return paths.copy(base = paths.base).let { resolved ->
-      // The base layout is shared; homeFor selects the correct distribution below.
-      resolved
-    }.also { resolved ->
-      activeDistroByContext[context.applicationContext] = distro
-    }
-  }
-
-  private val activeDistroByContext = java.util.WeakHashMap<Context, String>()
-
-  fun home(context: Context): File {
-    val paths = paths(context)
-    val distro = activeDistroByContext[context.applicationContext] ?: RootfsCatalog.DISTRO_ALPINE
-    return paths.homeFor(distro)
+    return HorusGuestStoragePaths(
+      workspace = paths.defaultWorkspace,
+      home = paths.homeFor(distro),
+    )
   }
 }
