@@ -1,49 +1,41 @@
-# HORUS-MASTER — autoridad administrativa del núcleo
+# HORUS-MASTER — autorización administrativa
 
-## Propósito
+## Objetivo
 
-HORUS-MASTER es el modo de administración de máximo nivel integrado en el núcleo de HORUS. No es una segunda aplicación, un agente independiente ni un proveedor de IA.
+`HORUS-MASTER` es el disparador explícito del modo de administración de máximo nivel del núcleo HORUS. No es una contraseña, un token ni una forma de autenticación.
 
-## Activación
+## Regla de seguridad
 
-- La mención explícita de `HORUS-MASTER` solicita activar el modo.
-- La mención solo dispara el flujo de autorización: no es una contraseña ni concede permisos por sí misma.
-- HORUS debe verificar la identidad del propietario mediante su sistema de autenticación de confianza y exigir una reautenticación/confirmación antes de conceder privilegios.
-- El nombre de usuario, perfil o texto aportado en el chat nunca se considera prueba de identidad.
+La mención de la palabra clave nunca concede privilegios por sí sola. La autorización final debe depender de una identidad de propietario obtenida de una fuente nativa de confianza y de una reautenticación reciente del propietario.
 
-## Autoridad
+Condiciones obligatorias:
 
-Una vez autorizado, HORUS-MASTER puede solicitar operaciones administrativas del núcleo y de la instalación, por ejemplo:
+1. Existe una sesión HORUS autenticada.
+2. La identidad autenticada coincide con el propietario del dispositivo/instalación definido por HORUS.
+3. La reautenticación se valida en la capa nativa, no mediante un booleano enviado desde JavaScript.
+4. La concesión es temporal, queda ligada a la sesión autenticada y se revoca al cerrar sesión, bloquear la aplicación o expirar el tiempo de autorización.
+5. Cada operación privilegiada vuelve a comprobar el alcance y registra un evento de auditoría sin contraseñas, tokens ni contenido privado.
+6. La palabra clave puede solicitar el modo, pero nunca puede saltarse confirmaciones del sistema, permisos Android ni controles de seguridad.
 
-- inspeccionar configuración y estado;
-- administrar agentes, herramientas y servidores MCP;
-- crear, editar, respaldar y restaurar archivos de configuración;
-- instalar, actualizar, probar y diagnosticar componentes;
-- gestionar permisos y capacidades locales;
-- preparar compilaciones y despliegues.
+## Estado actual del repositorio
 
-La autorización no anula los límites del sistema operativo, Android, las aplicaciones externas ni los permisos que el propietario no haya concedido.
+Implementado:
+- `src/security/horusMaster.ts`: detector de mención y evaluador de decisión de autorización.
+- `__tests__/horusMaster.test.ts`: pruebas del disparador, ausencia de autenticación, usuario no propietario, reautenticación y concesión temporal.
 
-## Protección obligatoria
+Pendiente antes de considerarlo activo:
+- HORUS todavía no define una identidad de propietario de instalación independiente de los usuarios Linux por distribución.
+- El helper TypeScript aún no está conectado al flujo de autenticación ni a un estado de sesión nativo.
+- La reautenticación debe validarse en Kotlin contra el mecanismo nativo existente; JavaScript no debe poder declarar por sí mismo que el propietario se ha reautenticado.
+- Las operaciones administrativas del runtime deben consultar un servicio nativo de autorización antes de ejecutarse.
+- Añadir pruebas instrumentadas para revocación, expiración, cambio de usuario y llamadas directas al módulo nativo.
 
-1. Autorización exclusiva del propietario, con identidad obtenida del subsistema de autenticación de HORUS.
-2. Reautenticación o confirmación reforzada al activar el modo.
-3. Permisos mínimos por operación; las acciones destructivas o externas requieren confirmación específica.
-4. Sesión administrativa temporal: revocar al cerrar sesión, bloquear la aplicación o terminar la sesión autorizada.
-5. Registro de auditoría de operaciones, sin guardar contraseñas, tokens, cookies ni secretos.
-6. No permitir que agentes subordinados se autoasignen el rol de propietario o modifiquen la identidad raíz.
-7. Cambios en autenticación, permisos, claves, red, instalación o datos requieren aprobación explícita del propietario.
-8. No desactivar controles de seguridad ni saltarse CAPTCHA, MFA u otras verificaciones humanas.
+**Por tanto, HORUS-MASTER está definido y probado a nivel de lógica aislada, pero todavía no está habilitado como privilegio real del núcleo.** No se debe mostrar como activo ni permitir operaciones privilegiadas hasta completar los puntos pendientes.
 
-## Implementación inicial
+## Diseño de integración recomendado
 
-`src/security/horusMaster.ts` contiene el detector del comando y la función de decisión. Es una pieza del núcleo, no una integración terminada por sí sola. La aplicación debe conectarla al estado de autenticación real, al gestor de sesiones y a las puertas de autorización de cada herramienta privilegiada antes de anunciar HORUS-MASTER como operativo.
-
-## Pruebas mínimas
-
-- Una mención no autenticada no concede acceso.
-- Un usuario autenticado distinto del propietario no concede acceso.
-- El propietario sin reautenticación no recibe acceso.
-- Solo el propietario reautenticado obtiene el ámbito administrativo.
-- La autorización se revoca al terminar la sesión.
-- Ningún log registra secretos ni credenciales.
+- Definir y persistir el propietario de instalación durante el primer inicio protegido, usando almacenamiento privado Android y una clave protegida por Android Keystore.
+- Exponer al runtime únicamente operaciones de `request`, `reauthenticate`, `authorize` y `revoke`; no exponer setters de identidad ni flags de autorización.
+- Mantener la decisión y el vencimiento en Kotlin. El puente React Native solo presenta el estado y solicita acciones.
+- Limitar el modo a la sesión actual, con vencimiento corto por inactividad y revocación inmediata al salir.
+- Exigir confirmación adicional para operaciones irreversibles o que afecten a seguridad, cuentas, almacenamiento o configuración global.
