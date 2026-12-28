@@ -1,0 +1,19 @@
+import { NativeModules } from 'react-native';
+
+type HorusBrowserNativeModule = {
+  openBrowser(url: string): Promise<boolean>;
+};
+
+const nativeBrowser = NativeModules.HorusBrowser as HorusBrowserNativeModule | undefined;
+
+/** Opens a URL in HORUS's built-in browser. Agent control remains disabled until opted in. */
+export async function openHorusBrowser(url: string): Promise<boolean> {
+  if (!nativeBrowser?.openBrowser) {
+    throw new Error('El navegador nativo de HORUS no está disponible en esta compilación.');
+  }
+  const parsed = new URL(url);
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error('El navegador de HORUS solo admite direcciones HTTP y HTTPS.');
+  }
+  return nativeBrowser.openBrowser(parsed.toString());
+}
