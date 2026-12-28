@@ -38,13 +38,7 @@ class HorusDeviceModule(
     appContext.getSharedPreferences(PROFILE_PREFERENCES, Context.MODE_PRIVATE)
   }
 
-  private val horusMasterGate by lazy {
-    HorusMasterGate(
-      ownerStore = AndroidHorusMasterOwnerStore(preferences),
-      verifyPassword = { distro, password -> PasswordGate.verify(appContext, distro, password) },
-      grantDurationMs = { preferences.getLong(KEY_MASTER_DURATION_MS, HorusMasterGate.DEFAULT_GRANT_DURATION_MS) },
-    )
-  }
+  private val horusMasterGate by lazy { HorusMasterRuntime.gate(appContext) }
 
   private val horusMasterBiometric by lazy { HorusMasterBiometricAuthenticator(appContext) }
 
@@ -222,6 +216,25 @@ class HorusDeviceModule(
   }
 
   private fun resolveHorusMasterDecision(decision: HorusMasterGate.Decision, promise: Promise) {
+    if (decision == HorusMasterGate.Decision.GRANTED) {
+      val notificationsEnabled = (appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+        .areNotificationsEnabled()
+      if (!notificationsEnabled) {
+        horusMasterGate.revoke()
+        resolveHorusMasterStatus("notifications_required", promise)
+        return
+      }
+      try {
+        ContextCompat.startForegroundService(
+          appContext,
+          Intent(appContext, HorusMasterForegroundService::class.java),
+        )
+      } catch (_: RuntimeException) {
+        horusMasterGate.revoke()
+        resolveHorusMasterStatus("background_service_unavailable", promise)
+        return
+      }
+    }
     resolveHorusMasterStatus(
       if (decision == HorusMasterGate.Decision.GRANTED) "success" else decision.name.lowercase(),
       promise,
@@ -274,6 +287,7 @@ class HorusDeviceModule(
   @ReactMethod
   fun revokeHorusMaster(promise: Promise) {
     horusMasterGate.revoke()
+    appContext.stopService(Intent(appContext, HorusMasterForegroundService::class.java))
     promise.resolve(null)
   }
 
