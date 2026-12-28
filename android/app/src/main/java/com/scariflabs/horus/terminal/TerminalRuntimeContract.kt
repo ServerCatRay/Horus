@@ -50,6 +50,9 @@ object TerminalRuntimeContract {
 
   fun isValidResetScope(scope: String?): Boolean = RESET_SCOPES.contains(scope)
 
+  /** Deleting every user's private data is an owner-only administrative action. */
+  fun resetRequiresHorusMaster(scope: String?): Boolean = scope == RESET_SCOPE_ALL_USER_DATA
+
   fun isValidToolchainTarget(target: String?): Boolean = TOOLCHAIN_TARGETS.contains(target)
 
   fun primaryAbi(supportedAbis: Array<String>?): String =
