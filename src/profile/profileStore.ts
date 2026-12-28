@@ -36,6 +36,9 @@ type NativeProfileModule = Readonly<{
   verifyPassword: (request: {distro: string; password: string}) => Promise<unknown>;
   updateProfile: (request: {distro: string; username: string; avatar: string}) => Promise<unknown>;
   dismissAccountIntro: () => Promise<unknown>;
+  requestHorusMaster: (request: {input: string; distro: string; password: string}) => Promise<unknown>;
+  isHorusMasterActive: () => Promise<unknown>;
+  revokeHorusMaster: () => Promise<unknown>;
 }>;
 
 function nativeProfileModule(): NativeProfileModule | null {
@@ -145,6 +148,46 @@ export async function updateUserProfile(user: ProfileUser): Promise<SaveProfileR
     return {kind: 'error', code};
   } catch {
     return {kind: 'error', code: 'internal_error'};
+  }
+}
+
+export type HorusMasterResult =
+  | Readonly<{kind: 'granted'}>
+  | Readonly<{kind: 'denied'; reason: string}>;
+
+/** Native owner reauthentication; the trigger phrase is never treated as a password. */
+export async function requestHorusMaster(
+  input: string,
+  distro: LinuxDistro,
+  password: string,
+): Promise<HorusMasterResult> {
+  const module = nativeProfileModule();
+  if (module === null) return {kind: 'denied', reason: 'unavailable'};
+  try {
+    const response = await module.requestHorusMaster({input, distro, password});
+    if (isRecord(response) && response.status === 'success' && response.active === true) return {kind: 'granted'};
+    const reason = isRecord(response) && typeof response.status === 'string' ? response.status : 'internal_error';
+    return {kind: 'denied', reason};
+  } catch {
+    return {kind: 'denied', reason: 'internal_error'};
+  }
+}
+
+/** Queries the native process-local grant; never trusts a JS-only flag. */
+export async function isHorusMasterActive(): Promise<boolean> {
+  try {
+    return (await nativeProfileModule()?.isHorusMasterActive()) === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Revoke on logout, profile switch, or app lock. */
+export async function revokeHorusMaster(): Promise<void> {
+  try {
+    await nativeProfileModule()?.revokeHorusMaster();
+  } catch {
+    // A missing native bridge must fail closed.
   }
 }
 
