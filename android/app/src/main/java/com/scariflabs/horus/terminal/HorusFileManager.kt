@@ -73,11 +73,15 @@ internal class HorusFileManager(
           if (operation == "copy" && sourceAttrs.isRegularFile && sourceAttrs.size() > MAX_COPY_BYTES) {
             return Outcome.Failure("copy_limit_exceeded")
           }
+          // Copying or moving a directory into itself (or one of its descendants)
+          // can recurse indefinitely or invalidate the source while it is traversed.
+          if (sourceAttrs.isDirectory && destinationParent.startsWith(source)) {
+            return Outcome.Failure("invalid_path")
+          }
           requireSafeParent(destinationRoot, destinationParent)
           val target = destinationParent.resolve(source.fileName)
           if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) return Outcome.Failure("already_exists")
           if (operation == "move") {
-            if (source.startsWith(target) || target.startsWith(source)) return Outcome.Failure("invalid_path")
             // Do not request ATOMIC_MOVE: some providers may replace an existing target
             // despite the earlier NOFOLLOW_EXISTS check. Default move semantics fail closed.
             Files.move(source, target)
