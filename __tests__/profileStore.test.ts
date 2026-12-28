@@ -1,5 +1,5 @@
 import {NativeModules} from 'react-native';
-import {getHorusMasterDuration, isHorusMasterOwner, lockedOutMessage, readUserProfile, saveHorusMasterDuration, saveUserProfile, setHorusMasterDuration, usernameProblem, verifyUserPassword} from '../src/profile/profileStore';
+import {getHorusMasterDuration, isHorusMasterOwner, lockedOutMessage, readUserProfile, saveUserProfile, setHorusMasterDuration, usernameProblem, verifyUserPassword} from '../src/profile/profileStore';
 
 function withNativeResponse(response: unknown): void {
   NativeModules.HorusDevice = {verifyPassword: jest.fn(async () => response)};
