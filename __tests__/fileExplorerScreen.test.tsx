@@ -156,7 +156,7 @@ describe('FileExplorerScreen', () => {
     });
 
     await ReactTestRenderer.act(async () => {
-      renderer?.root.findByProps({testID: 'file-entry-manage'}).props.onPress();
+      renderer?.root.findAllByProps({testID: 'file-entry-manage'})[0].props.onPress();
     });
     await ReactTestRenderer.act(async () => {
       renderer?.root.findByProps({testID: 'file-operation-copy'}).props.onPress();
