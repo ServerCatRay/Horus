@@ -38,10 +38,10 @@ class HorusBrowserActivity : Activity() {
   private lateinit var agentControl: CheckBox
   private lateinit var handBackButton: Button
   private lateinit var workspaceControlDir: File
-  private lateinit var guestHomeControlDir: File
+  private lateinit var agentHomeControlDirs: List<File>
+  private lateinit var devtoolsFiles: List<File>
   private lateinit var commandFile: File
   private lateinit var statusFile: File
-  private lateinit var devtoolsFile: File
   private var userHasControl = false
 
   private val handler = Handler(Looper.getMainLooper())
@@ -59,16 +59,16 @@ class HorusBrowserActivity : Activity() {
     window.navigationBarColor = Color.rgb(18, 18, 18)
 
     val workspace = intent.getStringExtra(EXTRA_WORKSPACE_PATH).orEmpty()
-    val home = intent.getStringExtra(EXTRA_HOME_PATH).orEmpty()
-    if (workspace.isBlank() || home.isBlank()) {
+    val harnessHomes = intent.getStringArrayListExtra(EXTRA_HARNESS_HOME_PATHS).orEmpty()
+    if (workspace.isBlank() || harnessHomes.isEmpty()) {
       finish()
       return
     }
     workspaceControlDir = File(workspace, CONTROL_DIR)
-    guestHomeControlDir = File(home, CONTROL_DIR)
+    agentHomeControlDirs = harnessHomes.map(::File).map { File(it, CONTROL_DIR) }
+    devtoolsFiles = agentHomeControlDirs.map { File(it, DEVTOOLS_FILE_NAME) }
     commandFile = File(workspaceControlDir, COMMAND_FILE_NAME)
     statusFile = File(workspaceControlDir, STATUS_FILE_NAME)
-    devtoolsFile = File(guestHomeControlDir, DEVTOOLS_FILE_NAME)
     installAgentMcpScript()
 
     val root = LinearLayout(this).apply {
@@ -187,10 +187,12 @@ class HorusBrowserActivity : Activity() {
   }
 
   private fun installAgentMcpScript() {
-    runCatching {
-      guestHomeControlDir.mkdirs()
-      assets.open("scripts/horus-browser-mcp.py").use { input ->
-        File(guestHomeControlDir, "browser-mcp.py").outputStream().use { output -> input.copyTo(output) }
+    agentHomeControlDirs.forEach { homeControlDir ->
+      runCatching {
+        homeControlDir.mkdirs()
+        assets.open("scripts/horus-browser-mcp.py").use { input ->
+          File(homeControlDir, "browser-mcp.py").outputStream().use { output -> input.copyTo(output) }
+        }
       }
     }
   }
@@ -199,21 +201,24 @@ class HorusBrowserActivity : Activity() {
     userHasControl = false
     if (enabled) {
       try {
-        guestHomeControlDir.mkdirs()
         workspaceControlDir.mkdirs()
         WebView.setWebContentsDebuggingEnabled(true)
-        devtoolsFile.writeText("webview_devtools_remote_${Process.myPid()}", Charsets.US_ASCII)
+        val socketName = "webview_devtools_remote_${Process.myPid()}"
+        devtoolsFiles.forEach { file ->
+          file.parentFile?.mkdirs()
+          file.writeText(socketName, Charsets.US_ASCII)
+        }
         writeStatus("agent")
         Toast.makeText(this, "Control del agente habilitado para esta sesión", Toast.LENGTH_SHORT).show()
       } catch (error: Exception) {
         WebView.setWebContentsDebuggingEnabled(false)
-        devtoolsFile.delete()
+        devtoolsFiles.forEach { it.delete() }
         agentControl.isChecked = false
         Toast.makeText(this, "No se pudo habilitar el control del agente", Toast.LENGTH_LONG).show()
       }
     } else {
       WebView.setWebContentsDebuggingEnabled(false)
-      devtoolsFile.delete()
+      devtoolsFiles.forEach { it.delete() }
       writeStatus("disabled")
       handBackButton.visibility = View.GONE
       Toast.makeText(this, "Control del agente deshabilitado", Toast.LENGTH_SHORT).show()
@@ -278,7 +283,7 @@ class HorusBrowserActivity : Activity() {
   override fun onDestroy() {
     handler.removeCallbacks(commandWatcher)
     WebView.setWebContentsDebuggingEnabled(false)
-    runCatching { devtoolsFile.delete() }
+    devtoolsFiles.forEach { runCatching { it.delete() } }
     writeStatus("dismissed")
     webView?.apply {
       stopLoading()
@@ -297,6 +302,7 @@ class HorusBrowserActivity : Activity() {
     const val EXTRA_INITIAL_URL = "com.scariflabs.horus.browser.INITIAL_URL"
     const val EXTRA_WORKSPACE_PATH = "com.scariflabs.horus.browser.WORKSPACE_PATH"
     const val EXTRA_HOME_PATH = "com.scariflabs.horus.browser.HOME_PATH"
+    const val EXTRA_HARNESS_HOME_PATHS = "com.scariflabs.horus.browser.HARNESS_HOME_PATHS"
     private const val CONTROL_DIR = ".horus"
     private const val COMMAND_FILE_NAME = "browser-command.json"
     private const val STATUS_FILE_NAME = "browser-status.json"
