@@ -8,10 +8,11 @@ import org.junit.Test
 class HorusMasterGateTest {
   private class FakeOwnerStore(
     var record: HorusMasterOwnerRecord = HorusMasterOwnerRecord.Unclaimed,
+    var allowClaim: Boolean = true,
   ) : HorusMasterOwnerStore {
     override fun read(): HorusMasterOwnerRecord = record
     override fun claim(distro: String): Boolean {
-      if (record !== HorusMasterOwnerRecord.Unclaimed || distro !in ProfileUsersCore.DISTROS) return false
+      if (!allowClaim || record !== HorusMasterOwnerRecord.Unclaimed || distro !in ProfileUsersCore.DISTROS) return false
       record = HorusMasterOwnerRecord.Valid(distro)
       return true
     }
@@ -70,6 +71,22 @@ class HorusMasterGateTest {
     assertEquals(HorusMasterGate.Decision.GRANTED, gate.request("HORUS-MASTER", "alpine", "owner-secret"))
     assertEquals(HorusMasterGate.Decision.NOT_OWNER, gate.request("HORUS-MASTER", "debian", "owner-secret"))
     assertTrue(gate.isActive())
+  }
+
+  @Test
+  fun failedOwnerRecordPersistenceCannotGrantAccess() {
+    val failingStore = FakeOwnerStore(allowClaim = false)
+    val failingGate = HorusMasterGate(
+      ownerStore = failingStore,
+      verifyPassword = { _, _ -> ProfileUsersCore.Check.Success },
+      clock = { now },
+    )
+    assertEquals(
+      HorusMasterGate.Decision.UNAVAILABLE,
+      failingGate.request("HORUS-MASTER", "alpine", "owner-secret", confirmOwnerClaim = true),
+    )
+    assertFalse(failingGate.isActive())
+    assertEquals(HorusMasterOwnerRecord.Unclaimed, failingStore.read())
   }
 
   @Test
