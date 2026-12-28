@@ -143,6 +143,7 @@ class ProotSessionLauncher(
     }
     val sessionWorkingDirectory = if (workspaceDir == null) guestHomePath else "/workspace"
     if (rootHelper) installRootHelper(rootfsDir)
+    installBrowserMcp(rootfsDir)
     requireHarnessHomes(harnessHomes, guestUsername)
     if (harnessHomes.isNotEmpty()) installAgentHomes(rootfsDir, harnessHomes)
     val launch = buildLaunchSpec(
@@ -433,6 +434,14 @@ class ProotSessionLauncher(
 
   private fun ptyDeviceBinds(): List<Pair<File, String>> =
     listOf(File(hostDevDir, "ptmx") to "$GUEST_DEV/ptmx", File(hostDevDir, "pts") to "$GUEST_DEV/pts")
+
+  /** Installs the HORUS browser MCP bridge into each guest rootfs. */
+  private fun installBrowserMcp(rootfsDir: File) {
+    val content = requireNotNull(ProotSessionLauncher::class.java.getResourceAsStream(
+      "/com/scariflabs/horus/terminal/guest/horus-browser-mcp.py",
+    )) { "missing HORUS browser MCP guest resource" }.use { it.readBytes() }
+    writeGuestFile(rootfsDir, GUEST_BROWSER_MCP_PATH, content, executable = true)
+  }
 
   /** Writes `sudo` and its root helper into the rootfs. */
   private fun installRootHelper(rootfsDir: File) {
@@ -1253,6 +1262,7 @@ class ProotSessionLauncher(
     const val GUEST_LANG = "C.UTF-8"
     const val GUEST_SUDO_PATH = "/usr/local/bin/sudo"
     const val GUEST_ROOT_HELPER_PATH = "/usr/local/lib/horus/sudo-helper"
+    const val GUEST_BROWSER_MCP_PATH = "/usr/local/bin/horus-browser-mcp.py"
     const val GUEST_AGENT_HOMES_PATH = "/usr/local/lib/horus/agent-homes"
     private val AGENT_STUB_TARGETS = setOf(
       TerminalRuntimeContract.TOOLCHAIN_TARGET_CLAUDE,
