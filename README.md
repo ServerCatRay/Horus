@@ -32,7 +32,9 @@ HORUS conservará su identidad, su experiencia de usuario y su runtime. Las capa
 - [ ] Completar el gestor de archivos HORUS.
 - [ ] Ejecutar pruebas y generar APK verificable.
 
-Consulta [la arquitectura de integración](docs/architecture/andcode-in-horus.md).
+Consulta [la arquitectura de integración](docs/architecture/andcode-in-horus.md) y la política de [HORUS-MASTER](docs/security/HORUS-MASTER.md).
+
+HORUS-MASTER es el modo de administración de máximo nivel del núcleo. La palabra clave activa una solicitud de autorización; solo el propietario autenticado y reautenticado puede obtener privilegios administrativos.
 
 ## Licencias y atribución
 
