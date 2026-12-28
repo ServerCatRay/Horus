@@ -41,6 +41,10 @@ class HorusFileManagerTest {
     assertTrue(manager.perform("move", "workspace", listOf("project"), "home", emptyList(), null) is HorusFileManager.Outcome.Failure)
     assertTrue(manager.perform("delete", "home", listOf("project"), null, null, null) is HorusFileManager.Outcome.Success)
     assertFalse(Files.exists(home.resolve("project")))
+
+    assertTrue(manager.perform("move", "workspace", listOf("project"), "home", emptyList(), null) is HorusFileManager.Outcome.Success)
+    assertFalse(Files.exists(workspace.resolve("project")))
+    assertTrue(Files.isRegularFile(home.resolve("project/readme.txt")))
   }
 
   @Test
