@@ -222,13 +222,21 @@ class HorusDeviceModule(
 
   /** Zero disables time expiry; app lock, logout and process death still revoke the grant. */
   @ReactMethod
-  fun getHorusMasterDuration(promise: Promise) {
+  fun getHorusMasterDuration(distro: String, promise: Promise) {
+    if (!horusMasterGate.isOwner(distro)) {
+      promise.reject("not_owner", "Only the registered HORUS owner can read this setting.")
+      return
+    }
     promise.resolve(preferences.getLong(KEY_MASTER_DURATION_MS, HorusMasterGate.DEFAULT_GRANT_DURATION_MS).toDouble())
   }
 
   /** Configure the next grant's expiry: zero means manual/session revocation only. */
   @ReactMethod
-  fun setHorusMasterDuration(durationMs: Double, promise: Promise) {
+  fun setHorusMasterDuration(distro: String, durationMs: Double, promise: Promise) {
+    if (!horusMasterGate.isOwner(distro)) {
+      promise.reject("not_owner", "Only the registered HORUS owner can change this setting.")
+      return
+    }
     val value = durationMs.toLong()
     val valid = durationMs.isFinite() && durationMs == value.toDouble() &&
       (value == 0L || value in HorusMasterGate.MIN_CONFIGURABLE_DURATION_MS..HorusMasterGate.MAX_CONFIGURABLE_DURATION_MS)
