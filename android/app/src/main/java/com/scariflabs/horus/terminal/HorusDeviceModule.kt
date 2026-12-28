@@ -33,7 +33,7 @@ class HorusDeviceModule(
 
   private val horusMasterGate by lazy {
     HorusMasterGate(
-      PasswordGate.PreferenceValues(preferences),
+      ownerStore = AndroidHorusMasterOwnerStore(preferences),
       verifyPassword = { distro, password -> PasswordGate.verify(appContext, distro, password) },
     )
   }
@@ -46,7 +46,8 @@ class HorusDeviceModule(
     val input = request.takeIf { it.hasKey("input") }?.getString("input") ?: ""
     val distro = request.takeIf { it.hasKey("distro") }?.getString("distro")
     val password = request.takeIf { it.hasKey("password") }?.getString("password")
-    val decision = horusMasterGate.request(input, distro, password)
+    val confirmOwnerClaim = request.takeIf { it.hasKey("confirmOwnerClaim") }?.getBoolean("confirmOwnerClaim") ?: false
+    val decision = horusMasterGate.request(input, distro, password, confirmOwnerClaim)
     promise.resolve(
       Arguments.createMap().apply {
         putString("status", if (decision == HorusMasterGate.Decision.GRANTED) "success" else decision.name.lowercase())
