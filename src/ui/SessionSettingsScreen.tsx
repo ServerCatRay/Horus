@@ -8,6 +8,7 @@ import {InteractivePressable as Pressable} from './InteractivePressable';
 import {RemoteAccessPanel} from './RemoteAccessPanel';
 import {SettingsAction, SettingsExternalMark, SettingsRow, SettingsSection} from './SettingsList';
 import {UI_FONT_FAMILY} from './typography';
+import {getHorusMasterDuration, isHorusMasterOwner, setHorusMasterDuration, type LinuxDistro} from '../profile/profileStore';
 import {useHardwareBack} from './useHardwareBack';
 import {
   readSessionSettings,
@@ -25,6 +26,7 @@ type SessionSettingsScreenProps = Readonly<{
   openUrl?: (url: string) => Promise<unknown>;
   readSettings?: () => Promise<SessionSettingsResult>;
   saveLimit?: (limit: number) => Promise<SessionSettingsResult>;
+  distro?: LinuxDistro;
 }>;
 
 function errorLabel(errorCode: string): string {
@@ -38,11 +40,15 @@ function limitLabel(limit: number): string {
 }
 
 /** Device-wide settings. Users, switching, and log out live on the user card's screen. */
-export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(url), readSettings = readSessionSettings, saveLimit = writeSessionLimit}: SessionSettingsScreenProps): React.JSX.Element {
+export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(url), readSettings = readSessionSettings, saveLimit = writeSessionLimit, distro}: SessionSettingsScreenProps): React.JSX.Element {
   const [settings, setSettings] = React.useState<SessionSettings | undefined>();
   const [loading, setLoading] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
   const [error, setError] = React.useState<string | undefined>();
+  const [masterOwner, setMasterOwner] = React.useState(false);
+  const [masterDuration, setMasterDuration] = React.useState<number>();
+  const [masterSaving, setMasterSaving] = React.useState(false);
+  const [masterError, setMasterError] = React.useState<string | undefined>();
   const mountedRef = React.useRef(true);
 
   const refresh = React.useCallback(async () => {
@@ -58,13 +64,28 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
     setLoading(false);
   }, [readSettings]);
 
+  const refreshMasterSettings = React.useCallback(async () => {
+    if (distro === undefined) {
+      setMasterOwner(false);
+      return;
+    }
+    const owner = await isHorusMasterOwner(distro);
+    if (!mountedRef.current) return;
+    setMasterOwner(owner);
+    if (owner) {
+      const duration = await getHorusMasterDuration();
+      if (mountedRef.current) setMasterDuration(duration);
+    }
+  }, [distro]);
+
   React.useEffect(() => {
     mountedRef.current = true;
     void refresh();
+    void refreshMasterSettings();
     return () => {
       mountedRef.current = false;
     };
-  }, [refresh]);
+  }, [refresh, refreshMasterSettings]);
 
   useHardwareBack(true, onBack);
 
@@ -81,6 +102,27 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
     }
     setSaving(false);
   }, [saveLimit, saving, settings]);
+
+  const chooseMasterDuration = React.useCallback(async (duration: number) => {
+    if (!masterOwner || masterSaving || duration === masterDuration) return;
+    setMasterSaving(true);
+    setMasterError(undefined);
+    const saved = await setHorusMasterDuration(duration);
+    if (!mountedRef.current) return;
+    if (saved) setMasterDuration(duration);
+    else setMasterError('No se pudo guardar la caducidad de HORUS-MASTER.');
+    setMasterSaving(false);
+  }, [masterDuration, masterOwner, masterSaving]);
+
+  const masterDurationOptions = [
+    {label: 'MANUAL', value: 0},
+    {label: '15 MIN', value: 15 * 60 * 1000},
+    {label: '1 H', value: 60 * 60 * 1000},
+    {label: '8 H', value: 8 * 60 * 60 * 1000},
+    {label: '24 H', value: 24 * 60 * 60 * 1000},
+    {label: '7 D', value: 7 * 24 * 60 * 60 * 1000},
+    {label: '30 D', value: 30 * 24 * 60 * 60 * 1000},
+  ];
 
   return (
     <ScreenShell testID="session-settings-screen">
@@ -132,6 +174,37 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
           />
         </SettingsSection>
 
+        {masterOwner ? (
+          <SettingsSection
+            title="HORUS-MASTER"
+            footer={masterError ?? (masterDuration === 0 ? 'Sin caducidad temporal. Se revoca al bloquear, cerrar sesión o cerrar el proceso.' : 'La duración elegida se aplicará a la próxima activación de HORUS-MASTER.')}>
+            <SettingsRow
+              icon="shield-check"
+              label="Caducidad"
+              detail="La decide el propietario"
+              right={(
+                <View style={styles.masterOptions}>
+                  {masterDurationOptions.map(option => {
+                    const selected = masterDuration === option.value;
+                    return (
+                      <Pressable
+                        key={option.value}
+                        accessibilityLabel={option.label}
+                        accessibilityRole="button"
+                        accessibilityState={{disabled: masterSaving, selected}}
+                        disabled={masterSaving}
+                        onPress={() => { void chooseMasterDuration(option.value); }}
+                        style={[styles.masterOption, selected && styles.optionSelected, masterSaving && styles.optionDisabled]}
+                        testID={`settings-master-duration-${option.value}`}>
+                        <Text style={[styles.optionValue, selected && styles.optionValueSelected]}>{option.label}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              )}
+            />
+          </SettingsSection>
+        ) : null}
         <BackgroundPermissionsPanel />
         <RemoteAccessPanel />
         <DownloadSourcesPanel />
@@ -155,6 +228,8 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
 const styles = StyleSheet.create({
   content: {paddingHorizontal: 18, paddingBottom: 28},
   options: {backgroundColor: uiColors.background, borderColor: uiColors.borderSoft, borderRadius: 8, borderWidth: 1, flexDirection: 'row', gap: 2, marginLeft: 10, padding: 2},
+  masterOptions: {alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 3, justifyContent: 'flex-end', marginLeft: 8, maxWidth: 210},
+  masterOption: {alignItems: 'center', backgroundColor: uiColors.background, borderColor: uiColors.borderSoft, borderRadius: 6, borderWidth: 1, minHeight: 28, justifyContent: 'center', paddingHorizontal: 6},
   option: {alignItems: 'center', borderRadius: 6, height: 30, justifyContent: 'center', width: 32},
   optionSelected: {backgroundColor: uiColors.accent},
   optionDisabled: {opacity: 0.55},
