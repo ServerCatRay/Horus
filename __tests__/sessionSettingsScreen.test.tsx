@@ -80,6 +80,7 @@ describe('SessionSettingsScreen', () => {
     const requestMaster = jest.fn(async () => ({status: 'success', active: true}));
     const readMasterActive = jest.fn().mockResolvedValueOnce(false).mockResolvedValue(true);
     NativeModules.HorusDevice = {
+      getHorusMasterOwnershipStatus: jest.fn(async () => 'owner'),
       isHorusMasterOwner: jest.fn(async () => true),
       getHorusMasterDuration: jest.fn(async () => 0),
       isHorusMasterActive: readMasterActive,
@@ -142,6 +143,8 @@ describe('SessionSettingsScreen', () => {
     expect(renderer?.root.findByProps({testID: 'settings-master-trigger'})).toBeDefined();
     await ReactTestRenderer.act(async () => {
       renderer?.root.findByProps({testID: 'settings-master-trigger'}).props.onChangeText('HORUS-MASTER');
+    });
+    await ReactTestRenderer.act(async () => {
       renderer?.root.findByProps({testID: 'settings-master-activate'}).props.onPress();
       await Promise.resolve();
       await Promise.resolve();
