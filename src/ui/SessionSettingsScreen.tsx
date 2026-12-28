@@ -71,6 +71,8 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
   const refreshMasterSettings = React.useCallback(async () => {
     if (distro === undefined) {
       setMasterOwner(false);
+      setMasterUnclaimed(false);
+      setMasterDuration(undefined);
       setMasterActive(false);
       return;
     }
@@ -266,31 +268,33 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
                 testID="settings-master-trigger-row"
               />
             )}
-            <SettingsRow
-              icon="check"
-              label="Caducidad"
-              detail="La decide el propietario"
-              right={(
-                <View style={styles.masterOptions}>
-                  {masterDurationOptions.map(option => {
-                    const selected = masterDuration === option.value;
-                    return (
-                      <Pressable
-                        key={option.value}
-                        accessibilityLabel={option.label}
-                        accessibilityRole="button"
-                        accessibilityState={{disabled: masterSaving, selected}}
-                        disabled={masterSaving}
-                        onPress={() => { void chooseMasterDuration(option.value); }}
-                        style={[styles.masterOption, selected && styles.optionSelected, masterSaving && styles.optionDisabled]}
-                        testID={`settings-master-duration-${option.value}`}>
-                        <Text style={[styles.optionValue, selected && styles.optionValueSelected]}>{option.label}</Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              )}
-            />
+            {masterOwner ? (
+              <SettingsRow
+                icon="check"
+                label="Caducidad"
+                detail="La decide el propietario"
+                right={(
+                  <View style={styles.masterOptions}>
+                    {masterDurationOptions.map(option => {
+                      const selected = masterDuration === option.value;
+                      return (
+                        <Pressable
+                          key={option.value}
+                          accessibilityLabel={option.label}
+                          accessibilityRole="button"
+                          accessibilityState={{disabled: masterSaving, selected}}
+                          disabled={masterSaving}
+                          onPress={() => { void chooseMasterDuration(option.value); }}
+                          style={[styles.masterOption, selected && styles.optionSelected, masterSaving && styles.optionDisabled]}
+                          testID={`settings-master-duration-${option.value}`}>
+                          <Text style={[styles.optionValue, selected && styles.optionValueSelected]}>{option.label}</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                )}
+              />
+            ) : null}
           </SettingsSection>
         ) : null}
         <BackgroundPermissionsPanel />
