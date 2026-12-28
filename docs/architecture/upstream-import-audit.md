@@ -19,19 +19,19 @@ Los 241 archivos ausentes se distribuyen así:
 
 | Área | Archivos ausentes |
 |---|---:|
-| Android | 55 |
+| Android instrumented tests | 18 |
 | Assets raíz | 63 |
 | Pruebas JavaScript/TypeScript | 44 |
-| Pruebas Android instrumentadas y unitarias | 55 |
+| Pruebas Android unitarias | 37 |
 | Documentación | 28 |
 | CLI | 12 |
 | Configuración GitHub | 8 |
 | Código/recursos adicionales bajo `src` | 6 |
-| Otros |  - |
+| Otros (Fastlane, artefactos, package-lock y scripts) | 25 |
 
 ## Interpretación
 
-La cifra de archivos ausentes no equivale a 241 funciones de la aplicación que falten. Incluye documentación, pruebas, recursos gráficos, fuentes, herramientas CLI y ficheros de configuración.
+La cifra de archivos ausentes no equivale a 241 funciones de la aplicación que falten. Incluye documentación, pruebas, recursos gráficos, fuentes, herramientas CLI y ficheros de configuración. En esta comparación no aparecen archivos ausentes bajo `android/app/src/main`: los 55 archivos de la carpeta Android que faltan pertenecen a pruebas instrumentadas o unitarias.
 
 En la comparación, los seis elementos ausentes bajo `src` son recursos gráficos (SVG/PNG) de iconos del terminal; no se identificó un módulo de lógica de producto ausente bajo esa carpeta.
 
