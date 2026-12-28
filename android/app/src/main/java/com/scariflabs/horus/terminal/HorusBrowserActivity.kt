@@ -38,12 +38,11 @@ class HorusBrowserActivity : Activity() {
   private lateinit var progress: ProgressBar
   private lateinit var agentControl: CheckBox
   private lateinit var handBackButton: Button
-  private lateinit var workspaceControlDir: File
+  private lateinit var commandFiles: List<File>
+  private lateinit var statusFiles: List<File>
   private lateinit var agentHomeControlDirs: List<File>
   private var devtoolsFiles: List<File> = emptyList()
   private var storageReady = false
-  private lateinit var commandFile: File
-  private lateinit var statusFile: File
   private var userHasControl = false
 
   private val handler = Handler(Looper.getMainLooper())
@@ -60,17 +59,15 @@ class HorusBrowserActivity : Activity() {
     window.statusBarColor = Color.rgb(18, 18, 18)
     window.navigationBarColor = Color.rgb(18, 18, 18)
 
-    val workspace = intent.getStringExtra(EXTRA_WORKSPACE_PATH).orEmpty()
     val harnessHomes = intent.getStringArrayListExtra(EXTRA_HARNESS_HOME_PATHS).orEmpty()
-    if (workspace.isBlank() || harnessHomes.isEmpty()) {
+    if (harnessHomes.isEmpty()) {
       finish()
       return
     }
-    workspaceControlDir = File(workspace, CONTROL_DIR)
     agentHomeControlDirs = harnessHomes.map(::File).map { File(it, CONTROL_DIR) }
     devtoolsFiles = agentHomeControlDirs.map { File(it, DEVTOOLS_FILE_NAME) }
-    commandFile = File(workspaceControlDir, COMMAND_FILE_NAME)
-    statusFile = File(workspaceControlDir, STATUS_FILE_NAME)
+    commandFiles = agentHomeControlDirs.map { File(it, COMMAND_FILE_NAME) }
+    statusFiles = agentHomeControlDirs.map { File(it, STATUS_FILE_NAME) }
     storageReady = true
     installAgentMcpScript()
 
@@ -242,7 +239,6 @@ class HorusBrowserActivity : Activity() {
     userHasControl = false
     if (enabled) {
       try {
-        workspaceControlDir.mkdirs()
         WebView.setWebContentsDebuggingEnabled(true)
         val socketName = "webview_devtools_remote_${Process.myPid()}"
         devtoolsFiles.forEach { file ->
@@ -270,35 +266,41 @@ class HorusBrowserActivity : Activity() {
   }
 
   private fun consumeAgentCommand() {
-    if (!agentControl.isChecked || userHasControl || !commandFile.isFile) return
-    val payload = try {
-      JSONObject(commandFile.readText(Charsets.UTF_8))
-    } catch (_: Exception) {
-      commandFile.delete()
+    if (!agentControl.isChecked || userHasControl) return
+    for (file in commandFiles) {
+      if (!file.isFile) continue
+      val payload = try {
+        JSONObject(file.readText(Charsets.UTF_8))
+      } catch (_: Exception) {
+        file.delete()
+        continue
+      }
+      file.delete()
+      when (payload.optString("action")) {
+        "open", "preview" -> {
+          val url = payload.optString("url")
+          if (isWebUrl(url)) loadAddress(url)
+        }
+        "handoff" -> {
+          userHasControl = true
+          writeStatus("user")
+          handBackButton.visibility = View.VISIBLE
+        }
+      }
       return
-    }
-    commandFile.delete()
-    when (payload.optString("action")) {
-      "open", "preview" -> {
-        val url = payload.optString("url")
-        if (isWebUrl(url)) loadAddress(url)
-      }
-      "handoff" -> {
-        userHasControl = true
-        writeStatus("user")
-        handBackButton.visibility = View.VISIBLE
-      }
     }
   }
 
   private fun writeStatus(state: String) {
-    runCatching {
-      workspaceControlDir.mkdirs()
-      val temp = File(workspaceControlDir, "$STATUS_FILE_NAME.tmp")
-      temp.writeText(JSONObject().put("state", state).toString(), Charsets.UTF_8)
-      if (!temp.renameTo(statusFile)) {
-        statusFile.writeText(temp.readText(Charsets.UTF_8), Charsets.UTF_8)
-        temp.delete()
+    statusFiles.forEach { statusFile ->
+      runCatching {
+        statusFile.parentFile?.mkdirs()
+        val temp = File(statusFile.parentFile, "$STATUS_FILE_NAME.tmp")
+        temp.writeText(JSONObject().put("state", state).toString(), Charsets.UTF_8)
+        if (!temp.renameTo(statusFile)) {
+          statusFile.writeText(temp.readText(Charsets.UTF_8), Charsets.UTF_8)
+          temp.delete()
+        }
       }
     }
   }
@@ -346,8 +348,6 @@ class HorusBrowserActivity : Activity() {
 
   companion object {
     const val EXTRA_INITIAL_URL = "com.scariflabs.horus.browser.INITIAL_URL"
-    const val EXTRA_WORKSPACE_PATH = "com.scariflabs.horus.browser.WORKSPACE_PATH"
-    const val EXTRA_HOME_PATH = "com.scariflabs.horus.browser.HOME_PATH"
     const val EXTRA_HARNESS_HOME_PATHS = "com.scariflabs.horus.browser.HARNESS_HOME_PATHS"
     private const val CONTROL_DIR = ".horus"
     private const val COMMAND_FILE_NAME = "browser-command.json"
