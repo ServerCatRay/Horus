@@ -32,6 +32,7 @@ Implementado en el repositorio:
 - `HorusMasterRuntime.kt`: comparte una única instancia del gate entre el módulo React Native y el servicio Android, dentro del proceso principal.
 - `HorusMasterForegroundService.kt`: mantiene una concesión ya autorizada mientras HORUS está en segundo plano, con notificación persistente y acción **DESACTIVAR**. No concede permisos ni restaura autorizaciones; al destruirse revoca el gate.
 - `src/profile/profileStore.ts`: puente TypeScript hacia el módulo nativo y configuración de caducidad para el propietario.
+- `src/ui/SessionSettingsScreen.tsx`: control visible solo al propietario para introducir exactamente `HORUS-MASTER`, iniciar la autenticación nativa y revocar la concesión.
 - `HorusMasterGateTest.kt` y `__tests__/horusMaster.test.ts`: pruebas de lógica para disparador, autenticación, propietario, expiración y revocación.
 
 ## Limitaciones que impiden habilitarlo como administrador real
@@ -41,7 +42,7 @@ Implementado en el repositorio:
 1. El nuevo registro usa HMAC-SHA256 con clave Android Keystore y rechaza los registros antiguos sin firma. No existe todavía una recuperación segura de una instalación cuyo registro o clave se haya perdido; en ese caso se bloquea, no se permite reclamar de nuevo.
 2. La concesión nativa usa la duración que el propietario haya configurado: cero (valor inicial) significa sin caducidad temporal; también se admiten valores entre 1 minuto y 365 días. El servicio en primer plano mantiene el proceso principal mientras Android lo permita y muestra una notificación persistente con acción **DESACTIVAR**. La concesión desaparece al morir el proceso, forzar la detención o reiniciar el dispositivo. El servicio no es sticky y no se inicia al arrancar el teléfono. La app ya solicita revocación al bloquear y al cerrar sesión/cambiar de perfil; aún falta probar esos recorridos en Android.
 3. La operación nativa `resetRuntime(scope=all-user-data)` ya consulta `HorusMasterGate.isActive()` antes de borrar los datos y devuelve `horus_master_required` cuando no existe una concesión válida. La política está cubierta por pruebas del contrato Kotlin. Las demás operaciones administrativas futuras aún deben integrarse individualmente; la mera existencia de la API no las protege.
-4. El texto `HORUS-MASTER` aún no está conectado al flujo de mensajes de un agente conversacional de la app; el puente nativo está disponible para esa integración, pero no existe una pantalla de chat HORUS que lo invoque. Por tanto, el nuevo bloqueo del borrado global falla de forma segura, pero no puede activarse desde un chat de HORUS que todavía no existe.
+4. La activación manual está disponible en Ajustes para el propietario, escribiendo exactamente `HORUS-MASTER`; la autenticación biométrica o contraseña sigue siendo obligatoria. No existe todavía un chat de agente dentro de HORUS, por lo que la detección automática de la palabra clave en mensajes del agente sigue pendiente.
 5. Las pruebas Kotlin añadidas no se han ejecutado en un entorno Gradle/Android; falta validar el servicio y el módulo React Native en CI/dispositivo. La notificación requiere que las notificaciones de HORUS estén permitidas; si están desactivadas, la solicitud revoca la concesión y devuelve `notifications_required`.
 6. La confirmación explícita de propiedad se solicita mediante un diálogo Android nativo. La biometría puede usar huella u otro método fuerte admitido por el dispositivo; Android decide el sensor y HORUS no puede forzar exclusivamente el lector de huellas. Falta probarlo en dispositivo y revisar el ciclo completo con el futuro chat/agente. La recuperación de instalaciones bloqueadas por pérdida de clave sigue pendiente.
 7. La configuración de duración ya está disponible en el puente nativo/TypeScript y en Ajustes; la sección solo se muestra al perfil que coincide con el propietario firmado.
@@ -50,7 +51,7 @@ Por tanto, el gate nativo es una primera implementación técnica, **no una gara
 
 ## Siguiente integración
 
-1. Añadir y ejecutar pruebas de ciclo de vida del servicio: arranque con gate activo, rechazo sin gate, acción de notificación, expiración, bloqueo, logout y destrucción del servicio.
+1. Añadir y ejecutar pruebas de ciclo de vida del servicio y de la nueva activación en Ajustes: arranque con gate activo, rechazo sin gate, acción de notificación, expiración, bloqueo, logout y destrucción del servicio.
 2. Probar en dispositivo la reclamación, autenticación biométrica, fallback de contraseña, notificación persistente y revocación desde la notificación.
 3. Conectar revocación al ciclo de vida real de autenticación y bloqueo de HORUS.
 4. Envolver cada operación administrativa nativa con comprobación del gate; denegar por defecto.
