@@ -3,7 +3,10 @@ package com.scariflabs.horus.terminal
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.graphics.Color
+import android.net.http.SslError
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.Process
 import android.view.View
 import android.view.ViewGroup
@@ -21,23 +24,51 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
-import android.net.http.SslError
+import org.json.JSONObject
+import java.io.File
 
 /**
- * Browser surface owned by HORUS. Agent debugging is an explicit, per-session opt-in and
- * is disabled again when this activity is destroyed.
+ * HORUS browser surface plus a workspace command watcher for agent integration.
+ * CDP is exposed only after an explicit per-session opt-in by the user.
  */
 class HorusBrowserActivity : Activity() {
   private var webView: WebView? = null
   private lateinit var address: EditText
   private lateinit var progress: ProgressBar
   private lateinit var agentControl: CheckBox
+  private lateinit var handBackButton: Button
+  private lateinit var workspaceControlDir: File
+  private lateinit var guestHomeControlDir: File
+  private lateinit var commandFile: File
+  private lateinit var statusFile: File
+  private lateinit var devtoolsFile: File
+  private var userHasControl = false
+
+  private val handler = Handler(Looper.getMainLooper())
+  private val commandWatcher = object : Runnable {
+    override fun run() {
+      consumeAgentCommand()
+      handler.postDelayed(this, COMMAND_POLL_MILLIS)
+    }
+  }
 
   @SuppressLint("SetJavaScriptEnabled")
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     window.statusBarColor = Color.rgb(18, 18, 18)
     window.navigationBarColor = Color.rgb(18, 18, 18)
+
+    val workspace = intent.getStringExtra(EXTRA_WORKSPACE_PATH).orEmpty()
+    val home = intent.getStringExtra(EXTRA_HOME_PATH).orEmpty()
+    if (workspace.isBlank() || home.isBlank()) {
+      finish()
+      return
+    }
+    workspaceControlDir = File(workspace, CONTROL_DIR)
+    guestHomeControlDir = File(home, CONTROL_DIR)
+    commandFile = File(workspaceControlDir, COMMAND_FILE_NAME)
+    statusFile = File(workspaceControlDir, STATUS_FILE_NAME)
+    devtoolsFile = File(guestHomeControlDir, DEVTOOLS_FILE_NAME)
 
     val root = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
@@ -80,16 +111,20 @@ class HorusBrowserActivity : Activity() {
       setTextColor(Color.WHITE)
       setPadding(dp(12), 0, dp(12), dp(4))
       isChecked = false
-      setOnCheckedChangeListener { _, enabled ->
-        setAgentControlEnabled(enabled)
-        Toast.makeText(
-          this@HorusBrowserActivity,
-          if (enabled) "Control del agente habilitado para esta sesión" else "Control del agente deshabilitado",
-          Toast.LENGTH_SHORT,
-        ).show()
-      }
+      setOnCheckedChangeListener { _, enabled -> setAgentControl(enabled) }
     }
     root.addView(agentControl)
+
+    handBackButton = button("Devolver control al agente").apply {
+      visibility = View.GONE
+      setOnClickListener {
+        userHasControl = false
+        writeStatus("agent")
+        visibility = View.GONE
+        Toast.makeText(this@HorusBrowserActivity, "Control devuelto al agente", Toast.LENGTH_SHORT).show()
+      }
+    }
+    root.addView(handBackButton)
 
     progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
       max = 100
@@ -108,15 +143,15 @@ class HorusBrowserActivity : Activity() {
       webViewClient = object : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
           val uri = request.url
-          return uri.scheme !in setOf("http", "https")
+          return uri.scheme !in WEB_SCHEMES
         }
 
         override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
           address.setText(url)
         }
 
-        override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
-          handler.cancel()
+        override fun onReceivedSslError(view: WebView, request: SslErrorHandler, error: SslError) {
+          request.cancel()
           Toast.makeText(this@HorusBrowserActivity, "Conexión TLS no válida: navegación cancelada", Toast.LENGTH_LONG).show()
         }
 
@@ -147,42 +182,82 @@ class HorusBrowserActivity : Activity() {
 
     val initial = intent.getStringExtra(EXTRA_INITIAL_URL).orEmpty()
     if (initial.isNotBlank()) loadAddress(initial)
+    handler.post(commandWatcher)
+  }
+
+  private fun setAgentControl(enabled: Boolean) {
+    userHasControl = false
+    if (enabled) {
+      try {
+        guestHomeControlDir.mkdirs()
+        workspaceControlDir.mkdirs()
+        WebView.setWebContentsDebuggingEnabled(true)
+        devtoolsFile.writeText("webview_devtools_remote_${Process.myPid()}", Charsets.US_ASCII)
+        writeStatus("agent")
+        Toast.makeText(this, "Control del agente habilitado para esta sesión", Toast.LENGTH_SHORT).show()
+      } catch (error: Exception) {
+        WebView.setWebContentsDebuggingEnabled(false)
+        devtoolsFile.delete()
+        agentControl.isChecked = false
+        Toast.makeText(this, "No se pudo habilitar el control del agente", Toast.LENGTH_LONG).show()
+      }
+    } else {
+      WebView.setWebContentsDebuggingEnabled(false)
+      devtoolsFile.delete()
+      writeStatus("disabled")
+      handBackButton.visibility = View.GONE
+      Toast.makeText(this, "Control del agente deshabilitado", Toast.LENGTH_SHORT).show()
+    }
+  }
+
+  private fun consumeAgentCommand() {
+    if (!agentControl.isChecked || userHasControl || !commandFile.isFile) return
+    val payload = try {
+      JSONObject(commandFile.readText(Charsets.UTF_8))
+    } catch (_: Exception) {
+      commandFile.delete()
+      return
+    }
+    commandFile.delete()
+    when (payload.optString("action")) {
+      "open", "preview" -> {
+        val url = payload.optString("url")
+        if (isWebUrl(url)) loadAddress(url)
+      }
+      "handoff" -> {
+        userHasControl = true
+        writeStatus("user")
+        handBackButton.visibility = View.VISIBLE
+      }
+    }
+  }
+
+  private fun writeStatus(state: String) {
+    runCatching {
+      workspaceControlDir.mkdirs()
+      val temp = File(workspaceControlDir, "$STATUS_FILE_NAME.tmp")
+      temp.writeText(JSONObject().put("state", state).toString(), Charsets.UTF_8)
+      if (!temp.renameTo(statusFile)) {
+        statusFile.writeText(temp.readText(Charsets.UTF_8), Charsets.UTF_8)
+        temp.delete()
+      }
+    }
+  }
+
+  private fun isWebUrl(value: String): Boolean {
+    val uri = runCatching { android.net.Uri.parse(value) }.getOrNull() ?: return false
+    return uri.scheme in WEB_SCHEMES && !uri.host.isNullOrBlank()
   }
 
   private fun loadAddress(raw: String) {
     val value = raw.trim()
     val candidate = if (value.startsWith("https://", true) || value.startsWith("http://", true)) value else "https://$value"
-    val uri = runCatching { android.net.Uri.parse(candidate) }.getOrNull()
-    if (uri == null || uri.scheme !in setOf("http", "https") || uri.host.isNullOrBlank()) {
+    if (!isWebUrl(candidate)) {
       Toast.makeText(this, "Introduce una dirección HTTP o HTTPS válida", Toast.LENGTH_SHORT).show()
       return
     }
-    address.setText(uri.toString())
-    webView?.loadUrl(uri.toString())
-  }
-
-  private fun setAgentControlEnabled(enabled: Boolean) {
-    WebView.setWebContentsDebuggingEnabled(enabled)
-    val socketName = "webview_devtools_remote_${Process.myPid()}"
-    val paths = DistroStorePaths(java.io.File(filesDir, TerminalRuntimeContract.STORAGE_ROOT_DIR_NAME))
-    val homes = buildSet {
-      addAll(paths.userHomes())
-      DistroStorePaths.HARNESS_HOME_KEYS.forEach { harness ->
-        add(paths.harnessHome(harness))
-        RootfsCatalog.entries.forEach { distro -> add(paths.harnessHomeFor(distro.distro, harness)) }
-      }
-    }
-    homes.forEach { home ->
-      val marker = java.io.File(java.io.File(home, ".horus"), "browser-devtools.txt")
-      if (enabled) {
-        runCatching {
-          marker.parentFile?.mkdirs()
-          marker.writeText(socketName, Charsets.US_ASCII)
-        }
-      } else {
-        runCatching { marker.delete() }
-      }
-    }
+    address.setText(candidate)
+    webView?.loadUrl(candidate)
   }
 
   override fun onBackPressed() {
@@ -191,7 +266,10 @@ class HorusBrowserActivity : Activity() {
   }
 
   override fun onDestroy() {
-    setAgentControlEnabled(false)
+    handler.removeCallbacks(commandWatcher)
+    WebView.setWebContentsDebuggingEnabled(false)
+    runCatching { devtoolsFile.delete() }
+    writeStatus("dismissed")
     webView?.apply {
       stopLoading()
       loadUrl("about:blank")
@@ -207,5 +285,13 @@ class HorusBrowserActivity : Activity() {
 
   companion object {
     const val EXTRA_INITIAL_URL = "com.scariflabs.horus.browser.INITIAL_URL"
+    const val EXTRA_WORKSPACE_PATH = "com.scariflabs.horus.browser.WORKSPACE_PATH"
+    const val EXTRA_HOME_PATH = "com.scariflabs.horus.browser.HOME_PATH"
+    private const val CONTROL_DIR = ".horus"
+    private const val COMMAND_FILE_NAME = "browser-command.json"
+    private const val STATUS_FILE_NAME = "browser-status.json"
+    private const val DEVTOOLS_FILE_NAME = "browser-devtools.txt"
+    private const val COMMAND_POLL_MILLIS = 750L
+    private val WEB_SCHEMES = setOf("http", "https")
   }
 }
