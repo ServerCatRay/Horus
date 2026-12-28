@@ -214,7 +214,7 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
             title="HORUS-MASTER"
             footer={masterError ?? (masterDuration === 0 ? 'Sin caducidad temporal. Se revoca al bloquear, cerrar sesión o cerrar el proceso.' : 'La duración elegida se aplicará a la próxima activación de HORUS-MASTER.')}>
             <SettingsRow
-              icon={masterActive ? "check" : "shield"}
+              icon="layers"
               label="Estado"
               detail={masterActive ? "Autorización activa en este proceso" : "Inactivo"}
               right={(
@@ -230,7 +230,6 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
             />
             {masterActive ? null : (
               <SettingsRow
-                icon="key"
                 label="Palabra de activación"
                 detail="La autenticación biométrica o contraseña se solicitará después."
                 right={(
