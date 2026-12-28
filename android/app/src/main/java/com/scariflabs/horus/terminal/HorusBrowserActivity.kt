@@ -24,6 +24,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
@@ -188,11 +189,50 @@ class HorusBrowserActivity : Activity() {
   }
 
   private fun installAgentMcpScript() {
-    agentHomeControlDirs.forEach { homeControlDir ->
+    val harnessNames = listOf("claude", "codex", "opencode")
+    agentHomeControlDirs.forEachIndexed { index, homeControlDir ->
       runCatching {
         homeControlDir.mkdirs()
+        val script = File(homeControlDir, "browser-mcp.py")
         assets.open("scripts/horus-browser-mcp.py").use { input ->
-          File(homeControlDir, "browser-mcp.py").outputStream().use { output -> input.copyTo(output) }
+          script.outputStream().use { output -> input.copyTo(output) }
+        }
+        val harnessHome = homeControlDir.parentFile ?: return@forEachIndexed
+        when (harnessNames.getOrNull(index)) {
+          "claude" -> {
+            val server = JSONObject()
+              .put("command", "python3")
+              .put("args", JSONArray().put(script.absolutePath))
+            val config = JSONObject().put("mcpServers", JSONObject().put("horus-browser", server))
+            File(homeControlDir, "claude-mcp.json").writeText(config.toString(), Charsets.UTF_8)
+          }
+          "codex" -> {
+            val config = File(harnessHome, ".codex/config.toml")
+            config.parentFile?.mkdirs()
+            val current = if (config.isFile) config.readText(Charsets.UTF_8) else ""
+            if (!current.contains("[mcp_servers.horus-browser]")) {
+              config.appendText(
+                "\n[mcp_servers.horus-browser]\ncommand = \"python3\"\nargs = [\"\${script.absolutePath}\"]\n",
+                Charsets.UTF_8,
+              )
+            }
+          }
+          "opencode" -> {
+            val config = File(harnessHome, ".config/opencode/opencode.json")
+            config.parentFile?.mkdirs()
+            val root = if (config.isFile) JSONObject(config.readText(Charsets.UTF_8)) else JSONObject()
+            val mcp = root.optJSONObject("mcp") ?: JSONObject()
+            val servers = mcp.optJSONObject("servers") ?: JSONObject()
+            servers.put(
+              "horus-browser",
+              JSONObject()
+                .put("type", "local")
+                .put("command", JSONArray().put("python3").put(script.absolutePath)),
+            )
+            mcp.put("servers", servers)
+            root.put("mcp", mcp)
+            config.writeText(root.toString(2), Charsets.UTF_8)
+          }
         }
       }
     }
