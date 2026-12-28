@@ -27,6 +27,7 @@ import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.module.annotations.ReactModule
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** Small, app-private bridge for the launcher skin and local Alpine login. */
 @ReactModule(name = HorusDeviceModule.NAME)
@@ -47,28 +48,29 @@ class HorusDeviceModule(
   /** Owner claim and every later master grant require Android biometric auth or explicit password fallback. */
   @ReactMethod
   fun requestHorusMaster(request: ReadableMap, promise: Promise) {
+    val completion = AtomicBoolean(false)
     val input = request.takeIf { it.hasKey("input") }?.getString("input") ?: ""
     val distro = request.takeIf { it.hasKey("distro") }?.getString("distro")
     val password = request.takeIf { it.hasKey("password") }?.getString("password")
     val preflight = horusMasterGate.inspectRequest(input, distro)
     if (preflight != null && preflight != HorusMasterGate.Decision.OWNER_CLAIM_CONFIRMATION_REQUIRED) {
-      resolveHorusMasterDecision(preflight, promise)
+      resolveHorusMasterDecision(preflight, promise, completion)
       return
     }
     val confirmClaim = preflight == HorusMasterGate.Decision.OWNER_CLAIM_CONFIRMATION_REQUIRED
     if (!confirmClaim) {
-      startHorusMasterAuthentication(input, requireNotNull(distro), password, false, promise)
+      startHorusMasterAuthentication(input, requireNotNull(distro), password, false, promise, completion)
       return
     }
 
     val activity = appContext.currentActivity
     if (activity == null || activity.isFinishing) {
-      resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise)
+      resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise, completion)
       return
     }
     activity.runOnUiThread {
       if (activity.isFinishing || activity.isDestroyed) {
-        resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise)
+        resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise, completion)
         return@runOnUiThread
       }
       AlertDialog.Builder(activity)
@@ -78,12 +80,13 @@ class HorusDeviceModule(
             "Continue only if you are the device owner. This ownership cannot be transferred from another profile.",
         )
         .setNegativeButton("CANCEL") { _, _ ->
-          resolveHorusMasterStatus("owner_claim_cancelled", promise)
+          resolveHorusMasterStatus("owner_claim_cancelled", promise, completion)
         }
         .setPositiveButton("CLAIM OWNERSHIP") { _, _ ->
-          startHorusMasterAuthentication(input, requireNotNull(distro), password, true, promise)
+          if (completion.get()) return@setPositiveButton
+          startHorusMasterAuthentication(input, requireNotNull(distro), password, true, promise, completion)
         }
-        .setOnCancelListener { resolveHorusMasterStatus("owner_claim_cancelled", promise) }
+        .setOnCancelListener { resolveHorusMasterStatus("owner_claim_cancelled", promise, completion) }
         .show()
     }
   }
@@ -94,34 +97,35 @@ class HorusDeviceModule(
     password: String?,
     confirmOwnerClaim: Boolean,
     promise: Promise,
+    completion: AtomicBoolean,
   ) {
     val activity = appContext.currentActivity
     if (activity == null || activity.isFinishing || activity.isDestroyed) {
-      resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise)
+      resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise, completion)
       return
     }
     activity.runOnUiThread {
       if (activity.isFinishing || activity.isDestroyed) {
-        resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise)
+        resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise, completion)
         return@runOnUiThread
       }
       val canAuthenticate = runCatching { horusMasterBiometric.canAuthenticate() }
         .getOrDefault(BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE)
       if (canAuthenticate != BiometricManager.BIOMETRIC_SUCCESS) {
         // Devices without an enrolled strong biometric may use the existing password gate.
-        completeHorusMasterPasswordFallback(input, distro, password, confirmOwnerClaim, promise)
+        completeHorusMasterPasswordFallback(input, distro, password, confirmOwnerClaim, promise, completion)
         return@runOnUiThread
       }
 
       val cryptoObject = try {
         horusMasterBiometric.newCryptoObject()
       } catch (_: Exception) {
-        completeHorusMasterPasswordFallback(input, distro, password, confirmOwnerClaim, promise)
+        completeHorusMasterPasswordFallback(input, distro, password, confirmOwnerClaim, promise, completion)
         return@runOnUiThread
       }
       val fragmentActivity = activity as? FragmentActivity
       if (fragmentActivity == null) {
-        completeHorusMasterPasswordFallback(input, distro, password, confirmOwnerClaim, promise)
+        completeHorusMasterPasswordFallback(input, distro, password, confirmOwnerClaim, promise, completion)
         return@runOnUiThread
       }
       val prompt = BiometricPrompt(
@@ -129,21 +133,23 @@ class HorusDeviceModule(
         ContextCompat.getMainExecutor(fragmentActivity),
         object : BiometricPrompt.AuthenticationCallback() {
           override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+            if (completion.get() || activity.isFinishing || activity.isDestroyed) return
             val verified = runCatching { horusMasterBiometric.verify(result) }.getOrDefault(false)
             val decision = if (verified) {
               horusMasterGate.requestAfterBiometric(input, distro, confirmOwnerClaim)
             } else {
               HorusMasterGate.Decision.UNAVAILABLE
             }
-            resolveHorusMasterDecision(decision, promise)
+            resolveHorusMasterDecision(decision, promise, completion)
           }
 
           override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+            if (completion.get()) return
             if (errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
               // The user explicitly selected the password fallback.
-              completeHorusMasterPasswordFallback(input, distro, password, confirmOwnerClaim, promise)
+              completeHorusMasterPasswordFallback(input, distro, password, confirmOwnerClaim, promise, completion)
             } else {
-              resolveHorusMasterStatus("biometric_cancelled", promise)
+              resolveHorusMasterStatus("biometric_cancelled", promise, completion)
             }
           }
         },
@@ -165,23 +171,24 @@ class HorusDeviceModule(
     suppliedPassword: String?,
     confirmOwnerClaim: Boolean,
     promise: Promise,
+    completion: AtomicBoolean,
   ) {
     if (!suppliedPassword.isNullOrEmpty()) {
       val decision = horusMasterGate.request(input, distro, suppliedPassword, confirmOwnerClaim)
       if (decision == HorusMasterGate.Decision.GRANTED) {
         runCatching { horusMasterBiometric.refreshAfterPasswordAuthentication() }
       }
-      resolveHorusMasterDecision(decision, promise)
+      resolveHorusMasterDecision(decision, promise, completion)
       return
     }
     val activity = appContext.currentActivity
     if (activity == null || activity.isFinishing || activity.isDestroyed) {
-      resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise)
+      resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise, completion)
       return
     }
     activity.runOnUiThread {
       if (activity.isFinishing || activity.isDestroyed) {
-        resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise)
+        resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise, completion)
         return@runOnUiThread
       }
       val passwordField = EditText(activity).apply {
@@ -194,34 +201,44 @@ class HorusDeviceModule(
         .setMessage("Introduce la contraseña del perfil propietario de HORUS.")
         .setView(passwordField)
         .setNegativeButton("CANCELAR") { _, _ ->
-          resolveHorusMasterStatus("password_cancelled", promise)
+          resolveHorusMasterStatus("password_cancelled", promise, completion)
         }
         .setPositiveButton("VERIFICAR") { _, _ ->
+          if (completion.get()) return@setPositiveButton
           val decision = horusMasterGate.request(input, distro, passwordField.text?.toString(), confirmOwnerClaim)
           if (decision == HorusMasterGate.Decision.GRANTED) {
             runCatching { horusMasterBiometric.refreshAfterPasswordAuthentication() }
           }
-          resolveHorusMasterDecision(decision, promise)
+          resolveHorusMasterDecision(decision, promise, completion)
         }
-        .setOnCancelListener { resolveHorusMasterStatus("password_cancelled", promise) }
+        .setOnCancelListener { resolveHorusMasterStatus("password_cancelled", promise, completion) }
         .show()
     }
   }
 
-  private fun resolveHorusMasterStatus(status: String, promise: Promise) {
+  private fun resolveHorusMasterStatus(status: String, promise: Promise, completion: AtomicBoolean) {
+    if (!completion.compareAndSet(false, true)) return
     promise.resolve(Arguments.createMap().apply {
       putString("status", status)
       putBoolean("active", horusMasterGate.isActive())
     })
   }
 
-  private fun resolveHorusMasterDecision(decision: HorusMasterGate.Decision, promise: Promise) {
+  private fun resolveHorusMasterDecision(
+    decision: HorusMasterGate.Decision,
+    promise: Promise,
+    completion: AtomicBoolean,
+  ) {
+    if (!completion.compareAndSet(false, true)) return
     if (decision == HorusMasterGate.Decision.GRANTED) {
       val notificationsEnabled = (appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
         .areNotificationsEnabled()
       if (!notificationsEnabled) {
         horusMasterGate.revoke()
-        resolveHorusMasterStatus("notifications_required", promise)
+        promise.resolve(Arguments.createMap().apply {
+          putString("status", "notifications_required")
+          putBoolean("active", false)
+        })
         return
       }
       try {
@@ -231,14 +248,17 @@ class HorusDeviceModule(
         )
       } catch (_: RuntimeException) {
         horusMasterGate.revoke()
-        resolveHorusMasterStatus("background_service_unavailable", promise)
+        promise.resolve(Arguments.createMap().apply {
+          putString("status", "background_service_unavailable")
+          putBoolean("active", false)
+        })
         return
       }
     }
-    resolveHorusMasterStatus(
-      if (decision == HorusMasterGate.Decision.GRANTED) "success" else decision.name.lowercase(),
-      promise,
-    )
+    promise.resolve(Arguments.createMap().apply {
+      putString("status", if (decision == HorusMasterGate.Decision.GRANTED) "success" else decision.name.lowercase())
+      putBoolean("active", horusMasterGate.isActive())
+    })
   }
 
   /** Zero disables time expiry; app lock, logout and process death still revoke the grant. */
