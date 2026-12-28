@@ -3,13 +3,12 @@ package com.scariflabs.horus.terminal
 /**
  * Native owner gate for HORUS-MASTER.
  *
- * The trigger is only a request. The first successfully reauthenticated
- * profile claims ownership on this installation; later requests must use
- * that same distribution. The grant lives only in this process and expires
- * after inactivity. Call revoke() when the owner session ends.
+ * The trigger is only a request. First-time ownership requires an explicit
+ * confirmation and a successful native password check. Owner identity is
+ * accepted only from the Keystore-authenticated installation record.
  */
 internal class HorusMasterGate(
-  private val store: ProfileKeyValues,
+  private val ownerStore: HorusMasterOwnerStore,
   private val verifyPassword: (distro: String, password: String?) -> ProfileUsersCore.Check,
   private val clock: () -> Long = android.os.SystemClock::elapsedRealtime,
 ) {
@@ -17,6 +16,7 @@ internal class HorusMasterGate(
     GRANTED,
     NOT_REQUESTED,
     INVALID_PROFILE,
+    OWNER_CLAIM_CONFIRMATION_REQUIRED,
     NOT_OWNER,
     INCORRECT_PASSWORD,
     LOCKED,
@@ -26,17 +26,31 @@ internal class HorusMasterGate(
   private var grantExpiresAtMs = 0L
 
   @Synchronized
-  fun request(input: String, distro: String?, password: String?): Decision {
+  fun request(
+    input: String,
+    distro: String?,
+    password: String?,
+    confirmOwnerClaim: Boolean = false,
+  ): Decision {
     if (!TRIGGER_PATTERN.containsMatchIn(input)) return Decision.NOT_REQUESTED
     if (distro == null || distro !in ProfileUsersCore.DISTROS) return Decision.INVALID_PROFILE
 
-    val ownerDistro = store.string(KEY_OWNER_DISTRO)
-    if (ownerDistro != null && ownerDistro != distro) return Decision.NOT_OWNER
+    val ownerRecord = ownerStore.read()
+    when (ownerRecord) {
+      HorusMasterOwnerRecord.Unclaimed -> if (!confirmOwnerClaim) {
+        return Decision.OWNER_CLAIM_CONFIRMATION_REQUIRED
+      }
+      is HorusMasterOwnerRecord.Valid -> if (ownerRecord.distro != distro) {
+        return Decision.NOT_OWNER
+      }
+      HorusMasterOwnerRecord.Invalid -> return Decision.UNAVAILABLE
+    }
 
     return when (verifyPassword(distro, password)) {
       ProfileUsersCore.Check.Success -> {
-        // Claim is written only after a real password verification succeeds.
-        if (ownerDistro == null) store.commit(mapOf(KEY_OWNER_DISTRO to distro))
+        if (ownerRecord === HorusMasterOwnerRecord.Unclaimed && !ownerStore.claim(distro)) {
+          return Decision.UNAVAILABLE
+        }
         grantExpiresAtMs = clock() + GRANT_LIFETIME_MS
         Decision.GRANTED
       }
@@ -61,7 +75,6 @@ internal class HorusMasterGate(
   }
 
   companion object {
-    private const val KEY_OWNER_DISTRO = "horus_master_owner_distro"
     const val GRANT_LIFETIME_MS = 15L * 60L * 1000L
     private val TRIGGER_PATTERN = Regex("(?:^|[^A-Z0-9_-])HORUS-MASTER(?:$|[^A-Z0-9_-])")
   }
