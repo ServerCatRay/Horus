@@ -164,6 +164,14 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
       return;
     }
     const pathForOperation = isCreate ? [...path, operationName.trim()] : [...path, target!.name];
+    const destinationParts = operationName.trim() === ''
+      ? []
+      : operationName.trim().split('/').filter(Boolean);
+    if ((operation === 'copy' || operation === 'move') &&
+      (operationName.trim().startsWith('/') || destinationParts.some(part => part === '.' || part === '..'))) {
+      setOperationError('Use a folder path relative to the selected root; . and .. are not allowed.');
+      return;
+    }
     setOperationBusy(true);
     setOperationError(undefined);
     try {
@@ -172,6 +180,9 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
         root,
         path: pathForOperation,
         ...(operation === 'rename' ? {newName: operationName.trim()} : {}),
+        ...(operation === 'copy' || operation === 'move'
+          ? {destinationRoot: root, destinationPath: destinationParts}
+          : {}),
       });
       setOperation(undefined);
       setSelectedEntry(undefined);
@@ -352,13 +363,44 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
               <Modal transparent animationType="fade" visible onRequestClose={() => setOperation(undefined)}>
                 <View style={styles.operationBackdrop}>
                   <View style={styles.operationDialog}>
-                    <Text style={styles.operationTitle}>{operation === 'create_file' ? 'Create file' : operation === 'create_directory' ? 'Create folder' : operation === 'rename' ? 'Rename item' : 'Delete item'}</Text>
-                    {operation === 'delete' ? <Text style={styles.operationPrompt}>Delete {selectedEntry?.name}? This cannot be undone.</Text> : (
-                      <TextInput autoFocus value={operationName} onChangeText={setOperationName} placeholder="Name" placeholderTextColor={uiColors.subdued} style={styles.operationInput} editable={!operationBusy} />
+                    <Text style={styles.operationTitle}>
+                      {operation === 'create_file' ? 'Create file'
+                        : operation === 'create_directory' ? 'Create folder'
+                          : operation === 'rename' ? 'Rename item'
+                            : operation === 'copy' ? 'Copy item'
+                              : operation === 'move' ? 'Move item' : 'Delete item'}
+                    </Text>
+                    {operation === 'delete' ? (
+                      <Text style={styles.operationPrompt}>Delete {selectedEntry?.name}? This cannot be undone.</Text>
+                    ) : (
+                      <>
+                        <TextInput
+                          autoFocus
+                          value={operationName}
+                          onChangeText={setOperationName}
+                          placeholder={operation === 'copy' || operation === 'move' ? 'Destination folder (relative to root; blank = root)' : 'Name'}
+                          placeholderTextColor={uiColors.subdued}
+                          style={styles.operationInput}
+                          editable={!operationBusy}
+                        />
+                        {operation === 'copy' || operation === 'move'
+                          ? <Text style={styles.operationPrompt}>Destination root: {root === 'home' ? 'HOME (~)' : 'WORKSPACE'}. Existing names are never overwritten.</Text>
+                          : null}
+                      </>
                     )}
                     {operationError !== undefined ? <Text style={styles.error}>{operationError}</Text> : null}
                     {operation === 'rename' ? (
-                      <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { setOperation('delete'); setOperationError(undefined); }} style={styles.deleteAction}><Text style={styles.deleteActionText}>DELETE ITEM</Text></Pressable>
+                      <>
+                        <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { setOperation('copy'); setOperationName(path.join('/')); setOperationError(undefined); }} style={styles.deleteAction}>
+                          <Text style={styles.fileActionText}>COPY TO FOLDER…</Text>
+                        </Pressable>
+                        <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { setOperation('move'); setOperationName(path.join('/')); setOperationError(undefined); }} style={styles.deleteAction}>
+                          <Text style={styles.fileActionText}>MOVE TO FOLDER…</Text>
+                        </Pressable>
+                        <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { setOperation('delete'); setOperationError(undefined); }} style={styles.deleteAction}>
+                          <Text style={styles.deleteActionText}>DELETE ITEM</Text>
+                        </Pressable>
+                      </>
                     ) : null}
                     <View style={styles.exportActions}>
                       <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => setOperation(undefined)} style={styles.exportSecondary}><Text style={styles.exportSecondaryText}>CANCEL</Text></Pressable>
