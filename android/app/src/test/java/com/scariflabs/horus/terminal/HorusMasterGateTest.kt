@@ -201,4 +201,31 @@ class HorusMasterGateTest {
     assertEquals(HorusMasterGate.Decision.NOT_REQUESTED, gate.request("XHORUS-MASTER", "alpine", "owner-secret", true))
     assertEquals(HorusMasterGate.Decision.NOT_REQUESTED, gate.request("HORUS-MASTER-extra", "alpine", "owner-secret", true))
   }
+  @Test
+  fun privilegedOperationRunsOnlyWhileGrantIsActive() {
+    ownerStore.record = HorusMasterOwnerRecord.Valid("alpine")
+    assertEquals(HorusMasterGate.Decision.GRANTED, gate.request("HORUS-MASTER", "alpine", "owner-secret"))
+    assertEquals("completed", gate.runIfActive { "completed" })
+    gate.revoke()
+    var invoked = false
+    assertEquals(null, gate.runIfActive { invoked = true; "should-not-run" })
+    assertFalse(invoked)
+  }
+
+  @Test
+  fun privilegedOperationRejectsAnExpiredGrant() {
+    ownerStore.record = HorusMasterOwnerRecord.Valid("alpine")
+    val expiringGate = HorusMasterGate(
+      ownerStore = ownerStore,
+      verifyPassword = { _, _ -> ProfileUsersCore.Check.Success },
+      clock = { now },
+      grantDurationMs = { 1_000L },
+    )
+    assertEquals(HorusMasterGate.Decision.GRANTED, expiringGate.request("HORUS-MASTER", "alpine", "owner-secret"))
+    now += 1_000L
+    var invoked = false
+    assertEquals(null, expiringGate.runIfActive { invoked = true })
+    assertFalse(invoked)
+  }
+
 }
