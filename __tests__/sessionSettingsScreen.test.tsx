@@ -141,6 +141,7 @@ describe('SessionSettingsScreen', () => {
       await Promise.resolve();
     });
     expect(renderer?.root.findByProps({testID: 'settings-master-trigger'})).toBeDefined();
+    expect(renderer?.root.findAllByProps({testID: 'settings-master-duration-0'})).toHaveLength(0);
     await ReactTestRenderer.act(async () => {
       renderer?.root.findByProps({testID: 'settings-master-trigger'}).props.onChangeText('HORUS-MASTER');
     });
