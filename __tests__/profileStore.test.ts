@@ -14,21 +14,21 @@ describe('HORUS-MASTER owner expiry bridge', () => {
   it('reads owner status and configured expiry from native code', async () => {
     NativeModules.HorusDevice = {
       isHorusMasterOwner: jest.fn(async () => true),
-      getHorusMasterDuration: jest.fn(async () => 3_600_000),
+      getHorusMasterDuration: jest.fn(async (_distro: string) => 3_600_000),
     };
     await expect(isHorusMasterOwner('alpine')).resolves.toBe(true);
-    await expect(getHorusMasterDuration()).resolves.toBe(3_600_000);
+    await expect(getHorusMasterDuration('alpine')).resolves.toBe(3_600_000);
   });
 
   it('validates and saves owner-selected expiry values', async () => {
-    const setDuration = jest.fn(async (value: number) => value);
+    const setDuration = jest.fn(async (_distro: string, value: number) => value);
     NativeModules.HorusDevice = {setHorusMasterDuration: setDuration};
-    await expect(setHorusMasterDuration(0)).resolves.toBe(true);
-    await expect(setHorusMasterDuration(60_000)).resolves.toBe(true);
-    await expect(setHorusMasterDuration(59_999)).resolves.toBe(false);
-    await expect(setHorusMasterDuration(31_536_000_001)).resolves.toBe(false);
-    expect(setDuration).toHaveBeenNthCalledWith(1, 0);
-    expect(setDuration).toHaveBeenNthCalledWith(2, 60_000);
+    await expect(setHorusMasterDuration('alpine', 0)).resolves.toBe(true);
+    await expect(setHorusMasterDuration('alpine', 60_000)).resolves.toBe(true);
+    await expect(setHorusMasterDuration('alpine', 59_999)).resolves.toBe(false);
+    await expect(setHorusMasterDuration('alpine', 31_536_000_001)).resolves.toBe(false);
+    expect(setDuration).toHaveBeenNthCalledWith(1, 'alpine', 0);
+    expect(setDuration).toHaveBeenNthCalledWith(2, 'alpine', 60_000);
   });
 });
 
