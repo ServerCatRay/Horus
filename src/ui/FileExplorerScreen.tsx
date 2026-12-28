@@ -408,10 +408,10 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
                     {operationError !== undefined ? <Text style={styles.error}>{operationError}</Text> : null}
                     {operation === 'rename' ? (
                       <>
-                        <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { setOperation('copy'); setOperationName(path.join('/')); setOperationError(undefined); }} style={styles.deleteAction}>
+                        <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { setOperation('copy'); setOperationName(path.join('/')); setOperationError(undefined); }} style={styles.deleteAction} testID="file-operation-copy">
                           <Text style={styles.fileActionText}>COPY TO FOLDER…</Text>
                         </Pressable>
-                        <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { setOperation('move'); setOperationName(path.join('/')); setOperationError(undefined); }} style={styles.deleteAction}>
+                        <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { setOperation('move'); setOperationName(path.join('/')); setOperationError(undefined); }} style={styles.deleteAction} testID="file-operation-move">
                           <Text style={styles.fileActionText}>MOVE TO FOLDER…</Text>
                         </Pressable>
                         <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { setOperation('delete'); setOperationError(undefined); }} style={styles.deleteAction}>
@@ -421,7 +421,7 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
                     ) : null}
                     <View style={styles.exportActions}>
                       <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => setOperation(undefined)} style={styles.exportSecondary}><Text style={styles.exportSecondaryText}>CANCEL</Text></Pressable>
-                      <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { void runFileOperation(); }} style={styles.exportPrimary}><Text style={styles.exportPrimaryText}>{operationBusy ? 'WORKING…' : 'CONFIRM'}</Text></Pressable>
+                      <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { void runFileOperation(); }} style={styles.exportPrimary} testID="file-operation-confirm"><Text style={styles.exportPrimaryText}>{operationBusy ? 'WORKING…' : 'CONFIRM'}</Text></Pressable>
                     </View>
                   </View>
                 </View>
