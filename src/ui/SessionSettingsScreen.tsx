@@ -179,7 +179,7 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
             title="HORUS-MASTER"
             footer={masterError ?? (masterDuration === 0 ? 'Sin caducidad temporal. Se revoca al bloquear, cerrar sesión o cerrar el proceso.' : 'La duración elegida se aplicará a la próxima activación de HORUS-MASTER.')}>
             <SettingsRow
-              icon="shield-check"
+              icon="check"
               label="Caducidad"
               detail="La decide el propietario"
               right={(
