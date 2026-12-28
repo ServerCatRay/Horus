@@ -357,6 +357,9 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
                       <TextInput autoFocus value={operationName} onChangeText={setOperationName} placeholder="Name" placeholderTextColor={uiColors.subdued} style={styles.operationInput} editable={!operationBusy} />
                     )}
                     {operationError !== undefined ? <Text style={styles.error}>{operationError}</Text> : null}
+                    {operation === 'rename' ? (
+                      <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { setOperation('delete'); setOperationError(undefined); }} style={styles.deleteAction}><Text style={styles.deleteActionText}>DELETE ITEM</Text></Pressable>
+                    ) : null}
                     <View style={styles.exportActions}>
                       <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => setOperation(undefined)} style={styles.exportSecondary}><Text style={styles.exportSecondaryText}>CANCEL</Text></Pressable>
                       <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { void runFileOperation(); }} style={styles.exportPrimary}><Text style={styles.exportPrimaryText}>{operationBusy ? 'WORKING…' : 'CONFIRM'}</Text></Pressable>
@@ -399,6 +402,8 @@ const styles = StyleSheet.create({
   operationTitle: {color: uiColors.ink, fontFamily: UI_FONT_FAMILY, fontSize: 14, fontWeight: '800', marginBottom: 12},
   operationPrompt: {color: uiColors.ink, fontFamily: UI_FONT_FAMILY, fontSize: 11, lineHeight: 18},
   operationInput: {borderColor: uiColors.border, borderRadius: 7, borderWidth: 1, color: uiColors.ink, fontFamily: UI_FONT_FAMILY, minHeight: 42, paddingHorizontal: 10},
+  deleteAction: {alignSelf: 'flex-start', marginBottom: 10, paddingVertical: 6},
+  deleteActionText: {color: uiColors.danger, fontFamily: UI_FONT_FAMILY, fontSize: 9, fontWeight: '800'},
   rootButton: {alignItems: 'flex-start', backgroundColor: uiColors.panel, borderColor: uiColors.border, borderRadius: 9, borderWidth: 1, flex: 1, justifyContent: 'center', minHeight: 56, paddingHorizontal: 12},
   rootButtonSelected: {borderColor: uiColors.accent, backgroundColor: uiColors.accentSurface},
   rootText: {color: uiColors.muted, fontFamily: UI_FONT_FAMILY, fontSize: 10, fontWeight: '800', letterSpacing: 0.5},
