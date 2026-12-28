@@ -158,7 +158,8 @@ internal class HorusFileManager(
   private fun copyTree(source: Path, target: Path) {
     var count = 0
     var totalBytes = 0L
-    Files.walkFileTree(source, object : SimpleFileVisitor<Path>() {
+    try {
+      Files.walkFileTree(source, object : SimpleFileVisitor<Path>() {
       override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult {
         if (attrs.isSymbolicLink) throw IOException("symlink not allowed")
         val relative = source.relativize(dir)
@@ -174,7 +175,11 @@ internal class HorusFileManager(
         Files.copy(file, target.resolve(source.relativize(file)), LinkOption.NOFOLLOW_LINKS)
         return FileVisitResult.CONTINUE
       }
-    })
+      })
+    } catch (error: Exception) {
+      runCatching { if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) deleteTree(target) }
+      throw error
+    }
   }
 
   private fun staysUnder(root: Path, path: Path): Boolean = try {
