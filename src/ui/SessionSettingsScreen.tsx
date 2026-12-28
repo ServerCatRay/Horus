@@ -70,6 +70,7 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
   const refreshMasterSettings = React.useCallback(async () => {
     if (distro === undefined) {
       setMasterOwner(false);
+      setMasterActive(false);
       return;
     }
     const owner = await isHorusMasterOwner(distro);
@@ -118,7 +119,7 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
     if (saved) setMasterDuration(duration);
     else setMasterError('No se pudo guardar la caducidad de HORUS-MASTER.');
     setMasterSaving(false);
-  }, [masterDuration, masterOwner, masterSaving]);
+  }, [distro, masterDuration, masterOwner, masterSaving]);
 
   const activateMaster = React.useCallback(async () => {
     if (distro === undefined || !masterOwner || masterActivating) return;
@@ -131,7 +132,9 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
     const result = await requestHorusMaster('HORUS-MASTER', distro);
     if (!mountedRef.current) return;
     if (result.kind === 'granted') {
-      setMasterActive(await isHorusMasterActive());
+      const active = await isHorusMasterActive();
+      if (!mountedRef.current) return;
+      setMasterActive(active);
       setMasterTrigger('');
       setMasterError(undefined);
     } else {
@@ -217,15 +220,15 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
               icon="layers"
               label="Estado"
               detail={masterActive ? "Autorización activa en este proceso" : "Inactivo"}
-              right={(
+              right={masterActive ? (
                 <SettingsAction
-                  label={masterActive ? "DESACTIVAR" : "ACTIVAR"}
-                  tone={masterActive ? "danger" : "accent"}
+                  label="DESACTIVAR"
+                  tone="danger"
                   disabled={masterActivating}
-                  onPress={() => { if (masterActive) void deactivateMaster(); else void activateMaster(); }}
+                  onPress={() => { void deactivateMaster(); }}
                   testID="settings-master-toggle"
                 />
-              )}
+              ) : <Text style={styles.masterInactive}>INACTIVO</Text>}
               testID="settings-master-state"
             />
             {masterActive ? null : (
@@ -310,6 +313,7 @@ const styles = StyleSheet.create({
   masterOptions: {alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 3, justifyContent: 'flex-end', marginLeft: 8, maxWidth: 210},
   masterActivation: {alignItems: 'center', flexDirection: 'row', gap: 4, marginLeft: 8, maxWidth: 210},
   masterTriggerInput: {backgroundColor: uiColors.background, borderColor: uiColors.borderSoft, borderRadius: 6, borderWidth: 1, color: uiColors.ink, fontFamily: UI_FONT_FAMILY, fontSize: 10, minWidth: 104, paddingHorizontal: 6, paddingVertical: 5},
+  masterInactive: {color: uiColors.subdued, fontFamily: UI_FONT_FAMILY, fontSize: 9, fontWeight: '700', marginLeft: 8},
   masterOption: {alignItems: 'center', backgroundColor: uiColors.background, borderColor: uiColors.borderSoft, borderRadius: 6, borderWidth: 1, minHeight: 28, justifyContent: 'center', paddingHorizontal: 6},
   option: {alignItems: 'center', borderRadius: 6, height: 30, justifyContent: 'center', width: 32},
   optionSelected: {backgroundColor: uiColors.accent},
