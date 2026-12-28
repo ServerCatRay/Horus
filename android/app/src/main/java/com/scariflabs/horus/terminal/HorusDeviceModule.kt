@@ -528,6 +528,7 @@ class HorusDeviceModule(
   companion object {
   const val NAME = "HorusDevice"
     private const val PROFILE_PREFERENCES = "horus_profile"
+    private const val KEY_MASTER_DURATION_MS = "horus_master_duration_ms"
     private const val KEY_GITHUB_USERNAME = "github_username"
     private const val KEY_GITHUB_AVATAR_URL = "github_avatar_url"
     private val GITHUB_USERNAME_PATTERN = Regex("[A-Za-z0-9][A-Za-z0-9-]{0,38}")
