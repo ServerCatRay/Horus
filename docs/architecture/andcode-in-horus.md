@@ -160,3 +160,36 @@ El servidor MCP necesita Python 3 en el rootfs invitado y que el agente compatib
 ### Pendiente de verificación
 
 El código se ha incorporado al repositorio, pero todavía no se ha ejecutado la compilación Android ni las pruebas en un dispositivo. La CI añadida debe validar TypeScript, lint y APK debug; cualquier error que aparezca se corregirá antes de considerar esta integración lista.
+
+
+## 11. Estado real de implementación en el repositorio
+
+Esta sección actualiza cualquier referencia anterior que describa el navegador o el gestor como todavía no conectados. El estado se ha contrastado con los archivos del árbol actual; no implica que la compilación o las pruebas se hayan ejecutado.
+
+### Navegador y MCP
+
+- `HorusBrowserActivity.kt`: WebView nativo, navegación HTTP/HTTPS, bloqueo de errores TLS y Safe Browsing, consentimiento por sesión para control del agente y transferencia de control al usuario.
+- `HorusBrowserModule.kt`: módulo React Native que abre la actividad.
+- `TerminalRuntimePackage.kt`: registra `HorusBrowserModule` y `HorusFileManagerModule` junto a los módulos de runtime existentes.
+- `src/browser/horusBrowser.ts` y `src/ui/MetroHomeScreen.tsx`: puente TypeScript y acceso desde Home.
+- `scripts/horus-browser-mcp.py` y copias de recursos: servidor MCP adaptado a los directorios privados `.horus` de los harnesses.
+- La actividad instala el script y configura Claude Code, Codex y OpenCode en sus HOME separados. La configuración exacta debe verificarse con las versiones CLI que se empaqueten.
+- El control DevTools continúa desactivado por defecto y requiere consentimiento explícito. No se automatizan CAPTCHA ni MFA.
+
+### Gestor de archivos
+
+- `HorusFileManager.kt` y `HorusFileManagerModule.kt`: operaciones nativas de crear, renombrar, copiar, mover y borrar dentro de HOME/workspace.
+- `src/files/horusFileOperations.ts`: contrato TypeScript del módulo.
+- `src/ui/FileExplorerScreen.tsx`: interfaz para crear, renombrar, borrar, copiar y mover elementos. Copiar/mover permite indicar una carpeta relativa a la raíz seleccionada y nunca sobrescribe un destino existente.
+- Las operaciones rechazan traversal y enlaces simbólicos, limitan la copia de directorios y rechazan archivos especiales. Las pruebas nativas existen, pero todavía no se han ejecutado.
+
+### HORUS-MASTER
+
+El detector y la evaluación aislada están en `src/security/horusMaster.ts`, con pruebas en `__tests__/horusMaster.test.ts`. Todavía no existe una identidad de propietario de instalación ni una autorización nativa conectada a todas las operaciones administrativas. Por seguridad, la palabra clave no debe conceder privilegios reales hasta completar esa integración. Véase `docs/security/HORUS-MASTER.md`.
+
+### Verificación pendiente
+
+- Importar y revisar los recursos restantes de HORUS v1.2.2; el árbol actual sigue siendo una importación parcial.
+- Ejecutar TypeScript, lint, pruebas unitarias, pruebas instrumentadas y compilación Android.
+- Probar Browser/MCP y operaciones de archivos en un dispositivo real, incluyendo revocación del consentimiento y errores de permisos.
+- Generar y verificar la APK únicamente después de superar las comprobaciones anteriores.
