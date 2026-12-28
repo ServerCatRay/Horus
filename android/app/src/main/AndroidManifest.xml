@@ -48,5 +48,9 @@
         android:name=".terminal.RemoteAccessProvider"
         android:authorities="${applicationId}.remote"
         android:exported="true" />
-    </application>
+      <activity
+      android:name=".terminal.HorusBrowserActivity"
+      android:exported="false"
+      android:screenOrientation="unspecified" />
+  </application>
 </manifest>
