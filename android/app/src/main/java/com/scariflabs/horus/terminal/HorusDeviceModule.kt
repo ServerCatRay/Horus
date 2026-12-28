@@ -140,13 +140,14 @@ class HorusDeviceModule(
               resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise, completion)
               return
             }
+            if (!completion.compareAndSet(false, true)) return
             val verified = runCatching { horusMasterBiometric.verify(result) }.getOrDefault(false)
             val decision = if (verified) {
               horusMasterGate.requestAfterBiometric(input, distro, confirmOwnerClaim)
             } else {
               HorusMasterGate.Decision.UNAVAILABLE
             }
-            resolveHorusMasterDecision(decision, promise, completion)
+            resolveHorusMasterDecision(decision, promise, completion, completionClaimed = true)
           }
 
           override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
@@ -180,11 +181,12 @@ class HorusDeviceModule(
     completion: AtomicBoolean,
   ) {
     if (!suppliedPassword.isNullOrEmpty()) {
+      if (!completion.compareAndSet(false, true)) return
       val decision = horusMasterGate.request(input, distro, suppliedPassword, confirmOwnerClaim)
       if (decision == HorusMasterGate.Decision.GRANTED) {
         runCatching { horusMasterBiometric.refreshAfterPasswordAuthentication() }
       }
-      resolveHorusMasterDecision(decision, promise, completion)
+      resolveHorusMasterDecision(decision, promise, completion, completionClaimed = true)
       return
     }
     val activity = appContext.currentActivity
@@ -211,12 +213,12 @@ class HorusDeviceModule(
           resolveHorusMasterStatus("password_cancelled", promise, completion)
         }
         .setPositiveButton("VERIFICAR") { _, _ ->
-          if (completion.get()) return@setPositiveButton
+          if (!completion.compareAndSet(false, true)) return@setPositiveButton
           val decision = horusMasterGate.request(input, distro, passwordField.text?.toString(), confirmOwnerClaim)
           if (decision == HorusMasterGate.Decision.GRANTED) {
             runCatching { horusMasterBiometric.refreshAfterPasswordAuthentication() }
           }
-          resolveHorusMasterDecision(decision, promise, completion)
+          resolveHorusMasterDecision(decision, promise, completion, completionClaimed = true)
         }
         .setOnCancelListener { resolveHorusMasterStatus("password_cancelled", promise, completion) }
         .show()
@@ -235,8 +237,9 @@ class HorusDeviceModule(
     decision: HorusMasterGate.Decision,
     promise: Promise,
     completion: AtomicBoolean,
+    completionClaimed: Boolean = false,
   ) {
-    if (!completion.compareAndSet(false, true)) return
+    if (!completionClaimed && !completion.compareAndSet(false, true)) return
     if (decision == HorusMasterGate.Decision.GRANTED) {
       val notificationsEnabled = (appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
         .areNotificationsEnabled()
