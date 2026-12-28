@@ -197,10 +197,11 @@ class HorusDeviceModule(
           resolveHorusMasterStatus("password_cancelled", promise)
         }
         .setPositiveButton("VERIFICAR") { _, _ ->
-          resolveHorusMasterDecision(
-            horusMasterGate.request(input, distro, passwordField.text?.toString(), confirmOwnerClaim),
-            promise,
-          )
+          val decision = horusMasterGate.request(input, distro, passwordField.text?.toString(), confirmOwnerClaim)
+          if (decision == HorusMasterGate.Decision.GRANTED) {
+            runCatching { horusMasterBiometric.refreshAfterPasswordAuthentication() }
+          }
+          resolveHorusMasterDecision(decision, promise)
         }
         .setOnCancelListener { resolveHorusMasterStatus("password_cancelled", promise) }
         .show()
