@@ -43,18 +43,18 @@ Implementado en el repositorio:
 4. El texto `HORUS-MASTER` aún no está conectado al flujo de mensajes de un agente conversacional de la app; el puente nativo está disponible para esa integración, pero no existe una pantalla de chat HORUS que lo invoque.
 5. Las pruebas Kotlin añadidas no se han ejecutado en un entorno Gradle/Android; falta compilar y verificar el módulo React Native.
 6. La confirmación explícita de propiedad se solicita mediante un diálogo Android nativo. La biometría puede usar huella u otro método fuerte admitido por el dispositivo; Android decide el sensor y HORUS no puede forzar exclusivamente el lector de huellas. Falta probarlo en dispositivo y revisar el ciclo completo con el futuro chat/agente. La recuperación de instalaciones bloqueadas por pérdida de clave sigue pendiente.
-7. La configuración de duración ya está disponible en el puente nativo/TypeScript, pero todavía falta una pantalla de ajustes para que el propietario la cambie sin herramientas de desarrollo.
+7. La configuración de duración ya está disponible en el puente nativo/TypeScript y en Ajustes; la sección solo se muestra al perfil que coincide con el propietario firmado.
 
 Por tanto, el gate nativo es una primera implementación técnica, **no una garantía de seguridad terminada ni un modo de administración operativo**. No mostrar HORUS-MASTER como activo ni permitir acciones privilegiadas hasta cerrar y probar todos los puntos anteriores.
 
 ## Siguiente integración
 
-1. Añadir una pantalla de ajustes de propietario para elegir duración (cero = manual/sesión; 1 minuto–365 días).
+1. Ejecutar y revisar las pruebas TypeScript/React Native y Kotlin del gate, incluida la nueva pantalla de caducidad.
 2. Probar en dispositivo la reclamación, autenticación biométrica, fallback de contraseña y revocación.
 3. Conectar revocación al ciclo de vida real de autenticación y bloqueo de HORUS.
 4. Envolver cada operación administrativa nativa con comprobación del gate; denegar por defecto.
 5. Añadir auditoría de acciones, confirmación para cambios irreversibles y pruebas de llamadas directas al módulo.
-6. Ejecutar pruebas unitarias/instrumentadas y validaciones CI antes de habilitar el modo.
+6. Validar el flujo completo antes de habilitar el modo administrativo real.
 
 ## Límites de privilegio
 
