@@ -37,6 +37,7 @@ type NativeProfileModule = Readonly<{
   updateProfile: (request: {distro: string; username: string; avatar: string}) => Promise<unknown>;
   dismissAccountIntro: () => Promise<unknown>;
   requestHorusMaster: (request: {input: string; distro: string; password?: string}) => Promise<unknown>;
+  getHorusMasterOwnershipStatus: (distro: string) => Promise<unknown>;
   isHorusMasterOwner: (distro: string) => Promise<unknown>;
   getHorusMasterDuration: (distro: string) => Promise<unknown>;
   setHorusMasterDuration: (distro: string, durationMs: number) => Promise<unknown>;
@@ -173,6 +174,20 @@ export async function requestHorusMaster(
     return {kind: 'denied', reason};
   } catch {
     return {kind: 'denied', reason: 'internal_error'};
+  }
+}
+
+export type HorusMasterOwnershipStatus = 'unclaimed' | 'owner' | 'not_owner' | 'unavailable' | 'invalid_profile';
+
+/** Reads the signed native ownership state; profile labels from JavaScript are not trusted. */
+export async function getHorusMasterOwnershipStatus(distro: LinuxDistro): Promise<HorusMasterOwnershipStatus> {
+  try {
+    const value = await nativeProfileModule()?.getHorusMasterOwnershipStatus(distro);
+    return value === 'unclaimed' || value === 'owner' || value === 'not_owner' || value === 'invalid_profile'
+      ? value
+      : 'unavailable';
+  } catch {
+    return 'unavailable';
   }
 }
 
