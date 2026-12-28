@@ -6,7 +6,6 @@ import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.nio.file.SimpleFileVisitor
-import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.BasicFileAttributes
 
 /**
@@ -69,16 +68,19 @@ internal class HorusFileManager(
             ?: return Outcome.Failure("not_found")
           if (!Files.isDirectory(destinationParent, LinkOption.NOFOLLOW_LINKS)) return Outcome.Failure("not_found")
           rejectExistingOrLink(source)
+          val sourceAttrs = lstat(source) ?: return Outcome.Failure("not_found")
+          if (!sourceAttrs.isRegularFile && !sourceAttrs.isDirectory) return Outcome.Failure("invalid_path")
+          if (operation == "copy" && sourceAttrs.isRegularFile && sourceAttrs.size() > MAX_COPY_BYTES) {
+            return Outcome.Failure("copy_limit_exceeded")
+          }
           requireSafeParent(destinationRoot, destinationParent)
           val target = destinationParent.resolve(source.fileName)
           if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) return Outcome.Failure("already_exists")
           if (operation == "move") {
             if (source.startsWith(target) || target.startsWith(source)) return Outcome.Failure("invalid_path")
-            try {
-              Files.move(source, target, StandardCopyOption.ATOMIC_MOVE)
-            } catch (_: IOException) {
-              Files.move(source, target)
-            }
+            // Do not request ATOMIC_MOVE: some providers may replace an existing target
+            // despite the earlier NOFOLLOW_EXISTS check. Default move semantics fail closed.
+            Files.move(source, target)
           } else if (Files.isDirectory(source, LinkOption.NOFOLLOW_LINKS)) {
             copyTree(source, target)
           } else {
