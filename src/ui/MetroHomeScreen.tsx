@@ -37,6 +37,7 @@ export type MetroHomeScreenProps = Readonly<{
   onOpenGithubLogin: () => void;
   onOpenGithubAccount?: () => void;
   onOpenSettings?: () => void;
+  onOpenBrowser?: () => void;
   loadRecentSessions?: () => Promise<readonly ActiveTerminalSession[] | undefined>;
   onResumeSession?: (session: ActiveTerminalSession) => void;
   onTerminateSession?: (sessionId: string) => Promise<boolean>;
@@ -81,7 +82,7 @@ function AppTile({icon, logo, title, detail, onPress}: AppTileProps): React.JSX.
   );
 }
 
-export function MetroHomeScreen({githubAccount, user, onOpenUser, accountIntro, onOpen, onOpenGithubLogin, onOpenGithubAccount, onOpenSettings, loadRecentSessions, onResumeSession, onTerminateSession}: MetroHomeScreenProps): React.JSX.Element {
+export function MetroHomeScreen({githubAccount, user, onOpenUser, accountIntro, onOpen, onOpenGithubLogin, onOpenGithubAccount, onOpenSettings, onOpenBrowser, loadRecentSessions, onResumeSession, onTerminateSession}: MetroHomeScreenProps): React.JSX.Element {
   const [snapshot, setSnapshot] = React.useState<DeviceSnapshot | null>(null);
   // The upgrade coach mark spotlights the user card; both are measured in
   // window coordinates so the hole lines up whatever the shell's insets.
@@ -271,6 +272,11 @@ export function MetroHomeScreen({githubAccount, user, onOpenUser, accountIntro, 
               <AppTile logo="opencode" title="OpenCode" onPress={() => onOpen({title: 'OpenCode', eyebrow: 'AI WORKBENCH', command: buildZshScriptCommand('opencode'), toolchain: 'opencode'})} />
               <AppTile icon=">_" title="Bare terminal" onPress={() => onOpen({title: 'Bare terminal', eyebrow: 'SHELL', command: buildZshCommand('mkdir -p /workspace/projects && cd /workspace/projects && exec zsh -l'), toolchain: 'shell'})} />
             </View>
+            {onOpenBrowser === undefined ? null : (
+              <View style={styles.toolRow}>
+                <AppTile icon="🌐" title="HORUS Browser" detail="WEB" onPress={onOpenBrowser} />
+              </View>
+            )}
           </View>
 
           <Pressable accessibilityRole="button" onPress={() => onOpen({title: 'Files', eyebrow: 'WORKSPACE', kind: 'files'})} style={styles.filesTile} testID="metro-files">
