@@ -73,7 +73,7 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
     if (!mountedRef.current) return;
     setMasterOwner(owner);
     if (owner) {
-      const duration = await getHorusMasterDuration();
+      const duration = await getHorusMasterDuration(distro);
       if (mountedRef.current) setMasterDuration(duration);
     }
   }, [distro]);
@@ -107,7 +107,7 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
     if (!masterOwner || masterSaving || duration === masterDuration) return;
     setMasterSaving(true);
     setMasterError(undefined);
-    const saved = await setHorusMasterDuration(duration);
+    const saved = distro === undefined ? false : await setHorusMasterDuration(distro, duration);
     if (!mountedRef.current) return;
     if (saved) setMasterDuration(duration);
     else setMasterError('No se pudo guardar la caducidad de HORUS-MASTER.');
