@@ -4,7 +4,7 @@ import {AppState, BackHandler, Image, ScrollView, StyleSheet, Text, View} from '
 import {UI_FONT_FAMILY} from './typography';
 import {readDeviceSnapshot, type DeviceSnapshot} from '../device/deviceSnapshot';
 import type {GithubAccount} from '../projects/githubRepositories';
-import {buildZshCommand, buildZshScriptCommand} from '../terminal/commandFactory';
+import {CLAUDE_COMMAND, buildZshCommand, buildZshScriptCommand} from '../terminal/commandFactory';
 import type {TerminalToolchainTarget} from '../native/NativeTerminalRuntime';
 import type {ActiveTerminalSession} from '../terminal/session/sessionContract';
 import {formatSessionAge, sessionTitle} from '../terminal/toolchainLabels';
@@ -265,7 +265,7 @@ export function MetroHomeScreen({githubAccount, user, onOpenUser, accountIntro, 
           <View testID="metro-harnesses">
             <Text style={styles.sectionLabel}>OPEN A SESSION</Text>
             <View style={styles.toolRow}>
-              <AppTile logo="claude" title="Claude Code" onPress={() => onOpen({title: 'Claude Code', eyebrow: 'AI WORKBENCH', command: buildZshCommand('claude'), toolchain: 'claude'})} />
+              <AppTile logo="claude" title="Claude Code" onPress={() => onOpen({title: 'Claude Code', eyebrow: 'AI WORKBENCH', command: buildZshCommand(CLAUDE_COMMAND), toolchain: 'claude'})} />
               <AppTile logo="codex" title="Codex" onPress={() => onOpen({title: 'Codex', eyebrow: 'AI WORKBENCH', command: buildZshCommand('codex'), toolchain: 'codex'})} />
             </View>
             <View style={styles.toolRow}>
