@@ -8,7 +8,7 @@ import {InteractivePressable as Pressable} from './InteractivePressable';
 import {RemoteAccessPanel} from './RemoteAccessPanel';
 import {SettingsAction, SettingsExternalMark, SettingsRow, SettingsSection} from './SettingsList';
 import {UI_FONT_FAMILY} from './typography';
-import {getHorusMasterDuration, isHorusMasterActive, isHorusMasterOwner, requestHorusMaster, revokeHorusMaster, setHorusMasterDuration, type LinuxDistro} from '../profile/profileStore';
+import {getHorusMasterDuration, getHorusMasterOwnershipStatus, isHorusMasterActive, requestHorusMaster, revokeHorusMaster, setHorusMasterDuration, type LinuxDistro} from '../profile/profileStore';
 import {useHardwareBack} from './useHardwareBack';
 import {
   readSessionSettings,
@@ -46,6 +46,7 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
   const [saving, setSaving] = React.useState(false);
   const [error, setError] = React.useState<string | undefined>();
   const [masterOwner, setMasterOwner] = React.useState(false);
+  const [masterUnclaimed, setMasterUnclaimed] = React.useState(false);
   const [masterDuration, setMasterDuration] = React.useState<number>();
   const [masterSaving, setMasterSaving] = React.useState(false);
   const [masterActive, setMasterActive] = React.useState(false);
@@ -73,15 +74,19 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
       setMasterActive(false);
       return;
     }
-    const owner = await isHorusMasterOwner(distro);
+    const ownership = await getHorusMasterOwnershipStatus(distro);
     if (!mountedRef.current) return;
+    const owner = ownership === 'owner';
     setMasterOwner(owner);
+    setMasterUnclaimed(ownership === 'unclaimed');
     if (owner) {
       const [duration, active] = await Promise.all([getHorusMasterDuration(distro), isHorusMasterActive()]);
       if (mountedRef.current) {
         setMasterDuration(duration);
         setMasterActive(active);
       }
+    } else {
+      setMasterActive(false);
     }
   }, [distro]);
 
@@ -122,7 +127,7 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
   }, [distro, masterDuration, masterOwner, masterSaving]);
 
   const activateMaster = React.useCallback(async () => {
-    if (distro === undefined || !masterOwner || masterActivating) return;
+    if (distro === undefined || (!masterOwner && !masterUnclaimed) || masterActivating) return;
     if (masterTrigger.trim() !== 'HORUS-MASTER') {
       setMasterError('Escribe exactamente HORUS-MASTER para continuar.');
       return;
@@ -137,12 +142,13 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
       setMasterActive(active);
       setMasterTrigger('');
       setMasterError(undefined);
+      await refreshMasterSettings();
     } else {
       setMasterActive(false);
       setMasterError(`Autorización no concedida: ${result.reason}.`);
     }
     setMasterActivating(false);
-  }, [distro, masterActivating, masterOwner, masterTrigger]);
+  }, [distro, masterActivating, masterOwner, masterTrigger, masterUnclaimed, refreshMasterSettings]);
 
   const deactivateMaster = React.useCallback(async () => {
     setMasterActivating(true);
@@ -212,7 +218,7 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
           />
         </SettingsSection>
 
-        {masterOwner ? (
+        {masterOwner || masterUnclaimed ? (
           <SettingsSection
             title="HORUS-MASTER"
             footer={masterError ?? (masterDuration === 0 ? 'Sin caducidad temporal. Se revoca al bloquear, cerrar sesión o cerrar el proceso.' : 'La duración elegida se aplicará a la próxima activación de HORUS-MASTER.')}>
@@ -234,7 +240,7 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
             {masterActive ? null : (
               <SettingsRow
                 label="Palabra de activación"
-                detail="La autenticación biométrica o contraseña se solicitará después."
+                detail={masterUnclaimed ? "Esta instalación aún no tiene propietario. La primera activación solicitará confirmar la propiedad y autenticarse." : "La autenticación biométrica o contraseña se solicitará después."}
                 right={(
                   <View style={styles.masterActivation}>
                     <TextInput
