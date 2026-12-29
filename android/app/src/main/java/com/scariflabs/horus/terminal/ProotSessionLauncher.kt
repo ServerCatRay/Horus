@@ -5,7 +5,6 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.FileTime
-import org.json.JSONObject
 
 /**
  * Launch policy for interactive guest sessions. Builds the
@@ -176,35 +175,11 @@ class ProotSessionLauncher(
       addAll(launch.environment)
       if (rootHelper) add("HORUS_ROOT_HELPER=1")
       if (!provision) add("HORUS_SKIP_TOOLCHAIN_PROVISION=1")
-      if (target == TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE) {
-        val claudeReady = hasClaudeLauncher(guestHomeDir)
-        add("OPENCODE_CONFIG_CONTENT=${opencodeNativeAgentConfig(claudeReady)}")
-        if (claudeReady) add("OPENCODE_CLAUDE_PATH=$guestHomePath/.local/bin/claude")
-      }
+
     }
     return launch.copy(environment = environment)
   }
 
-  private fun opencodeNativeAgentConfig(includeClaude: Boolean): String {
-    val agents = JSONObject()
-    if (includeClaude) {
-      agents.put(
-        "horus-claude-code",
-        JSONObject()
-          .put("description", "Claude Code nativo integrado en OpenCode")
-          .put("mode", "primary")
-          .put("model", "claude-agent/opus#high"),
-      )
-    }
-    agents.put(
-      "horus-codex",
-      JSONObject()
-        .put("description", "Modelo OpenAI mediante ChatGPT OAuth; no ejecuta Codex CLI")
-        .put("mode", "primary")
-        .put("model", "openai/gpt-6.1-sol"),
-    )
-    return JSONObject().put("agents", agents).toString()
-  }
   /**
    * Runs the opt-in USB SSH server. Root installs dropbear and prepares the
    * host key, then the server drops to the profile user, so that is the only
@@ -1247,8 +1222,7 @@ class ProotSessionLauncher(
           hasCodexPayload(guestHomeDir) &&
           hasProcpsPs(rootfsDir)
       TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE ->
-        (hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe") ||
-          hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe")) &&
+        hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe") &&
           hasOpenCodePayload(guestHomeDir)
       else -> false
     }
