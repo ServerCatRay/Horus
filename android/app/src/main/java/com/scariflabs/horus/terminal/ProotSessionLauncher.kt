@@ -2042,7 +2042,7 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
           exit 24
         fi
         opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
-        if ! { test -f "${'
+        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           mark_provision_stage opencode_failed
           exit 24
         fi
