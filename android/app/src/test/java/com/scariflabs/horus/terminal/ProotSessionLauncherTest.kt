@@ -549,14 +549,16 @@ class ProotSessionLauncherTest {
       assertFalse(launch.argv.contains("-i"))
       assertEquals(listOf("/bin/sh", "-c"), launch.argv.takeLast(3).dropLast(1))
       assertTrue(launch.argv.last().contains("@openai/codex"))
-      assertTrue(launch.argv.last().contains("opencode-ai"))
+      assertTrue(launch.argv.last().contains("@opencode/cli@2.6.7"))
       assertTrue(launch.argv.last().contains("https://claude.ai/install.sh"))
       assertTrue(launch.argv.last().contains("github-cli"))
       assertTrue(launch.argv.last().contains("claude_failed"))
       assertTrue(launch.argv.last().contains("head -n 1"))
       assertTrue(launch.argv.last().contains("npm install --global --force"))
       assertTrue(launch.argv.last().contains("--include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex"))
-      assertTrue(launch.argv.last().contains("--no-progress --loglevel=error opencode-ai"))
+      assertTrue(launch.argv.last().contains("--allow-scripts=@opencode/cli --prefix /root/.local/opencode-v2"))
+      assertTrue(launch.argv.last().contains("@opencode/cli/bin/opencode.exe"))
+      assertFalse(launch.argv.last().contains("opencode-ai"))
       assertTrue(launch.argv.last().contains("stat -L -c '%s:%Y:%i:%d'"))
       assertTrue(launch.argv.last().contains("curl --connect-timeout 15 --max-time 300 -fsSL"))
       assertTrue(launch.argv.last().contains("[ -L \"${'$'}codex_launcher\" ]"))
@@ -761,7 +763,7 @@ class ProotSessionLauncherTest {
         ProotSessionLauncher.OPENCODE_AGENT_INSTRUCTIONS_BEGIN,
         ProotSessionLauncher.OPENCODE_AGENT_INSTRUCTIONS_END,
         "harness_opencode",
-        "opencode-ai",
+        "@opencode/cli@2.6.7",
         ".claude/CLAUDE.md",
       ),
     )
@@ -1403,7 +1405,7 @@ class ProotSessionLauncherTest {
       )
       val guestRoot = File(base, "guest-root").apply { mkdirs() }
       val guestBin = File(guestRoot, ".local/bin").apply { mkdirs() }
-      val payloadDir = File(guestRoot, ".local/lib/node_modules/opencode-ai/bin").apply { mkdirs() }
+      val payloadDir = File(guestRoot, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin").apply { mkdirs() }
       val cacheDir = File(guestRoot, ".cache/horus").apply { mkdirs() }
       val versionLog = File(base, "version.log")
       val npmLog = File(base, "npm.log")
@@ -1542,10 +1544,10 @@ class ProotSessionLauncherTest {
       File(rootfs, "usr/bin/node").apply { requireNotNull(parentFile).mkdirs(); writeText("node"); setExecutable(true) }
       File(rootfs, "usr/bin/npm").apply { writeText("npm"); setExecutable(true) }
       val home = File(base, "home").apply { mkdirs() }
-      val entry = File(home, ".local/lib/node_modules/opencode-ai/bin/opencode")
+      val entry = File(home, ".local/lib/node_modules/opencode-ai/bin/opencode.exe")
       val payloadTarget = File(home, ".local/lib/node_modules/opencode-ai/bin/opencode-payload").apply {
         requireNotNull(parentFile).mkdirs()
-        writeBytes(byteArrayOf(0x7f, 0x45, 0x4c, 0x46, 0x01))
+        writeBytes(byteArrayOf(0x7f, 0x45, 0x4c, 0x46, 0x02, 0x01, 0x01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xb7.toByte(), 0))
         setExecutable(true)
       }
       Files.createSymbolicLink(entry.toPath(), payloadTarget.toPath())
