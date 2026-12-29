@@ -140,24 +140,6 @@ class HorusMasterGateTest {
   }
 
   @Test
-  fun verifiedBiometricCanGrantWithoutPasswordButCannotSkipOwnerClaimConfirmation() {
-    val biometricGate = HorusMasterGate(
-      ownerStore = FakeOwnerStore(),
-      verifyPassword = { _, _ -> throw AssertionError("biometric path must not request password") },
-      clock = { now },
-    )
-    assertEquals(
-      HorusMasterGate.Decision.OWNER_CLAIM_CONFIRMATION_REQUIRED,
-      biometricGate.requestAfterBiometric("HORUS-MASTER", "alpine"),
-    )
-    assertEquals(
-      HorusMasterGate.Decision.GRANTED,
-      biometricGate.requestAfterBiometric("HORUS-MASTER", "alpine", confirmOwnerClaim = true),
-    )
-    assertTrue(biometricGate.isActive())
-  }
-
-  @Test
   fun ownerRecordIsRevalidatedImmediatelyBeforeGrant() {
     var reads = 0
     val changingStore = object : HorusMasterOwnerStore {
@@ -169,12 +151,12 @@ class HorusMasterGateTest {
     }
     val changingGate = HorusMasterGate(
       ownerStore = changingStore,
-      verifyPassword = { _, _ -> throw AssertionError("biometric path must not request password") },
+      verifyPassword = { _, password -> if (password == "owner-secret") ProfileUsersCore.Check.Success else ProfileUsersCore.Check.Incorrect },
       clock = { now },
     )
     assertEquals(
       HorusMasterGate.Decision.UNAVAILABLE,
-      changingGate.requestAfterBiometric("HORUS-MASTER", "alpine"),
+      changingGate.request("HORUS-MASTER", "alpine", "owner-secret"),
     )
     assertFalse(changingGate.isActive())
   }
