@@ -122,7 +122,9 @@ Primera base de código añadida en `src/decepticon/decepticonRuntime.ts`:
 
 Pruebas unitarias añadidas en `__tests__/decepticonRuntime.test.ts` para catálogo, estado OFF, conexión, filtrado de roles, llamadas concurrentes, apagado ordenado, errores, sesiones sin roles reconocidos y carreras de desconexión durante conexión/apagado.
 
-**Pendiente y no simulado:** no existe todavía un driver MCP real, almacenamiento seguro de credenciales, comprobación HTTP/health, gestor del despliegue Docker, pantalla ni interruptor en la UI. Por tanto, este primer módulo es una base testeable del ciclo de vida, no una integración operativa. La ejecución de Jest/TypeScript debe quedar confirmada por CI; no se declara pasada desde esta sesión.
+Se ha añadido `src/decepticon/decepticonMcpClient.ts`: cliente MCP Streamable HTTP con validación HTTPS (salvo loopback), Bearer token solo en memoria, negociación de protocolo, gestión de `Mcp-Session-Id`, descubrimiento paginado de herramientas y llamadas únicamente a herramientas anunciadas. También se añadieron pruebas en `__tests__/decepticonMcpClient.test.ts` para transporte, sesión y descubrimiento.
+
+**Pendiente y no simulado:** todavía no existe el driver que conecte este cliente con `DecepticonRuntimeController`, ni almacenamiento seguro/persistente de credenciales, health/readiness real, gestor del despliegue Docker, pantalla ni interruptor en la UI. El cliente y sus pruebas están añadidos, pero no se han ejecutado Jest/TypeScript en esta sesión; no se declaran pasadas.
 
 ## Fases de implementación
 
