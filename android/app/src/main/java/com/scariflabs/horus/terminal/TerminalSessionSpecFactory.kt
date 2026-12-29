@@ -96,6 +96,13 @@ class TerminalSessionSpecFactory(
       android.util.Log.w(LOG_TAG, "opencode_codex_plugin_config_skipped")
       TerminalDebugLog.record(context, "opencode_codex_plugin_config_skipped")
     }
+    val effectiveSessionCommand = if (
+      toolchainTarget == TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE && sessionCommand != null
+    ) {
+      "if [ -x \"\$HOME/.local/bin/horus-opencode-codex-setup\" ]; then \"\$HOME/.local/bin/horus-opencode-codex-setup\" || exit \$?; fi; $sessionCommand"
+    } else {
+      sessionCommand
+    }
     return try {
       val launcher = ProotSessionLauncher(
         runtime = located.runtime,
@@ -112,7 +119,7 @@ class TerminalSessionSpecFactory(
           guestUsername = guestUsername,
           guestUid = guestUid,
           guestGid = guestGid,
-          sessionCommand = sessionCommand,
+          sessionCommand = effectiveSessionCommand,
         )
       } else {
         val toolchainReady = launcher.hasProvisionedToolchain(rootfsDir, guestHomeDir, toolchainTarget)
