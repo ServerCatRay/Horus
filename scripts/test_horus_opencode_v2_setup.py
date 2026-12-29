@@ -101,6 +101,28 @@ class OpenCodeV2SetupTests(unittest.TestCase):
         self.assertIn("preserving it", result.stderr)
         self.assertFalse(config.with_name(config.name + ".tmp").exists())
 
+    def test_skips_existing_jsonc_file_without_creating_json(self):
+        self.install_claude_fixture()
+        config_dir = self.home / ".config/opencode"
+        config_dir.mkdir(parents=True)
+        jsonc = config_dir / "opencode.jsonc"
+        original = '{\\n  // keep user comments\\n  "theme": "dark"\\n}\\n'
+        jsonc.write_text(original, encoding="utf-8")
+
+        result = self.run_setup()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(jsonc.read_text(encoding="utf-8"), original)
+        self.assertFalse(self.config_path().exists())
+        self.assertIn("JSONC config preserved", result.stdout)
+
+    def test_rejects_symlinked_claude_install_directory(self):
+        outside = self.root / "outside-local"
+        outside.mkdir()
+        (self.home / ".local").symlink_to(outside, target_is_directory=True)
+
+        result = self.run_setup()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((outside / "bin").exists())
     def test_starts_without_claude_and_only_adds_codex_agent(self):
         result = self.run_setup()
         self.assertEqual(result.returncode, 0, result.stderr)
