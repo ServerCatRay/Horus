@@ -76,7 +76,10 @@ export class DecepticonRuntimeController {
     this.transition = Promise.resolve().then(async () => {
       try {
         const result = await this.driver.connect();
-        if (generation !== this.connectionGeneration) return this.snapshot;
+        if (generation !== this.connectionGeneration) {
+          await this.driver.disconnect({drain: true});
+          return this.snapshot;
+        }
         const availableRoles = [...new Set(result.availableRoles.filter(isDecepticonRoleId))];
         if (availableRoles.length === 0) {
           await this.driver.disconnect({drain: true});
