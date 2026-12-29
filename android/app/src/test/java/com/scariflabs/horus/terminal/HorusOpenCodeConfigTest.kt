@@ -42,7 +42,7 @@ class HorusOpenCodeConfigTest {
       val config = home.resolve(".config/opencode/opencode.json")
       config.parentFile.mkdirs()
       config.writeText(
-        """{"plugins":["codex-opencode-multiuser",{"package":"codex-opencode-multiuser@0.2.4","options":{"custom":true}}, "other"]}""",
+        """{"plugins":[{"package":"codex-opencode-multiuser@0.2.4","options":{"custom":true}}, "codex-opencode-multiuser", "other"]}""",
       )
 
       assertTrue(HorusOpenCodeConfig.ensureCodexProvider(home))
