@@ -1126,7 +1126,9 @@ class ProotSessionLauncher(
   private fun openCodePayloadStamp(guestHomeDir: File): String? {
     val entry = File(guestHomeDir, ".local/lib/node_modules/@opencode/cli/bin/opencode.cjs")
       .takeIf { it.isFile && it.canExecute() } ?: return null
-    return filePayloadStamp(entry)
+    val codexStamp = codexPayloadStamp(guestHomeDir) ?: return null
+    val openCodeStamp = filePayloadStamp(entry) ?: return null
+    return "$openCodeStamp:$codexStamp"
   }
 
   private fun filePayloadStamp(entry: File): String? {
@@ -1215,8 +1217,9 @@ class ProotSessionLauncher(
           hasCodexPayload(guestHomeDir) &&
           hasProcpsPs(rootfsDir)
       TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE ->
-        (hasPortableShellLauncher(guestHomeDir, launcher, ".local/lib/node_modules/@opencode/cli/bin/opencode.cjs")) &&
-          hasOpenCodePayload(guestHomeDir)
+        hasPortableShellLauncher(guestHomeDir, launcher, ".local/lib/node_modules/@opencode/cli/bin/opencode.cjs") &&
+          hasOpenCodePayload(guestHomeDir) &&
+          hasCodexPayload(guestHomeDir)
       else -> false
     }
   }
