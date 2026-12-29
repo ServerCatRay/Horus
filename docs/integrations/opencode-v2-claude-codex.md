@@ -14,26 +14,22 @@ OpenCode V2 incluye el proveedor oficial `claude-agent`. Ejecuta Claude Code en 
 
 Cada agente HORUS usa un UID y un HOME privados. Por eso OpenCode no puede ejecutar el binario que está dentro del HOME privado de la sesión Claude. Claude Code debe tener su propio ejecutable y su propio inicio de sesión dentro del HOME `opencode`. No se copian tokens ni se reutilizan credenciales entre los HOME.
 
-## Modelos Codex con tu cuenta ChatGPT
+## Codex CLI dentro de OpenCode
 
-OpenCode V2 incluye el proveedor OpenAI y permite iniciar sesión con ChatGPT:
+HORUS configura el complemento V2 `codex-opencode-multiuser@0.2.5` en el HOME privado de OpenCode. Antes de abrir OpenCode, un bootstrap instala y valida allí el ejecutable oficial `@openai/codex` (versión mínima 0.174.0). No depende del HOME de la sesión Codex de HORUS.
 
-1. En OpenCode, ejecuta `/connect`.
-2. Elige **OpenAI** y el método de inicio de sesión **ChatGPT**.
-3. Completa el flujo de autenticación.
-4. Ejecuta `/models` y selecciona un modelo Codex disponible en el catálogo de tu cuenta.
+1. Abre OpenCode. En el primer inicio puede tardar mientras instala el complemento.
+2. Ejecuta `/codex-profiles` para abrir la gestión de perfiles.
+3. Inicia sesión en el perfil `codex-default` con tu cuenta ChatGPT/Codex.
+4. Abre un chat nuevo y selecciona el proveedor/modelo Codex en el selector de OpenCode.
 
-Esto integra los modelos Codex en el selector de modelos de OpenCode. No equivale a ejecutar el bucle de agente de Codex CLI.
+El complemento utiliza `codex app-server`: mantiene el hilo de Codex, expone sus modelos y traduce las solicitudes de aprobación a permisos de OpenCode. El modo predeterminado es Auto (escritura limitada al espacio de trabajo y aprobación bajo petición); también ofrece Ask y Plan. Full access requiere que lo selecciones expresamente.
 
-## Codex CLI como agente externo
-
-La integración de Codex CLI mediante `codex app-server` necesita un puente compatible con la API de proveedores V2. OpenCode no ofrece actualmente un cliente ACP genérico que convierta cualquier adaptador ACP en un agente seleccionable. Los adaptadores oficiales `codex-acp` y `claude-agent-acp` son servidores ACP; por sí solos no hacen que OpenCode actúe como cliente ACP.
-
-No se instala un plugin V1 como si fuera compatible con V2 ni se inyectan credenciales en configuraciones. Esta parte queda pendiente de una integración V2 probada de extremo a extremo.
+El complemento es de terceros, licencia MIT, no un componente oficial de OpenAI. Su integración usa APIs experimentales de Codex App Server, por lo que una actualización futura de Codex podría requerir adaptar el puente. HORUS fija la versión del complemento para evitar actualizaciones inesperadas.
 
 ## Límites y privacidad
 
-- Claude y OpenAI conservan sus propios procesos de autenticación.
+- Claude y Codex conservan sus propios procesos de autenticación.
 - No se copian credenciales entre los HOME privados.
 - No se modifican Qwen ni los agentes existentes.
 - El Browser MCP de HORUS se mantiene como servidor independiente.
