@@ -2009,7 +2009,7 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
           exit 23
         fi
       fi
-      opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+      opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
       opencode_payload_valid=false
       opencode_payload_stamp=
       if [ "${'$'}target" = opencode ] && [ -f "${'$'}opencode_entry" ]; then
@@ -2032,7 +2032,7 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
         # npm/postinstall can retain an existing corrupted selected binary.
         # Remove only the replaceable package, preserving ~/.config/opencode.
         rm -f "${'$'}target_marker"
-        if ! rm -rf /root/.local/lib/node_modules/@opencode/cli; then
+        if ! rm -rf /root/.local/opencode-v2; then
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -2047,12 +2047,12 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
           chmod u+rx "${'$'}opencode_launcher_backup" || true
         fi
         rm -f "${'$'}opencode_launcher"
-        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local/opencode-v2 --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -2118,7 +2118,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -3292,7 +3292,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         # npm/postinstall can retain an existing corrupted selected binary.
         # Remove only the replaceable package, preserving ~/.config/opencode.
         rm -f "${'$'}target_marker"
-        if ! rm -rf /root/.local/lib/node_modules/@opencode/cli; then
+        if ! rm -rf /root/.local/opencode-v2; then
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -3307,12 +3307,12 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           chmod u+rx "${'$'}opencode_launcher_backup" || true
         fi
         rm -f "${'$'}opencode_launcher"
-        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local/opencode-v2 --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -3378,7 +3378,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -4552,7 +4552,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         # npm/postinstall can retain an existing corrupted selected binary.
         # Remove only the replaceable package, preserving ~/.config/opencode.
         rm -f "${'$'}target_marker"
-        if ! rm -rf /root/.local/lib/node_modules/@opencode/cli; then
+        if ! rm -rf /root/.local/opencode-v2; then
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -4567,12 +4567,12 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           chmod u+rx "${'$'}opencode_launcher_backup" || true
         fi
         rm -f "${'$'}opencode_launcher"
-        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local/opencode-v2 --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -4638,7 +4638,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -5864,7 +5864,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -7038,7 +7038,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         # npm/postinstall can retain an existing corrupted selected binary.
         # Remove only the replaceable package, preserving ~/.config/opencode.
         rm -f "${'$'}target_marker"
-        if ! rm -rf /root/.local/lib/node_modules/@opencode/cli; then
+        if ! rm -rf /root/.local/opencode-v2; then
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -7053,12 +7053,12 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           chmod u+rx "${'$'}opencode_launcher_backup" || true
         fi
         rm -f "${'$'}opencode_launcher"
-        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local/opencode-v2 --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -7124,7 +7124,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -8298,7 +8298,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         # npm/postinstall can retain an existing corrupted selected binary.
         # Remove only the replaceable package, preserving ~/.config/opencode.
         rm -f "${'$'}target_marker"
-        if ! rm -rf /root/.local/lib/node_modules/@opencode/cli; then
+        if ! rm -rf /root/.local/opencode-v2; then
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -8313,12 +8313,12 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           chmod u+rx "${'$'}opencode_launcher_backup" || true
         fi
         rm -f "${'$'}opencode_launcher"
-        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local/opencode-v2 --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -8384,7 +8384,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -9610,7 +9610,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -10784,7 +10784,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         # npm/postinstall can retain an existing corrupted selected binary.
         # Remove only the replaceable package, preserving ~/.config/opencode.
         rm -f "${'$'}target_marker"
-        if ! rm -rf /root/.local/lib/node_modules/@opencode/cli; then
+        if ! rm -rf /root/.local/opencode-v2; then
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -10799,12 +10799,12 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           chmod u+rx "${'$'}opencode_launcher_backup" || true
         fi
         rm -f "${'$'}opencode_launcher"
-        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local/opencode-v2 --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -10870,7 +10870,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -12044,7 +12044,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         # npm/postinstall can retain an existing corrupted selected binary.
         # Remove only the replaceable package, preserving ~/.config/opencode.
         rm -f "${'$'}target_marker"
-        if ! rm -rf /root/.local/lib/node_modules/@opencode/cli; then
+        if ! rm -rf /root/.local/opencode-v2; then
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -12059,12 +12059,12 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           chmod u+rx "${'$'}opencode_launcher_backup" || true
         fi
         rm -f "${'$'}opencode_launcher"
-        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local/opencode-v2 --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -12130,7 +12130,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -13356,7 +13356,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -14530,7 +14530,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         # npm/postinstall can retain an existing corrupted selected binary.
         # Remove only the replaceable package, preserving ~/.config/opencode.
         rm -f "${'$'}target_marker"
-        if ! rm -rf /root/.local/lib/node_modules/@opencode/cli; then
+        if ! rm -rf /root/.local/opencode-v2; then
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -14545,12 +14545,12 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           chmod u+rx "${'$'}opencode_launcher_backup" || true
         fi
         rm -f "${'$'}opencode_launcher"
-        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local/opencode-v2 --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -14616,7 +14616,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -15790,7 +15790,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         # npm/postinstall can retain an existing corrupted selected binary.
         # Remove only the replaceable package, preserving ~/.config/opencode.
         rm -f "${'$'}target_marker"
-        if ! rm -rf /root/.local/lib/node_modules/@opencode/cli; then
+        if ! rm -rf /root/.local/opencode-v2; then
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -15805,12 +15805,12 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           chmod u+rx "${'$'}opencode_launcher_backup" || true
         fi
         rm -f "${'$'}opencode_launcher"
-        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local/opencode-v2 --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -15876,7 +15876,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -17102,7 +17102,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -18276,7 +18276,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         # npm/postinstall can retain an existing corrupted selected binary.
         # Remove only the replaceable package, preserving ~/.config/opencode.
         rm -f "${'$'}target_marker"
-        if ! rm -rf /root/.local/lib/node_modules/@opencode/cli; then
+        if ! rm -rf /root/.local/opencode-v2; then
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -18291,12 +18291,12 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           chmod u+rx "${'$'}opencode_launcher_backup" || true
         fi
         rm -f "${'$'}opencode_launcher"
-        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local/opencode-v2 --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -18362,7 +18362,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -19536,7 +19536,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         # npm/postinstall can retain an existing corrupted selected binary.
         # Remove only the replaceable package, preserving ~/.config/opencode.
         rm -f "${'$'}target_marker"
-        if ! rm -rf /root/.local/lib/node_modules/@opencode/cli; then
+        if ! rm -rf /root/.local/opencode-v2; then
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -19551,12 +19551,12 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           chmod u+rx "${'$'}opencode_launcher_backup" || true
         fi
         rm -f "${'$'}opencode_launcher"
-        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local/opencode-v2 --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -19622,7 +19622,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -20848,7 +20848,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -22022,7 +22022,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         # npm/postinstall can retain an existing corrupted selected binary.
         # Remove only the replaceable package, preserving ~/.config/opencode.
         rm -f "${'$'}target_marker"
-        if ! rm -rf /root/.local/lib/node_modules/@opencode/cli; then
+        if ! rm -rf /root/.local/opencode-v2; then
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -22037,12 +22037,12 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           chmod u+rx "${'$'}opencode_launcher_backup" || true
         fi
         rm -f "${'$'}opencode_launcher"
-        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local/opencode-v2 --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -22108,7 +22108,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -23282,7 +23282,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         # npm/postinstall can retain an existing corrupted selected binary.
         # Remove only the replaceable package, preserving ~/.config/opencode.
         rm -f "${'$'}target_marker"
-        if ! rm -rf /root/.local/lib/node_modules/@opencode/cli; then
+        if ! rm -rf /root/.local/opencode-v2; then
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -23297,12 +23297,12 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           chmod u+rx "${'$'}opencode_launcher_backup" || true
         fi
         rm -f "${'$'}opencode_launcher"
-        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local/opencode-v2 --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -23368,7 +23368,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
