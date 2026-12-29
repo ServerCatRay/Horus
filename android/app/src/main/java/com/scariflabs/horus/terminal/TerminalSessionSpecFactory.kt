@@ -90,6 +90,18 @@ class TerminalSessionSpecFactory(
     } catch (_: Exception) {
       return BuildOutcome.Failure("internal_error")
     }
+    val effectiveSessionCommand = if (toolchainTarget == TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE) {
+      val setupScript = try {
+        context.assets.open("scripts/horus-opencode-v2-setup.sh").bufferedReader(Charsets.UTF_8).use { it.readText() }
+      } catch (_: Exception) {
+        return BuildOutcome.Failure("internal_error")
+      }
+      if (!HorusOpenCodeRuntime.ensure(guestHomeDir, setupScript)) return BuildOutcome.Failure("internal_error")
+      val command = sessionCommand ?: return BuildOutcome.Failure("invalid_request")
+      HorusOpenCodeRuntime.wrapSessionCommand(command) ?: return BuildOutcome.Failure("invalid_request")
+    } else {
+      sessionCommand
+    }
     return try {
       val launcher = ProotSessionLauncher(
         runtime = located.runtime,
@@ -106,7 +118,7 @@ class TerminalSessionSpecFactory(
           guestUsername = guestUsername,
           guestUid = guestUid,
           guestGid = guestGid,
-          sessionCommand = sessionCommand,
+          sessionCommand = effectiveSessionCommand,
         )
       } else {
         val toolchainReady = launcher.hasProvisionedToolchain(rootfsDir, guestHomeDir, toolchainTarget)
@@ -317,4 +329,58 @@ class TerminalSessionSpecFactory(
       TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE,
     )
   }
+/** Installs the app-owned OpenCode V2 launcher without changing the legacy PRoot readiness marker. */
+internal object HorusOpenCodeRuntime {
+  private const val SETUP_NAME = "horus-opencode-v2-setup"
+  private const val INVOCATION = "exec zsh -fc 'opencode'"
+
+  fun ensure(home: File, setupScript: String): Boolean {
+    if (java.nio.file.Files.isSymbolicLink(home.toPath())) return false
+    val local = File(home, ".local")
+    val bin = File(local, "bin")
+    if (java.nio.file.Files.isSymbolicLink(local.toPath()) ||
+      java.nio.file.Files.isSymbolicLink(bin.toPath())
+    ) return false
+    if (!bin.isDirectory && !bin.mkdirs()) return false
+
+    val script = File(bin, SETUP_NAME)
+    val temporary = File(bin, ".$SETUP_NAME.tmp")
+    if (java.nio.file.Files.isSymbolicLink(script.toPath()) ||
+      java.nio.file.Files.isSymbolicLink(temporary.toPath())
+    ) return false
+    return try {
+      if (!script.isFile || script.readText(Charsets.UTF_8) != setupScript || !script.canExecute()) {
+        temporary.writeText(setupScript, Charsets.UTF_8)
+        temporary.setReadable(true, false)
+        temporary.setExecutable(true, false)
+        try {
+          java.nio.file.Files.move(
+            temporary.toPath(),
+            script.toPath(),
+            java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+            java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+          )
+        } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
+          java.nio.file.Files.move(
+            temporary.toPath(),
+            script.toPath(),
+            java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+          )
+        }
+      }
+      script.setReadable(true, false)
+      script.setExecutable(true, false) || script.canExecute()
+    } catch (_: Exception) {
+      temporary.delete()
+      false
+    }
+  }
+
+  fun wrapSessionCommand(command: String): String? {
+    if (!command.contains(INVOCATION)) return null
+    val replacement = command.replace(INVOCATION, "exec zsh -fc 'horus-opencode-v2'")
+    return "stty echo 2>/dev/null || true; \"\$HOME/.local/bin/$SETUP_NAME\" || exit \$?; $replacement"
+  }
+}
+
 }
