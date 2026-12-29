@@ -1118,7 +1118,7 @@ class ProotSessionLauncher(
     // Alpine stores it at the .exe entrypoint even though it is an ELF file.
     val entry = File(
       guestHomeDir,
-      ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe",
+      ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs",
     )
     if (!entry.isFile || !entry.canRead() || !entry.canExecute()) return false
     return runCatching {
@@ -1140,7 +1140,7 @@ class ProotSessionLauncher(
   private fun openCodePayloadStamp(guestHomeDir: File): String? {
     val entry = File(
       guestHomeDir,
-      ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe",
+      ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs",
     ).takeIf { it.isFile && it.canExecute() } ?: return null
     return filePayloadStamp(entry)
   }
@@ -1231,7 +1231,7 @@ class ProotSessionLauncher(
           hasCodexPayload(guestHomeDir) &&
           hasProcpsPs(rootfsDir)
       TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE ->
-        hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe") &&
+        hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs") &&
           hasOpenCodePayload(guestHomeDir)
       else -> false
     }
@@ -2022,9 +2022,9 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
           exit 23
         fi
       fi
-      opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
+      opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
       if [ ! -f "${'$'}opencode_entry" ]; then
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs.cjs
       fi
       opencode_payload_valid=false
       opencode_payload_stamp=
@@ -2056,9 +2056,9 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if [ ! -f "${'$'}opencode_entry" ]; then
-          opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe.cjs
+          opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs.cjs
         fi
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && "${'$'}opencode_entry" --version >/dev/null; }; then
           mark_provision_stage opencode_failed
@@ -2158,9 +2158,9 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
             if [ ! -f "${'$'}opencode_entry" ]; then
-              opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe.cjs
+              opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs.cjs
             fi
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
@@ -2689,7 +2689,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
         test -f "${'
       agent_ready() {
         test -x "${'$'}launcher" && { [ "${'$'}tool" != codex ] || codex_stamped; }
