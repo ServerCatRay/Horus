@@ -176,7 +176,7 @@ class ProotSessionLauncher(
       if (rootHelper) add("HORUS_ROOT_HELPER=1")
       if (!provision) add("HORUS_SKIP_TOOLCHAIN_PROVISION=1")
       if (target == TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE) {
-        val claudeReady = hasClaudeLauncher(guestHomeDir)
+        val claudeReady = provision || hasClaudeLauncher(guestHomeDir)
         add("OPENCODE_CONFIG_CONTENT=${opencodeNativeAgentConfig(claudeReady)}")
         if (claudeReady) add("OPENCODE_CLAUDE_PATH=$guestHomePath/.local/bin/claude")
       }
