@@ -638,6 +638,62 @@ class ProotSessionLauncherTest {
   }
 
   @Test
+  fun exposesNativeClaudeAndCodexAgentsInOpenCodeSession() {
+    val base = Files.createTempDirectory("horus-opencode-native-agents").toFile()
+    try {
+      val rootfs = File(base, "rootfs").apply { mkdirs() }
+      File(rootfs, "etc").mkdirs()
+      val workspace = File(base, "workspace").apply { mkdirs() }
+      val hostProc = File(base, "proc").apply { mkdirs() }
+      File(hostProc, "stat").writeText("live stat\n")
+      File(hostProc, "loadavg").writeText("0.01 0.02 0.03 1/2 3\n")
+
+      val openCodeHome = File(base, "harness-homes/opencode").apply { mkdirs() }
+      File(openCodeHome, ".local/bin/claude").apply {
+        requireNotNull(parentFile).mkdirs()
+        writeText("#!/bin/sh\nexit 0\n")
+        setExecutable(true)
+      }
+      val openCodeLaunch = launcher(base, hostProc).toolchainSessionLaunchSpec(
+        rootfsDir = rootfs,
+        guestHomeDir = openCodeHome,
+        workspaceDir = workspace,
+        guestUsername = "harness_opencode",
+        guestUid = 61_003,
+        guestGid = 1_000,
+        target = TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE,
+        sessionCommand = "exec opencode",
+        provision = false,
+      )
+      val config = openCodeLaunch.environment.first { it.startsWith("OPENCODE_CONFIG_CONTENT=") }
+      assertTrue(openCodeLaunch.environment.contains("OPENCODE_CLAUDE_PATH=/home/harness_opencode/.local/bin/claude"))
+      assertTrue(config.contains("horus-claude-code"))
+      assertTrue(config.contains("claude-agent/opus#high"))
+      assertTrue(config.contains("horus-codex"))
+      assertTrue(config.contains("openai/gpt-6.1-sol"))
+      assertTrue(config.contains("no ejecuta Codex CLI"))
+
+      val codexOnlyHome = File(base, "harness-homes/opencode-no-claude").apply { mkdirs() }
+      val codexOnlyLaunch = launcher(base, hostProc).toolchainSessionLaunchSpec(
+        rootfsDir = rootfs,
+        guestHomeDir = codexOnlyHome,
+        workspaceDir = workspace,
+        guestUsername = "harness_opencode_no_claude",
+        guestUid = 61_004,
+        guestGid = 1_000,
+        target = TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE,
+        sessionCommand = "exec opencode",
+        provision = false,
+      )
+      val codexOnlyConfig = codexOnlyLaunch.environment.first { it.startsWith("OPENCODE_CONFIG_CONTENT=") }
+      assertFalse(codexOnlyLaunch.environment.any { it.startsWith("OPENCODE_CLAUDE_PATH=") })
+      assertFalse(codexOnlyConfig.contains("horus-claude-code"))
+      assertTrue(codexOnlyConfig.contains("horus-codex"))
+    } finally {
+      base.deleteRecursively()
+    }
+  }
+  @Test
   fun seedsCodexMobileEnvironmentInstructionsBeforeLazyInstallAndPreservesUserGuidance() {
     val base = Files.createTempDirectory("horus-codex-agent-guidance").toFile()
     try {
@@ -1574,8 +1630,8 @@ class ProotSessionLauncherTest {
       assertTrue(debianNpm.delete())
       assertFalse(launcher.hasProvisionedToolchain(rootfs, home, TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE))
       File(rootfs, "usr/bin/npm").apply { writeText("npm"); setExecutable(true) }
-      val currentMtime = Files.getLastModifiedTime(payloadTarget.toPath()).toMillis()
-      Files.setLastModifiedTime(payloadTarget.toPath(), FileTime.fromMillis(currentMtime + 2_000))
+      val currentMtime = Files.getLastModifiedTime(entry.toPath()).toMillis()
+      Files.setLastModifiedTime(entry.toPath(), FileTime.fromMillis(currentMtime + 2_000))
       assertFalse(launcher.hasProvisionedToolchain(rootfs, home, TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE))
     } finally {
       base.deleteRecursively()
