@@ -110,6 +110,10 @@ internal object HorusOpenCodeConfig {
 
   private const val CODEX_SETUP_SCRIPT = """#!/bin/sh
 set -eu
+node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 20 ? 0 : 1)' || {
+  printf '%s\n' 'HORUS: OpenCode Codex bridge requires Node.js 20 or newer.' >&2
+  exit 1
+}
 prefix="$HOME/.local"
 entry="$prefix/lib/node_modules/@openai/codex/bin/codex.js"
 package="$prefix/lib/node_modules/@openai/codex/package.json"
@@ -128,6 +132,12 @@ fi
 if ! usable; then
   spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
   npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
 fi
 usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
 """
