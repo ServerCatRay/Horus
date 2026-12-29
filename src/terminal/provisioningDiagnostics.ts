@@ -1,7 +1,7 @@
 /** Only fixed diagnostic summaries leave the installer; arbitrary output is omitted. */
 export const MAX_DIAGNOSTIC_LOG_CHARS = 4096;
-export const EMPTY_DIAGNOSTICS = 'No diagnostic output was captured.';
-export const OMITTED_DIAGNOSTICS = 'Installer output was omitted because it contained no recognized safe diagnostic message.';
+export const EMPTY_DIAGNOSTICS = 'No se capturaron datos de diagnóstico.';
+export const OMITTED_DIAGNOSTICS = 'Se ha omitido la salida del instalador porque no contenía ningún mensaje de diagnóstico seguro reconocido.';
 export const PROVISIONING_STAGES = ['start', 'apk', 'apk_failed', 'base_ready', 'github', 'github_failed', 'claude', 'claude_failed', 'codex', 'codex_failed', 'opencode', 'opencode_failed', 'normalize', 'normalize_failed', 'verify', 'verify_failed', 'ready'] as const;
 export const PROVISIONING_OUTCOMES = ['failed', 'timed_out', 'cancelled', 'spawn_failed', 'not_started', 'incomplete'] as const;
 export type ProvisioningDiagnostics = Readonly<{
@@ -14,71 +14,71 @@ export type ProvisioningDiagnostics = Readonly<{
 const RULES: ReadonlyArray<readonly [string, string]> = [
   [
     "no space left on device|ENOSPC",
-    "No space left on device."
+    "No queda espacio en el dispositivo."
   ],
   [
     "could not get lock|unable to (acquire.*lock|lock database)|failed to open apk database",
-    "Another package installation holds the package database lock."
+    "Otra instalación de paquetes está utilizando el bloqueo de la base de datos."
   ],
   [
     "dpkg was interrupted",
-    "Debian package configuration was interrupted."
+    "Se interrumpió la configuración de los paquetes de Debian."
   ],
   [
     "permission denied|EACCES",
-    "Permission denied while installing packages."
+    "Permiso denegado al instalar los paquetes."
   ],
   [
     "failed to (extract|commit)|operation not permitted|too many links|function not implemented|read-only file system|cross-device link|I/O error|EPERM|EMLINK|EXDEV|EROFS",
-    "Writing package files to the phone's storage failed."
+    "No se pudieron escribir los archivos de los paquetes en el almacenamiento del teléfono."
   ],
   [
     "could not resolve|ENOTFOUND|EAI_AGAIN|DNS:",
-    "Could not resolve a download host."
+    "No se pudo resolver el servidor de descarga."
   ],
   [
     "TLS:|SSL certificate|certificate verify failed|certificate not trusted",
-    "The secure download connection failed (TLS)."
+    "Falló la conexión segura de descarga (TLS)."
   ],
   [
     "timed out|ETIMEDOUT",
-    "A download connection timed out."
+    "Se agotó el tiempo de espera de la conexión de descarga."
   ],
   [
     "ENETUNREACH|ECONN|EHOSTUNREACH|failed to fetch|unable to fetch|fetch failed|network is unreachable|network unreachable|host is unreachable|connection refused|connection reset",
-    "Network is unreachable while downloading packages."
+    "No hay conexión de red para descargar los paquetes."
   ],
   [
     "EBADENGINE|unsupported engine",
-    "EBADENGINE: incompatible Node.js version."
+    "EBADENGINE: versión de Node.js incompatible."
   ],
   [
     "EBADPLATFORM|unsupported platform|missing optional dependency",
-    "A required platform package is unavailable."
+    "No está disponible un paquete necesario para esta plataforma."
   ],
   [
     "web page instead of.*installer",
-    "The download returned a web page instead of an installer."
+    "La descarga devolvió una página web en lugar del instalador."
   ],
   [
     "curl: \\(22\\)|HTTP[^\\n]*(401|403|404|407|429|500|502|503|504)",
-    "The download server returned an HTTP error."
+    "El servidor de descarga devolvió un error HTTP."
   ],
   [
     "BAD signature|UNTRUSTED signature|integrity error|BAD archive|BAD checksum|format is invalid|unexpected end of file",
-    "A downloaded package was damaged or failed its signature check."
+    "Un paquete descargado está dañado o no ha superado la comprobación de firma."
   ],
   [
     "unable to select packages|could not find a repo|no such package|index not found",
-    "A required package is missing from the package list."
+    "Falta un paquete necesario en la lista de paquetes."
   ],
   [
     "command not found|no such file or directory",
-    "A required installation command or file was not found."
+    "No se encontró un comando o archivo necesario para la instalación."
   ],
   [
     "^(E:|ERROR:|npm (error|ERR!)|dpkg: error|apk: error)",
-    "The package manager reported an installation error."
+    "El gestor de paquetes notificó un error de instalación."
   ]
 ];
 const rules = RULES.map(([pattern, summary]) => [new RegExp(pattern, 'i'), summary] as const);
