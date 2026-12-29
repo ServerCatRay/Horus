@@ -449,3 +449,3139 @@ usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native
     return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
   }
 }
+}HOME/.local"
+entry="$prefix/lib/node_modules/@openai/codex/bin/codex.js"
+package="$prefix/lib/node_modules/@openai/codex/package.json"
+usable() {
+  [ -f "$entry" ] || return 1
+  chmod u+rx "$entry" 2>/dev/null || true
+  [ -x "$entry" ] || return 1
+  node "$entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}HOME/.local"
+entry="${'prefix/lib/node_modules/@openai/codex/bin/codex.js"
+package="$prefix/lib/node_modules/@openai/codex/package.json"
+usable() {
+  [ -f "$entry" ] || return 1
+  chmod u+rx "$entry" 2>/dev/null || true
+  [ -x "$entry" ] || return 1
+  node "$entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/bin/codex.js"
+package="${'prefix/lib/node_modules/@openai/codex/package.json"
+usable() {
+  [ -f "$entry" ] || return 1
+  chmod u+rx "$entry" 2>/dev/null || true
+  [ -x "$entry" ] || return 1
+  node "$entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/package.json"
+usable() {
+  [ -f "${'entry" ] || return 1
+  chmod u+rx "$entry" 2>/dev/null || true
+  [ -x "$entry" ] || return 1
+  node "$entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}entry" ] || return 1
+  chmod u+rx "${'entry" 2>/dev/null || true
+  [ -x "$entry" ] || return 1
+  node "$entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}entry" 2>/dev/null || true
+  [ -x "${'entry" ] || return 1
+  node "$entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}entry" ] || return 1
+  node "${'entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}entry" --version >/dev/null 2>&1 || return 1
+  version="${'(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(node -p "require('${'package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package').version" 2>/dev/null || true)"
+  [ -n "${'version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "${'version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="${'(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "${'package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package")"
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "${'spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}spec"
+  native="${'prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="${'prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "${'native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" ] && [ ! -d "${'nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested" ]; then
+    mkdir -p "${'(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(dirname "${'nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested")"
+    mv "${'native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}prefix/lib/node_modules/@openai/codex/bin/codex.js"
+package="$prefix/lib/node_modules/@openai/codex/package.json"
+usable() {
+  [ -f "$entry" ] || return 1
+  chmod u+rx "$entry" 2>/dev/null || true
+  [ -x "$entry" ] || return 1
+  node "$entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/bin/codex.js"
+package="${'prefix/lib/node_modules/@openai/codex/package.json"
+usable() {
+  [ -f "$entry" ] || return 1
+  chmod u+rx "$entry" 2>/dev/null || true
+  [ -x "$entry" ] || return 1
+  node "$entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/package.json"
+usable() {
+  [ -f "${'entry" ] || return 1
+  chmod u+rx "$entry" 2>/dev/null || true
+  [ -x "$entry" ] || return 1
+  node "$entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}entry" ] || return 1
+  chmod u+rx "${'entry" 2>/dev/null || true
+  [ -x "$entry" ] || return 1
+  node "$entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}entry" 2>/dev/null || true
+  [ -x "${'entry" ] || return 1
+  node "$entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}entry" ] || return 1
+  node "${'entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}entry" --version >/dev/null 2>&1 || return 1
+  version="${'(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(node -p "require('${'package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package').version" 2>/dev/null || true)"
+  [ -n "${'version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "${'version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="${'(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "${'package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package")"
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "${'spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}spec"
+  native="${'prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="${'prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "${'native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" ] && [ ! -d "${'nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested" ]; then
+    mkdir -p "${'(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(dirname "${'nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested")"
+    mv "${'native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}prefix/lib/node_modules/@openai/codex/package.json"
+usable() {
+  [ -f "$entry" ] || return 1
+  chmod u+rx "$entry" 2>/dev/null || true
+  [ -x "$entry" ] || return 1
+  node "$entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/package.json"
+usable() {
+  [ -f "${'entry" ] || return 1
+  chmod u+rx "$entry" 2>/dev/null || true
+  [ -x "$entry" ] || return 1
+  node "$entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}entry" ] || return 1
+  chmod u+rx "${'entry" 2>/dev/null || true
+  [ -x "$entry" ] || return 1
+  node "$entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}entry" 2>/dev/null || true
+  [ -x "${'entry" ] || return 1
+  node "$entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}entry" ] || return 1
+  node "${'entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}entry" --version >/dev/null 2>&1 || return 1
+  version="${'(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(node -p "require('${'package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package').version" 2>/dev/null || true)"
+  [ -n "${'version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "${'version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="${'(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "${'package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package")"
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "${'spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}spec"
+  native="${'prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="${'prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "${'native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" ] && [ ! -d "${'nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested" ]; then
+    mkdir -p "${'(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(dirname "${'nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested")"
+    mv "${'native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}entry" ] || return 1
+  chmod u+rx "$entry" 2>/dev/null || true
+  [ -x "$entry" ] || return 1
+  node "$entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}entry" ] || return 1
+  chmod u+rx "${'entry" 2>/dev/null || true
+  [ -x "$entry" ] || return 1
+  node "$entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}entry" 2>/dev/null || true
+  [ -x "${'entry" ] || return 1
+  node "$entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}entry" ] || return 1
+  node "${'entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}entry" --version >/dev/null 2>&1 || return 1
+  version="${'(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(node -p "require('${'package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package').version" 2>/dev/null || true)"
+  [ -n "${'version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "${'version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="${'(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "${'package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package")"
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "${'spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}spec"
+  native="${'prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="${'prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "${'native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" ] && [ ! -d "${'nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested" ]; then
+    mkdir -p "${'(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(dirname "${'nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested")"
+    mv "${'native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}entry" 2>/dev/null || true
+  [ -x "$entry" ] || return 1
+  node "$entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}entry" 2>/dev/null || true
+  [ -x "${'entry" ] || return 1
+  node "$entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}entry" ] || return 1
+  node "${'entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}entry" --version >/dev/null 2>&1 || return 1
+  version="${'(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(node -p "require('${'package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package').version" 2>/dev/null || true)"
+  [ -n "${'version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "${'version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="${'(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "${'package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package")"
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "${'spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}spec"
+  native="${'prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="${'prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "${'native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" ] && [ ! -d "${'nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested" ]; then
+    mkdir -p "${'(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(dirname "${'nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested")"
+    mv "${'native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}entry" ] || return 1
+  node "$entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}entry" ] || return 1
+  node "${'entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}entry" --version >/dev/null 2>&1 || return 1
+  version="${'(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(node -p "require('${'package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package').version" 2>/dev/null || true)"
+  [ -n "${'version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "${'version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="${'(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "${'package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package")"
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "${'spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}spec"
+  native="${'prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="${'prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "${'native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" ] && [ ! -d "${'nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested" ]; then
+    mkdir -p "${'(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(dirname "${'nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested")"
+    mv "${'native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}entry" --version >/dev/null 2>&1 || return 1
+  version="${'(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(node -p "require('${'package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package').version" 2>/dev/null || true)"
+  [ -n "${'version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "${'version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="${'(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "${'package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package")"
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "${'spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}spec"
+  native="${'prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="${'prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "${'native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" ] && [ ! -d "${'nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested" ]; then
+    mkdir -p "${'(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(dirname "${'nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested")"
+    mv "${'native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(node -p "require('${'package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package').version" 2>/dev/null || true)"
+  [ -n "${'version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "${'version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="${'(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "${'package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package")"
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "${'spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}spec"
+  native="${'prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="${'prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "${'native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" ] && [ ! -d "${'nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested" ]; then
+    mkdir -p "${'(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(dirname "${'nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested")"
+    mv "${'native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package').version" 2>/dev/null || true)"
+  [ -n "${'version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "${'version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="${'(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "${'package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package")"
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "${'spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}spec"
+  native="${'prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="${'prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "${'native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" ] && [ ! -d "${'nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested" ]; then
+    mkdir -p "${'(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(dirname "${'nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested")"
+    mv "${'native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "${'version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="${'(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "${'package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package")"
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "${'spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}spec"
+  native="${'prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="${'prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "${'native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" ] && [ ! -d "${'nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested" ]; then
+    mkdir -p "${'(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(dirname "${'nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested")"
+    mv "${'native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="${'(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "${'package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package")"
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "${'spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}spec"
+  native="${'prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="${'prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "${'native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" ] && [ ! -d "${'nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested" ]; then
+    mkdir -p "${'(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(dirname "${'nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested")"
+    mv "${'native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="${'(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "${'package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package")"
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "${'spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}spec"
+  native="${'prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="${'prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "${'native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" ] && [ ! -d "${'nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested" ]; then
+    mkdir -p "${'(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(dirname "${'nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested")"
+    mv "${'native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "${'package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package")"
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "${'spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}spec"
+  native="${'prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="${'prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "${'native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" ] && [ ! -d "${'nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested" ]; then
+    mkdir -p "${'(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(dirname "${'nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested")"
+    mv "${'native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}package")"
+  npm install --global --prefix "${'prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "${'spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}spec"
+  native="${'prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="${'prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "${'native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" ] && [ ! -d "${'nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested" ]; then
+    mkdir -p "${'(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(dirname "${'nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested")"
+    mv "${'native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "${'spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}spec"
+  native="${'prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="${'prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "${'native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" ] && [ ! -d "${'nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested" ]; then
+    mkdir -p "${'(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(dirname "${'nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested")"
+    mv "${'native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}spec"
+  native="$prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}spec"
+  native="${'prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="${'prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "${'native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" ] && [ ! -d "${'nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested" ]; then
+    mkdir -p "${'(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(dirname "${'nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested")"
+    mv "${'native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="$prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="${'prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "${'native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" ] && [ ! -d "${'nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested" ]; then
+    mkdir -p "${'(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(dirname "${'nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested")"
+    mv "${'native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "$native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "${'native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" ] && [ ! -d "${'nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested" ]; then
+    mkdir -p "${'(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(dirname "${'nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested")"
+    mv "${'native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}native" ] && [ ! -d "$nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" ] && [ ! -d "${'nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested" ]; then
+    mkdir -p "${'(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(dirname "${'nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested")"
+    mv "${'native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}nested" ]; then
+    mkdir -p "$(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested" ]; then
+    mkdir -p "${'(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(dirname "${'nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested")"
+    mv "${'native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}(dirname "$nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}(dirname "${'nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested")"
+    mv "${'native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}nested")"
+    mv "$native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested")"
+    mv "${'native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}native" "$nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}native" "${'nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
+}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }}nested"
+  fi
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
+  private fun isCodexPlugin(entry: Any?): Boolean {
+    val packageName = when (entry) {
+      is String -> entry
+      is JSONObject -> entry.optString("package")
+      else -> return false
+    }
+    return packageName == PLUGIN_ID || packageName.startsWith("$PLUGIN_ID@")
+  }
+}
