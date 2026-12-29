@@ -16,12 +16,12 @@ internal object HorusOpenCodeSessionCommand {
           /root/*)
             claude_relative="${'$'}{claude_target#/root/}"
             rm -f "${'$'}claude_launcher"
-            printf '%s\\n' '#!/bin/sh' 'exec "${'$'}HOME/${'$'}claude_relative" "${'$'}@"' > "${'$'}claude_launcher"
+            printf '%s\n' '#!/bin/sh' 'exec "${'$'}HOME/${'$'}claude_relative" "${'$'}@"' > "${'$'}claude_launcher"
             chmod u+rx "${'$'}claude_launcher"
             ;;
           /*)
             rm -f "${'$'}claude_launcher"
-            printf '%s\\n' '#!/bin/sh' 'exec "${'$'}claude_target" "${'$'}@"' > "${'$'}claude_launcher"
+            printf '%s\n' '#!/bin/sh' 'exec "${'$'}claude_target" "${'$'}@"' > "${'$'}claude_launcher"
             chmod u+rx "${'$'}claude_launcher"
             ;;
           *)
@@ -30,7 +30,7 @@ internal object HorusOpenCodeSessionCommand {
         esac
       fi
       if [ ! -x "${'$'}claude_launcher" ]; then
-        printf '%s\\n' 'Claude Agent is unavailable; OpenCode will continue.' >&2
+        printf '%s\n' 'Claude Agent is unavailable; OpenCode will continue.' >&2
       fi
       $sessionCommand
     """.trimIndent()
