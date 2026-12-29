@@ -32,7 +32,12 @@ internal class AndroidHorusMasterOwnerStore(
   override fun claim(distro: String): Boolean {
     if (distro !in ProfileUsersCore.DISTROS || read() !== HorusMasterOwnerRecord.Unclaimed) return false
     val committed = preferences.edit().putString(KEY_OWNER_DISTRO, distro).commit()
-    if (!committed) return false
+    if (!committed) {
+      // SharedPreferences can update its in-memory map before disk I/O fails.
+      // Clear that transient value too, so this process cannot treat it as a claim.
+      preferences.edit().remove(KEY_OWNER_DISTRO).commit()
+      return false
+    }
     return (read() as? HorusMasterOwnerRecord.Valid)?.distro == distro
   }
 
