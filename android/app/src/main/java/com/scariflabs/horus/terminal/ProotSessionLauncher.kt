@@ -1128,7 +1128,7 @@ class ProotSessionLauncher(
 
   private fun hasOpenCodePayload(guestHomeDir: File): Boolean {
     // OpenCode's npm postinstall copies the platform-native ELF over the
-    // package's bin/opencode.exe entry point. The suffix remains .cjs, but
+    // package's bin/opencode.exe entry point. The suffix remains .exe, but
     // the installed file must be a 64-bit little-endian AArch64 executable.
     val entry = File(
       guestHomeDir,
