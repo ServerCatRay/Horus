@@ -35,7 +35,7 @@ import java.io.File
 class HorusBrowserActivity : Activity() {
   private var webView: WebView? = null
   private lateinit var address: EditText
-  private lateinit var progress: ProgressBar
+  private lateinit var pageProgress: ProgressBar
   private lateinit var agentControl: CheckBox
   private lateinit var handBackButton: Button
   private lateinit var commandFiles: List<File>
@@ -86,11 +86,11 @@ class HorusBrowserActivity : Activity() {
       setOnClickListener { action() }
     }
 
-    toolbar.addView(button("‹") { if (webView?.canGoBack() == true) webView?.goBack() })
-    toolbar.addView(button("›") { if (webView?.canGoForward() == true) webView?.goForward() })
-    toolbar.addView(button("↻") { webView?.reload() })
+    toolbar.addView(button("‹", action = { if (webView?.canGoBack() == true) webView?.goBack() }))
+    toolbar.addView(button("›", action = { if (webView?.canGoForward() == true) webView?.goForward() }))
+    toolbar.addView(button("↻", action = { webView?.reload() }))
     address = EditText(this).apply {
-      isSingleLine = true
+      setSingleLine(true)
       setTextColor(Color.WHITE)
       setHintTextColor(Color.LTGRAY)
       hint = "https://"
@@ -104,7 +104,7 @@ class HorusBrowserActivity : Activity() {
       }
     }
     toolbar.addView(address, LinearLayout.LayoutParams(0, dp(48), 1f))
-    toolbar.addView(button("Ir") { loadAddress(address.text?.toString().orEmpty()) })
+    toolbar.addView(button("Ir", action = { loadAddress(address.text?.toString().orEmpty()) }))
     root.addView(toolbar)
 
     agentControl = CheckBox(this).apply {
@@ -116,19 +116,19 @@ class HorusBrowserActivity : Activity() {
     }
     root.addView(agentControl)
 
-    handBackButton = button("Devolver control al agente") {
+    handBackButton = button("Devolver control al agente", action = {
       userHasControl = false
       writeStatus("agent")
       handBackButton.visibility = View.GONE
       Toast.makeText(this@HorusBrowserActivity, "Control devuelto al agente", Toast.LENGTH_SHORT).show()
-    }.apply { visibility = View.GONE }
+    }).apply { visibility = View.GONE }
     root.addView(handBackButton)
 
-    progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+    pageProgress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
       max = 100
       visibility = View.GONE
     }
-    root.addView(progress, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3)))
+    root.addView(pageProgress, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3)))
 
     val browser = WebView(this).apply {
       settings.javaScriptEnabled = true
@@ -164,8 +164,8 @@ class HorusBrowserActivity : Activity() {
       }
       webChromeClient = object : WebChromeClient() {
         override fun onProgressChanged(view: WebView, newProgress: Int) {
-          this@HorusBrowserActivity.progress.progress = newProgress
-          this@HorusBrowserActivity.progress.visibility = if (newProgress in 1..99) View.VISIBLE else View.GONE
+          this@HorusBrowserActivity.pageProgress.progress = newProgress
+          this@HorusBrowserActivity.pageProgress.visibility = if (newProgress in 1..99) View.VISIBLE else View.GONE
         }
       }
     }
