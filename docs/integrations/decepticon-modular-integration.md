@@ -122,9 +122,13 @@ Primera base de código añadida en `src/decepticon/decepticonRuntime.ts`:
 
 Pruebas unitarias añadidas en `__tests__/decepticonRuntime.test.ts` para catálogo, estado OFF, conexión, filtrado de roles, llamadas concurrentes, apagado ordenado, errores, sesiones sin roles reconocidos y carreras de desconexión durante conexión/apagado.
 
-Se ha añadido `src/decepticon/decepticonMcpClient.ts`: cliente MCP Streamable HTTP con validación HTTPS (salvo loopback), Bearer token solo en memoria, negociación de protocolo, gestión de `Mcp-Session-Id`, descubrimiento paginado de herramientas y llamadas únicamente a herramientas anunciadas. También se añadieron pruebas en `__tests__/decepticonMcpClient.test.ts` para transporte, sesión y descubrimiento.
+Se ha añadido `src/decepticon/decepticonMcpClient.ts`: cliente MCP Streamable HTTP con validación HTTPS (salvo loopback), Bearer token solo en memoria, negociación de protocolo, gestión de `Mcp-Session-Id`, descubrimiento paginado de herramientas y llamadas únicamente a herramientas anunciadas.
 
-**Pendiente y no simulado:** todavía no existe el driver que conecte este cliente con `DecepticonRuntimeController`, ni almacenamiento seguro/persistente de credenciales, health/readiness real, gestor del despliegue Docker, pantalla ni interruptor en la UI. El cliente y sus pruebas están añadidos, pero no se han ejecutado Jest/TypeScript en esta sesión; no se declaran pasadas.
+Se ha añadido `src/decepticon/decepticonMcpDriver.ts`: consulta `decepticon_list_graphs`, reconoce exclusivamente `graph_id`/`assistant_id` que coinciden con IDs auditados, y expone solo esos agentes confirmados por el runtime. Deja de admitir llamadas nuevas y drena las llamadas MCP en curso antes de desconectar. No confunde el catálogo estático de 28 roles con disponibilidad real.
+
+Pruebas añadidas en `__tests__/decepticonMcpClient.test.ts` y `__tests__/decepticonMcpDriver.test.ts` para transporte, sesión, descubrimiento, validación de roles y drenaje.
+
+**Pendiente y no simulado:** todavía no existe almacenamiento seguro/persistente de credenciales, health/readiness independiente, gestor del despliegue Docker, pantalla ni interruptor en la UI. El cliente y el driver están añadidos, pero las pruebas Jest/TypeScript no se han ejecutado en esta sesión; no se declaran pasadas.
 
 ## Fases de implementación
 
