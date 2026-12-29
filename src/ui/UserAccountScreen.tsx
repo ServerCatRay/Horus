@@ -61,7 +61,7 @@ export function UserAccountScreen({user, users, onBack, onAddUser, onLogout, onS
       <ScrollView contentContainerStyle={styles.content}>
         <BrandHeader
           eyebrow="LINUX USER"
-          title="Account"
+          title="Cuenta"
           meta={null}
           action={<BrandBackButton onPress={onBack} testID="user-account-back" />}
         />
@@ -76,7 +76,7 @@ export function UserAccountScreen({user, users, onBack, onAddUser, onLogout, onS
               <ProfileAvatar avatar={user.avatar} selected size={104} />
               {onUpdateUser === undefined ? null : (
                 <Pressable
-                  accessibilityLabel="Edit name and picture"
+                  accessibilityLabel="Editar nombre y foto"
                   accessibilityRole="button"
                   focusable={false}
                   hitSlop={10}
@@ -99,14 +99,14 @@ export function UserAccountScreen({user, users, onBack, onAddUser, onLogout, onS
           footer={switchFailed ? 'Couldn’t stop every session. Try again.' : others.length > 0 ? 'Switching stops every running app and shell, then asks for that user’s password.' : undefined}
           footerTone={switchFailed ? 'danger' : 'muted'}
           testID="user-account-users"
-          title={others.length > 0 ? 'OTHER USERS' : 'USERS'}>
+          title={others.length > 0 ? 'OTROS USUARIOS' : 'USUARIOS'}>
           {others.map(other => {
             const confirming = armed === other.distro;
             return (
               <Pressable
                 key={other.distro}
                 accessibilityHint="Stops every running app and shell first"
-                accessibilityLabel={confirming ? `Tap again to switch to ${other.username}` : `Switch to ${other.username}`}
+                accessibilityLabel={confirming ? `Toca otra vez para cambiar a ${other.username}` : `Cambiar a ${other.username}`}
                 accessibilityRole="button"
                 disabled={onSwitchTo === undefined || switching}
                 focusable={false}
@@ -131,8 +131,8 @@ export function UserAccountScreen({user, users, onBack, onAddUser, onLogout, onS
           {missing === undefined || onAddUser === undefined ? null : (
             <SettingsRow
               detail={missing === 'debian' ? 'glibc and apt, for tools Alpine can’t run. Experimental.' : 'Small and fast, with musl and apk.'}
-              label={`Add ${missing === 'alpine' ? 'an' : 'a'} ${DISTRO_NAMES[missing]} user`}
-              right={<SettingsAction label="ADD" onPress={onAddUser} testID="user-account-add-user" />}
+              label={`Añadir un usuario ${DISTRO_NAMES[missing]}`}
+              right={<SettingsAction label="AÑADIR" onPress={onAddUser} testID="user-account-add-user" />}
               testID={`user-account-add-${missing}`}
             />
           )}
@@ -180,25 +180,25 @@ function EditUserCard({user, existingUsernames, onSave, onSaved, onCancel}: Read
     <View style={styles.card} testID="user-account-editor">
       <AvatarPicker onChange={setAvatar} value={avatar} />
       <TextInput
-        accessibilityLabel="Username"
+        accessibilityLabel="Nombre de usuario"
         autoCapitalize="none"
         autoComplete="off"
         autoCorrect={false}
         maxLength={32}
         onChangeText={setUsername}
-        placeholder="Username"
+        placeholder="Nombre de usuario"
         placeholderTextColor={uiColors.subdued}
         style={styles.input}
         testID="user-account-username"
         value={username} />
-      <Text accessibilityLabel={`${username.length} of 32 characters used`} style={styles.note} testID="user-account-username-count">{`${username.length}/32`}</Text>
+      <Text accessibilityLabel={`${username.length} de 32 caracteres utilizados`} style={styles.note} testID="user-account-username-count">{`${username.length}/32`}</Text>
       <Text style={styles.note}>
         {username === user.username ? `Your home is /home/${username}.` : username.length === 0 ? 'Your username is also your home folder’s name.' : `Your home becomes /home/${username}; /home/${user.username} keeps working as a link to it. Apps and shells already running keep the old name until they restart.`}
       </Text>
       {error === undefined ? null : <Text style={styles.error} testID="user-account-edit-error">{error}</Text>}
       <View style={styles.editButtons}>
         <Pressable accessibilityRole="button" disabled={saving} onPress={onCancel} style={styles.cancel} testID="user-account-edit-cancel">
-          <Text style={styles.cancelText}>CANCEL</Text>
+          <Text style={styles.cancelText}>CANCELAR</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"
