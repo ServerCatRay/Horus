@@ -25,7 +25,7 @@ class HorusOpenCodeConfigTest {
       assertEquals(2, plugins.length())
       assertEquals("other-plugin", plugins.getString(0))
       val codex = plugins.getJSONObject(1)
-      assertEquals("codex-opencode-multiuser@0.2.5", codex.getString("package"))
+      assertEquals("codex-opencode-multiuser@0.2.6", codex.getString("package"))
       assertEquals(
         "~/.local/lib/node_modules/@openai/codex/bin/codex.js",
         codex.getJSONObject("options").getString("codexPath"),
@@ -54,7 +54,7 @@ class HorusOpenCodeConfigTest {
       val plugins = JSONObject(config.readText()).getJSONArray("plugins")
       assertEquals(2, plugins.length())
       val codex = plugins.getJSONObject(0)
-      assertEquals("codex-opencode-multiuser@0.2.5", codex.getString("package"))
+      assertEquals("codex-opencode-multiuser@0.2.6", codex.getString("package"))
       assertTrue(codex.getJSONObject("options").getBoolean("custom"))
       assertNotNull(codex.getJSONObject("options").optString("codexPath"))
       assertEquals("other", plugins.getString(1))
