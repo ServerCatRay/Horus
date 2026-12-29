@@ -176,9 +176,11 @@ class ProotSessionLauncher(
       if (rootHelper) add("HORUS_ROOT_HELPER=1")
       if (!provision) add("HORUS_SKIP_TOOLCHAIN_PROVISION=1")
       if (target == TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE) {
-        val claudeReady = hasClaudeLauncher(guestHomeDir)
-        add("OPENCODE_CONFIG_CONTENT=${opencodeNativeAgentConfig(claudeReady)}")
-        if (claudeReady) add("OPENCODE_CLAUDE_PATH=/home/$guestUsername/.local/bin/claude")
+        // Provisioning runs before the requested OpenCode command. Keep the
+        // Claude agent visible from the first session; the launcher is made
+        // portable by the session command wrapper after provisioning.
+        add("OPENCODE_CONFIG_CONTENT=${opencodeNativeAgentConfig(true)}")
+        add("OPENCODE_CLAUDE_PATH=/home/$guestUsername/.local/bin/claude")
       }
     }
     return launch.copy(environment = environment)
@@ -1129,11 +1131,11 @@ class ProotSessionLauncher(
 
   private fun hasOpenCodePayload(guestHomeDir: File): Boolean {
     // OpenCode's npm postinstall copies the platform-native ELF over the
-    // package's bin/opencode.cjs entry point. The suffix remains .cjs, but
+    // package's bin/opencode.exe entry point. The suffix remains .cjs, but
     // the installed file must be a 64-bit little-endian AArch64 executable.
     val entry = File(
       guestHomeDir,
-      ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs",
+      ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe",
     )
     if (!entry.isFile || !entry.canRead() || !entry.canExecute()) return false
     return runCatching {
@@ -1155,7 +1157,7 @@ class ProotSessionLauncher(
   private fun openCodePayloadStamp(guestHomeDir: File): String? {
     val entry = File(
       guestHomeDir,
-      ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs",
+      ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe",
     ).takeIf { it.isFile && it.canExecute() } ?: return null
     return filePayloadStamp(entry)
   }
@@ -1246,7 +1248,7 @@ class ProotSessionLauncher(
           hasCodexPayload(guestHomeDir) &&
           hasProcpsPs(rootfsDir)
       TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE ->
-        hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs") &&
+        hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe") &&
           hasOpenCodePayload(guestHomeDir)
       else -> false
     }
@@ -2043,7 +2045,7 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
           exit 23
         fi
       fi
-      opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+      opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
       opencode_payload_valid=false
       opencode_payload_stamp=
       if [ "${'$'}target" = opencode ] && [ -f "${'$'}opencode_entry" ]; then
@@ -2068,7 +2070,7 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           mark_provision_stage opencode_failed
           exit 24
@@ -2133,7 +2135,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -2424,7 +2426,7 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
       install_opencode() {
         node_packages || return 1
         npm install --global --allow-scripts=@opencode/cli --prefix "${'$'}HOME/.local/opencode-v2" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && [ "${'$'}("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ] && write_launcher '' "${'$'}entry"
       }
       agent_ready() {
