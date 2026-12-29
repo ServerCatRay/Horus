@@ -2020,7 +2020,7 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
             # The ready stamp records the payload already validated after
             # install. Avoid starting a second OpenCode process on every tap.
             opencode_payload_valid=true
-          elif [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; then
+          elif [ "${'$'}(/usr/bin/node "${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; then
             opencode_payload_valid=true
           fi
         fi
@@ -2053,7 +2053,7 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
           exit 24
         fi
         opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}(/usr/bin/node "${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
@@ -2123,14 +2123,14 @@ EOF
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
             opencode_launcher=/root/.local/bin/opencode
-            opencode_expected=${'$'}(printf '#!/bin/sh\nexec "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
+            opencode_expected=${'$'}(printf '#!/bin/sh\nexec /usr/bin/node "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
             if [ ! -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ] || [ ! -x "${'$'}opencode_launcher" ] || [ "${'$'}(cat "${'$'}opencode_launcher" 2>/dev/null || true)" != "${'$'}opencode_expected" ]; then
               rm -f "${'$'}opencode_launcher"
               # OpenCode's postinstall selects a native Linux binary named
               # opencode.exe on Alpine; it must not be passed to Node.
               cat > "${'$'}opencode_launcher" <<EOF
 #!/bin/sh
-exec "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
+exec /usr/bin/node "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
 EOF
               chmod u+rx "${'$'}opencode_launcher"
             fi
@@ -3313,7 +3313,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           exit 24
         fi
         opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}(/usr/bin/node "${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
@@ -3383,14 +3383,14 @@ EOF
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
             opencode_launcher=/root/.local/bin/opencode
-            opencode_expected=${'$'}(printf '#!/bin/sh\nexec "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
+            opencode_expected=${'$'}(printf '#!/bin/sh\nexec /usr/bin/node "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
             if [ ! -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ] || [ ! -x "${'$'}opencode_launcher" ] || [ "${'$'}(cat "${'$'}opencode_launcher" 2>/dev/null || true)" != "${'$'}opencode_expected" ]; then
               rm -f "${'$'}opencode_launcher"
               # OpenCode's postinstall selects a native Linux binary named
               # opencode.exe on Alpine; it must not be passed to Node.
               cat > "${'$'}opencode_launcher" <<EOF
 #!/bin/sh
-exec "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
+exec /usr/bin/node "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
 EOF
               chmod u+rx "${'$'}opencode_launcher"
             fi
@@ -4573,7 +4573,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           exit 24
         fi
         opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}(/usr/bin/node "${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
@@ -4643,14 +4643,14 @@ EOF
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
             opencode_launcher=/root/.local/bin/opencode
-            opencode_expected=${'$'}(printf '#!/bin/sh\nexec "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
+            opencode_expected=${'$'}(printf '#!/bin/sh\nexec /usr/bin/node "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
             if [ ! -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ] || [ ! -x "${'$'}opencode_launcher" ] || [ "${'$'}(cat "${'$'}opencode_launcher" 2>/dev/null || true)" != "${'$'}opencode_expected" ]; then
               rm -f "${'$'}opencode_launcher"
               # OpenCode's postinstall selects a native Linux binary named
               # opencode.exe on Alpine; it must not be passed to Node.
               cat > "${'$'}opencode_launcher" <<EOF
 #!/bin/sh
-exec "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
+exec /usr/bin/node "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
 EOF
               chmod u+rx "${'$'}opencode_launcher"
             fi
@@ -5869,14 +5869,14 @@ EOF
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
             opencode_launcher=/root/.local/bin/opencode
-            opencode_expected=${'$'}(printf '#!/bin/sh\nexec "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
+            opencode_expected=${'$'}(printf '#!/bin/sh\nexec /usr/bin/node "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
             if [ ! -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ] || [ ! -x "${'$'}opencode_launcher" ] || [ "${'$'}(cat "${'$'}opencode_launcher" 2>/dev/null || true)" != "${'$'}opencode_expected" ]; then
               rm -f "${'$'}opencode_launcher"
               # OpenCode's postinstall selects a native Linux binary named
               # opencode.exe on Alpine; it must not be passed to Node.
               cat > "${'$'}opencode_launcher" <<EOF
 #!/bin/sh
-exec "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
+exec /usr/bin/node "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
 EOF
               chmod u+rx "${'$'}opencode_launcher"
             fi
@@ -7059,7 +7059,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           exit 24
         fi
         opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}(/usr/bin/node "${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
@@ -7129,14 +7129,14 @@ EOF
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
             opencode_launcher=/root/.local/bin/opencode
-            opencode_expected=${'$'}(printf '#!/bin/sh\nexec "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
+            opencode_expected=${'$'}(printf '#!/bin/sh\nexec /usr/bin/node "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
             if [ ! -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ] || [ ! -x "${'$'}opencode_launcher" ] || [ "${'$'}(cat "${'$'}opencode_launcher" 2>/dev/null || true)" != "${'$'}opencode_expected" ]; then
               rm -f "${'$'}opencode_launcher"
               # OpenCode's postinstall selects a native Linux binary named
               # opencode.exe on Alpine; it must not be passed to Node.
               cat > "${'$'}opencode_launcher" <<EOF
 #!/bin/sh
-exec "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
+exec /usr/bin/node "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
 EOF
               chmod u+rx "${'$'}opencode_launcher"
             fi
@@ -8319,7 +8319,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           exit 24
         fi
         opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}(/usr/bin/node "${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
@@ -8389,14 +8389,14 @@ EOF
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
             opencode_launcher=/root/.local/bin/opencode
-            opencode_expected=${'$'}(printf '#!/bin/sh\nexec "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
+            opencode_expected=${'$'}(printf '#!/bin/sh\nexec /usr/bin/node "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
             if [ ! -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ] || [ ! -x "${'$'}opencode_launcher" ] || [ "${'$'}(cat "${'$'}opencode_launcher" 2>/dev/null || true)" != "${'$'}opencode_expected" ]; then
               rm -f "${'$'}opencode_launcher"
               # OpenCode's postinstall selects a native Linux binary named
               # opencode.exe on Alpine; it must not be passed to Node.
               cat > "${'$'}opencode_launcher" <<EOF
 #!/bin/sh
-exec "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
+exec /usr/bin/node "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
 EOF
               chmod u+rx "${'$'}opencode_launcher"
             fi
@@ -9615,14 +9615,14 @@ EOF
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
             opencode_launcher=/root/.local/bin/opencode
-            opencode_expected=${'$'}(printf '#!/bin/sh\nexec "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
+            opencode_expected=${'$'}(printf '#!/bin/sh\nexec /usr/bin/node "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
             if [ ! -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ] || [ ! -x "${'$'}opencode_launcher" ] || [ "${'$'}(cat "${'$'}opencode_launcher" 2>/dev/null || true)" != "${'$'}opencode_expected" ]; then
               rm -f "${'$'}opencode_launcher"
               # OpenCode's postinstall selects a native Linux binary named
               # opencode.exe on Alpine; it must not be passed to Node.
               cat > "${'$'}opencode_launcher" <<EOF
 #!/bin/sh
-exec "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
+exec /usr/bin/node "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
 EOF
               chmod u+rx "${'$'}opencode_launcher"
             fi
@@ -10805,7 +10805,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           exit 24
         fi
         opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}(/usr/bin/node "${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
@@ -10875,14 +10875,14 @@ EOF
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
             opencode_launcher=/root/.local/bin/opencode
-            opencode_expected=${'$'}(printf '#!/bin/sh\nexec "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
+            opencode_expected=${'$'}(printf '#!/bin/sh\nexec /usr/bin/node "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
             if [ ! -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ] || [ ! -x "${'$'}opencode_launcher" ] || [ "${'$'}(cat "${'$'}opencode_launcher" 2>/dev/null || true)" != "${'$'}opencode_expected" ]; then
               rm -f "${'$'}opencode_launcher"
               # OpenCode's postinstall selects a native Linux binary named
               # opencode.exe on Alpine; it must not be passed to Node.
               cat > "${'$'}opencode_launcher" <<EOF
 #!/bin/sh
-exec "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
+exec /usr/bin/node "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
 EOF
               chmod u+rx "${'$'}opencode_launcher"
             fi
@@ -12065,7 +12065,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           exit 24
         fi
         opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}(/usr/bin/node "${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
@@ -12135,14 +12135,14 @@ EOF
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
             opencode_launcher=/root/.local/bin/opencode
-            opencode_expected=${'$'}(printf '#!/bin/sh\nexec "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
+            opencode_expected=${'$'}(printf '#!/bin/sh\nexec /usr/bin/node "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
             if [ ! -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ] || [ ! -x "${'$'}opencode_launcher" ] || [ "${'$'}(cat "${'$'}opencode_launcher" 2>/dev/null || true)" != "${'$'}opencode_expected" ]; then
               rm -f "${'$'}opencode_launcher"
               # OpenCode's postinstall selects a native Linux binary named
               # opencode.exe on Alpine; it must not be passed to Node.
               cat > "${'$'}opencode_launcher" <<EOF
 #!/bin/sh
-exec "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
+exec /usr/bin/node "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
 EOF
               chmod u+rx "${'$'}opencode_launcher"
             fi
@@ -13361,14 +13361,14 @@ EOF
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
             opencode_launcher=/root/.local/bin/opencode
-            opencode_expected=${'$'}(printf '#!/bin/sh\nexec "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
+            opencode_expected=${'$'}(printf '#!/bin/sh\nexec /usr/bin/node "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
             if [ ! -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ] || [ ! -x "${'$'}opencode_launcher" ] || [ "${'$'}(cat "${'$'}opencode_launcher" 2>/dev/null || true)" != "${'$'}opencode_expected" ]; then
               rm -f "${'$'}opencode_launcher"
               # OpenCode's postinstall selects a native Linux binary named
               # opencode.exe on Alpine; it must not be passed to Node.
               cat > "${'$'}opencode_launcher" <<EOF
 #!/bin/sh
-exec "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
+exec /usr/bin/node "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
 EOF
               chmod u+rx "${'$'}opencode_launcher"
             fi
@@ -14551,7 +14551,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           exit 24
         fi
         opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}(/usr/bin/node "${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
@@ -14621,14 +14621,14 @@ EOF
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
             opencode_launcher=/root/.local/bin/opencode
-            opencode_expected=${'$'}(printf '#!/bin/sh\nexec "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
+            opencode_expected=${'$'}(printf '#!/bin/sh\nexec /usr/bin/node "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
             if [ ! -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ] || [ ! -x "${'$'}opencode_launcher" ] || [ "${'$'}(cat "${'$'}opencode_launcher" 2>/dev/null || true)" != "${'$'}opencode_expected" ]; then
               rm -f "${'$'}opencode_launcher"
               # OpenCode's postinstall selects a native Linux binary named
               # opencode.exe on Alpine; it must not be passed to Node.
               cat > "${'$'}opencode_launcher" <<EOF
 #!/bin/sh
-exec "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
+exec /usr/bin/node "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
 EOF
               chmod u+rx "${'$'}opencode_launcher"
             fi
@@ -15811,7 +15811,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           exit 24
         fi
         opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}(/usr/bin/node "${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
@@ -15881,14 +15881,14 @@ EOF
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
             opencode_launcher=/root/.local/bin/opencode
-            opencode_expected=${'$'}(printf '#!/bin/sh\nexec "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
+            opencode_expected=${'$'}(printf '#!/bin/sh\nexec /usr/bin/node "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
             if [ ! -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ] || [ ! -x "${'$'}opencode_launcher" ] || [ "${'$'}(cat "${'$'}opencode_launcher" 2>/dev/null || true)" != "${'$'}opencode_expected" ]; then
               rm -f "${'$'}opencode_launcher"
               # OpenCode's postinstall selects a native Linux binary named
               # opencode.exe on Alpine; it must not be passed to Node.
               cat > "${'$'}opencode_launcher" <<EOF
 #!/bin/sh
-exec "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
+exec /usr/bin/node "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
 EOF
               chmod u+rx "${'$'}opencode_launcher"
             fi
@@ -17107,14 +17107,14 @@ EOF
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
             opencode_launcher=/root/.local/bin/opencode
-            opencode_expected=${'$'}(printf '#!/bin/sh\nexec "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
+            opencode_expected=${'$'}(printf '#!/bin/sh\nexec /usr/bin/node "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
             if [ ! -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ] || [ ! -x "${'$'}opencode_launcher" ] || [ "${'$'}(cat "${'$'}opencode_launcher" 2>/dev/null || true)" != "${'$'}opencode_expected" ]; then
               rm -f "${'$'}opencode_launcher"
               # OpenCode's postinstall selects a native Linux binary named
               # opencode.exe on Alpine; it must not be passed to Node.
               cat > "${'$'}opencode_launcher" <<EOF
 #!/bin/sh
-exec "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
+exec /usr/bin/node "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
 EOF
               chmod u+rx "${'$'}opencode_launcher"
             fi
@@ -18297,7 +18297,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           exit 24
         fi
         opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}(/usr/bin/node "${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
@@ -18367,14 +18367,14 @@ EOF
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
             opencode_launcher=/root/.local/bin/opencode
-            opencode_expected=${'$'}(printf '#!/bin/sh\nexec "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
+            opencode_expected=${'$'}(printf '#!/bin/sh\nexec /usr/bin/node "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
             if [ ! -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ] || [ ! -x "${'$'}opencode_launcher" ] || [ "${'$'}(cat "${'$'}opencode_launcher" 2>/dev/null || true)" != "${'$'}opencode_expected" ]; then
               rm -f "${'$'}opencode_launcher"
               # OpenCode's postinstall selects a native Linux binary named
               # opencode.exe on Alpine; it must not be passed to Node.
               cat > "${'$'}opencode_launcher" <<EOF
 #!/bin/sh
-exec "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
+exec /usr/bin/node "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
 EOF
               chmod u+rx "${'$'}opencode_launcher"
             fi
@@ -19557,7 +19557,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           exit 24
         fi
         opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}(/usr/bin/node "${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
@@ -19627,14 +19627,14 @@ EOF
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
             opencode_launcher=/root/.local/bin/opencode
-            opencode_expected=${'$'}(printf '#!/bin/sh\nexec "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
+            opencode_expected=${'$'}(printf '#!/bin/sh\nexec /usr/bin/node "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
             if [ ! -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ] || [ ! -x "${'$'}opencode_launcher" ] || [ "${'$'}(cat "${'$'}opencode_launcher" 2>/dev/null || true)" != "${'$'}opencode_expected" ]; then
               rm -f "${'$'}opencode_launcher"
               # OpenCode's postinstall selects a native Linux binary named
               # opencode.exe on Alpine; it must not be passed to Node.
               cat > "${'$'}opencode_launcher" <<EOF
 #!/bin/sh
-exec "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
+exec /usr/bin/node "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
 EOF
               chmod u+rx "${'$'}opencode_launcher"
             fi
@@ -20853,14 +20853,14 @@ EOF
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
             opencode_launcher=/root/.local/bin/opencode
-            opencode_expected=${'$'}(printf '#!/bin/sh\nexec "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
+            opencode_expected=${'$'}(printf '#!/bin/sh\nexec /usr/bin/node "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
             if [ ! -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ] || [ ! -x "${'$'}opencode_launcher" ] || [ "${'$'}(cat "${'$'}opencode_launcher" 2>/dev/null || true)" != "${'$'}opencode_expected" ]; then
               rm -f "${'$'}opencode_launcher"
               # OpenCode's postinstall selects a native Linux binary named
               # opencode.exe on Alpine; it must not be passed to Node.
               cat > "${'$'}opencode_launcher" <<EOF
 #!/bin/sh
-exec "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
+exec /usr/bin/node "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
 EOF
               chmod u+rx "${'$'}opencode_launcher"
             fi
@@ -22043,7 +22043,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           exit 24
         fi
         opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}(/usr/bin/node "${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
@@ -22113,14 +22113,14 @@ EOF
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
             opencode_launcher=/root/.local/bin/opencode
-            opencode_expected=${'$'}(printf '#!/bin/sh\nexec "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
+            opencode_expected=${'$'}(printf '#!/bin/sh\nexec /usr/bin/node "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
             if [ ! -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ] || [ ! -x "${'$'}opencode_launcher" ] || [ "${'$'}(cat "${'$'}opencode_launcher" 2>/dev/null || true)" != "${'$'}opencode_expected" ]; then
               rm -f "${'$'}opencode_launcher"
               # OpenCode's postinstall selects a native Linux binary named
               # opencode.exe on Alpine; it must not be passed to Node.
               cat > "${'$'}opencode_launcher" <<EOF
 #!/bin/sh
-exec "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
+exec /usr/bin/node "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
 EOF
               chmod u+rx "${'$'}opencode_launcher"
             fi
@@ -23303,7 +23303,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           exit 24
         fi
         opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}(/usr/bin/node "${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
@@ -23373,14 +23373,14 @@ EOF
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
             opencode_launcher=/root/.local/bin/opencode
-            opencode_expected=${'$'}(printf '#!/bin/sh\nexec "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
+            opencode_expected=${'$'}(printf '#!/bin/sh\nexec /usr/bin/node "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
             if [ ! -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ] || [ ! -x "${'$'}opencode_launcher" ] || [ "${'$'}(cat "${'$'}opencode_launcher" 2>/dev/null || true)" != "${'$'}opencode_expected" ]; then
               rm -f "${'$'}opencode_launcher"
               # OpenCode's postinstall selects a native Linux binary named
               # opencode.exe on Alpine; it must not be passed to Node.
               cat > "${'$'}opencode_launcher" <<EOF
 #!/bin/sh
-exec "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
+exec /usr/bin/node "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
 EOF
               chmod u+rx "${'$'}opencode_launcher"
             fi
