@@ -85,7 +85,7 @@ function FileRow({entry, onPress, onManage}: {entry: GuestFileEntry; onPress: ()
         {isOpenable ? <Text style={styles.rowArrow}>{entry.kind === 'directory' ? '→' : 'OPEN'}</Text> : null}
       </Pressable>
       {isOpenable ? (
-        <Pressable accessibilityLabel={`Manage ${entry.name}`} accessibilityRole="button" onPress={onManage} style={styles.manageButton} testID="file-entry-manage">
+        <Pressable accessibilityLabel={`Gestionar ${entry.name}`} accessibilityRole="button" onPress={onManage} style={styles.manageButton} testID="file-entry-manage">
           <Text style={styles.manageButtonText}>⋯</Text>
         </Pressable>
       ) : null}
@@ -280,7 +280,7 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
       <ScrollView contentContainerStyle={styles.content}>
         <BrandHeader
           eyebrow="LOCAL"
-          title="Workspace"
+          title="Espacio de trabajo"
           meta={null}
           action={(
             <BrandBackButton onPress={onBack} testID="file-explorer-back" />
@@ -289,11 +289,11 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
 
         <View style={styles.rootSelector}>
           <Pressable accessibilityRole="button" accessibilityState={{selected: root === 'home'}} onPress={() => changeRoot('home')} style={[styles.rootButton, root === 'home' && styles.rootButtonSelected]} testID="file-root-home">
-            <Text style={[styles.rootText, root === 'home' && styles.rootTextSelected]}>HOME</Text>
+            <Text style={[styles.rootText, root === 'home' && styles.rootTextSelected]}>INICIO</Text>
             <Text style={[styles.rootSubtext, root === 'home' && styles.rootTextSelected]}>~</Text>
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityState={{selected: root === 'workspace'}} onPress={() => changeRoot('workspace')} style={[styles.rootButton, root === 'workspace' && styles.rootButtonSelected]} testID="file-root-workspace">
-            <Text style={[styles.rootText, root === 'workspace' && styles.rootTextSelected]}>WORKSPACE</Text>
+            <Text style={[styles.rootText, root === 'workspace' && styles.rootTextSelected]}>ESPACIO DE TRABAJO</Text>
             <Text style={[styles.rootSubtext, root === 'workspace' && styles.rootTextSelected]}>/workspace</Text>
           </Pressable>
         </View>
@@ -301,15 +301,15 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
         {previewName === undefined ? (
           <>
             <View style={styles.fileActionRow}>
-              <Pressable accessibilityRole="button" onPress={() => beginOperation('create_file')} style={styles.fileActionButton} testID="file-create-file"><Text style={styles.fileActionText}>+ FILE</Text></Pressable>
-              <Pressable accessibilityRole="button" onPress={() => beginOperation('create_directory')} style={styles.fileActionButton} testID="file-create-folder"><Text style={styles.fileActionText}>+ FOLDER</Text></Pressable>
+              <Pressable accessibilityRole="button" onPress={() => beginOperation('create_file')} style={styles.fileActionButton} testID="file-create-file"><Text style={styles.fileActionText}>+ ARCHIVO</Text></Pressable>
+              <Pressable accessibilityRole="button" onPress={() => beginOperation('create_directory')} style={styles.fileActionButton} testID="file-create-folder"><Text style={styles.fileActionText}>+ CARPETA</Text></Pressable>
             </View>
             <View style={styles.pathRow}>
               <View style={styles.pathCopy}>
-                <Text style={styles.sectionLabel}>CURRENT FOLDER</Text>
+                <Text style={styles.sectionLabel}>CARPETA ACTUAL</Text>
                 <Text numberOfLines={2} style={styles.pathText} testID="file-current-path">{pathLabel(root, path)}</Text>
               </View>
-              <Pressable accessibilityLabel="Refresh folder" accessibilityRole="button" disabled={loading} onPress={() => { void refresh(root, path); }} style={styles.refreshButton} testID="file-refresh">
+              <Pressable accessibilityLabel="Actualizar carpeta" accessibilityRole="button" disabled={loading} onPress={() => { void refresh(root, path); }} style={styles.refreshButton} testID="file-refresh">
                 {loading ? <Text style={styles.refreshText}>…</Text> : <EntryIcon kind="refresh" size={20} style={styles.refreshIcon} />}
               </Pressable>
             </View>
@@ -320,16 +320,16 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
                 </Text>
                 <View style={styles.exportActions}>
                   <Pressable accessibilityRole="button" onPress={() => setExportConfirming(false)} style={styles.exportSecondary} testID="file-export-cancel">
-                    <Text style={styles.exportSecondaryText}>CANCEL</Text>
+                    <Text style={styles.exportSecondaryText}>CANCELAR</Text>
                   </Pressable>
                   <Pressable accessibilityRole="button" onPress={() => { void copyToDownloads(); }} style={styles.exportPrimary} testID="file-export-run">
-                    <Text style={styles.exportPrimaryText}>COPY</Text>
+                    <Text style={styles.exportPrimaryText}>COPIAR</Text>
                   </Pressable>
                 </View>
               </View>
             ) : (
               <Pressable
-                accessibilityLabel="Copy this folder to Downloads"
+                accessibilityLabel="Copiar esta carpeta a Descargas"
                 accessibilityRole="button"
                 accessibilityState={{disabled: exporting || loading || error !== undefined}}
                 disabled={exporting || loading || error !== undefined}
@@ -348,16 +348,16 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
               <Pressable accessibilityRole="button" onPress={goUp} style={styles.parentRow} testID="file-parent-folder">
                 <Text style={styles.fileGlyph}>↑</Text>
                 <Text style={styles.parentName}>..</Text>
-                <Text style={styles.rowArrow}>UP</Text>
+                <Text style={styles.rowArrow}>SUBIR</Text>
               </Pressable>
             ) : null}
-            {loading ? <Text style={styles.note}>Loading folder…</Text> : null}
+            {loading ? <Text style={styles.note}>Cargando carpeta…</Text> : null}
             {error !== undefined ? <Text style={styles.error} testID="file-explorer-error">{error}</Text> : null}
-            {!loading && error === undefined && entries.length === 0 ? <Text style={styles.empty}>This folder is empty.</Text> : null}
+            {!loading && error === undefined && entries.length === 0 ? <Text style={styles.empty}>Esta carpeta está vacía.</Text> : null}
             {entries.map((entry, index) => (
               <FileRow key={`${entry.kind}-${entry.name}-${index}`} entry={entry} onPress={() => { void openEntry(entry); }} onManage={() => beginOperation('rename', entry)} />
             ))}
-            {truncated ? <Text style={styles.note}>Showing the first 200 entries.</Text> : null}
+            {truncated ? <Text style={styles.note}>Mostrando las primeras 200 entradas.</Text> : null}
             {hiddenInvalidNameCount > 0 ? (
               <Text style={styles.note} testID="file-hidden-invalid-names">
                 {hiddenInvalidNameCount === 1
@@ -365,7 +365,7 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
                   : `${hiddenInvalidNameCount} entries with non-UTF-8 names are hidden.`}
               </Text>
             ) : null}
-            <Text style={styles.note}>Text previews are limited to 64 KB. Symbolic links are shown but not opened.</Text>
+            <Text style={styles.note}>Las vistas previas de texto están limitadas a 64 KB. Los enlaces simbólicos se muestran, pero no se abren.</Text>
             {operation !== undefined ? (
               <Modal transparent animationType="fade" visible onRequestClose={() => setOperation(undefined)}>
                 <View style={styles.operationBackdrop}>
@@ -385,23 +385,23 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
                           autoFocus
                           value={operationName}
                           onChangeText={setOperationName}
-                          placeholder={operation === 'copy' || operation === 'move' ? 'Destination folder (relative to root; blank = root)' : 'Name'}
+                          placeholder={operation === 'copy' || operation === 'move' ? 'Carpeta de destino (relativa a la raíz; vacío = raíz)' : 'Name'}
                           placeholderTextColor={uiColors.subdued}
                           style={styles.operationInput}
                           editable={!operationBusy}
                         />
                         {operation === 'copy' || operation === 'move' ? (
                           <>
-                            <Text style={styles.operationPrompt}>Destination root</Text>
+                            <Text style={styles.operationPrompt}>Raíz de destino</Text>
                             <View style={styles.destinationRootRow}>
                               <Pressable accessibilityRole="button" accessibilityState={{selected: destinationRoot === 'home'}} onPress={() => setDestinationRoot('home')} style={[styles.rootButton, destinationRoot === 'home' && styles.rootButtonSelected]} testID="file-operation-destination-home">
-                                <Text style={[styles.rootText, destinationRoot === 'home' && styles.rootTextSelected]}>HOME (~)</Text>
+                                <Text style={[styles.rootText, destinationRoot === 'home' && styles.rootTextSelected]}>INICIO (~)</Text>
                               </Pressable>
                               <Pressable accessibilityRole="button" accessibilityState={{selected: destinationRoot === 'workspace'}} onPress={() => setDestinationRoot('workspace')} style={[styles.rootButton, destinationRoot === 'workspace' && styles.rootButtonSelected]} testID="file-operation-destination-workspace">
-                                <Text style={[styles.rootText, destinationRoot === 'workspace' && styles.rootTextSelected]}>WORKSPACE</Text>
+                                <Text style={[styles.rootText, destinationRoot === 'workspace' && styles.rootTextSelected]}>ESPACIO DE TRABAJO</Text>
                               </Pressable>
                             </View>
-                            <Text style={styles.operationPrompt}>Enter a folder path relative to the selected root. Leave blank for its root. Existing names are never overwritten.</Text>
+                            <Text style={styles.operationPrompt}>Introduce una ruta de carpeta relativa a la raíz seleccionada. Déjala vacía para usar su raíz. Nunca se sobrescriben nombres existentes.</Text>
                           </>
                         ) : null}
                       </>
@@ -410,18 +410,18 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
                     {operation === 'rename' ? (
                       <>
                         <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { setOperation('copy'); setOperationName(''); setOperationError(undefined); }} style={styles.deleteAction} testID="file-operation-copy">
-                          <Text style={styles.fileActionText}>COPY TO FOLDER…</Text>
+                          <Text style={styles.fileActionText}>COPIAR A LA CARPETA…</Text>
                         </Pressable>
                         <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { setOperation('move'); setOperationName(''); setOperationError(undefined); }} style={styles.deleteAction} testID="file-operation-move">
-                          <Text style={styles.fileActionText}>MOVE TO FOLDER…</Text>
+                          <Text style={styles.fileActionText}>MOVER A LA CARPETA…</Text>
                         </Pressable>
                         <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { setOperation('delete'); setOperationError(undefined); }} style={styles.deleteAction}>
-                          <Text style={styles.deleteActionText}>DELETE ITEM</Text>
+                          <Text style={styles.deleteActionText}>ELIMINAR ELEMENTO</Text>
                         </Pressable>
                       </>
                     ) : null}
                     <View style={styles.exportActions}>
-                      <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => setOperation(undefined)} style={styles.exportSecondary}><Text style={styles.exportSecondaryText}>CANCEL</Text></Pressable>
+                      <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => setOperation(undefined)} style={styles.exportSecondary}><Text style={styles.exportSecondaryText}>CANCELAR</Text></Pressable>
                       <Pressable accessibilityRole="button" disabled={operationBusy} onPress={() => { void runFileOperation(); }} style={styles.exportPrimary} testID="file-operation-confirm"><Text style={styles.exportPrimaryText}>{operationBusy ? 'WORKING…' : 'CONFIRM'}</Text></Pressable>
                     </View>
                   </View>
@@ -433,12 +433,12 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
           <>
             <View style={styles.previewHeading}>
               <Pressable accessibilityRole="button" onPress={closePreview} style={styles.previewBack} testID="file-preview-back">
-                <Text style={styles.backText}>←  FILES</Text>
+                <Text style={styles.backText}>←  ARCHIVOS</Text>
               </Pressable>
               <Text numberOfLines={2} style={styles.previewName}>{previewName}</Text>
               <Text numberOfLines={1} style={styles.previewPath}>{pathLabel(root, path)}</Text>
             </View>
-            {previewLoading ? <Text style={styles.empty}>Loading preview…</Text> : null}
+            {previewLoading ? <Text style={styles.empty}>Cargando vista previa…</Text> : null}
             {previewError !== undefined ? <Text style={styles.error} testID="file-preview-error">{previewError}</Text> : null}
             {preview !== undefined ? <Text selectable style={styles.previewText} testID="file-preview-content">{preview.length === 0 ? '(empty file)' : preview}</Text> : null}
           </>
