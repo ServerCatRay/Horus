@@ -81,6 +81,15 @@ class HorusFileManagerTest {
   }
 
   @Test
+  fun renameRejectsMalformedUnicodeNames() {
+    Files.writeString(workspace.resolve("source.txt"), "safe")
+    val malformed = "bad\uD800name"
+    val result = manager.perform("rename", "workspace", listOf("source.txt"), null, null, malformed)
+    assertTrue(result == HorusFileManager.Outcome.Failure("invalid_path"))
+    assertTrue(Files.isRegularFile(workspace.resolve("source.txt")))
+  }
+
+  @Test
   fun refusesOverwritesAndRootDeletion() {
     assertTrue(manager.perform("create_file", "home", listOf("a.txt"), null, null, null) is HorusFileManager.Outcome.Success)
     assertTrue(manager.perform("create_file", "home", listOf("a.txt"), null, null, null) is HorusFileManager.Outcome.Failure)
