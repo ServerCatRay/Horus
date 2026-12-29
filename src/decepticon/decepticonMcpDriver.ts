@@ -22,7 +22,7 @@ function graphPayload(result: unknown): unknown {
     const text = result.content
       .filter((item: unknown) => isRecord(item) && item.type === 'text' && typeof item.text === 'string')
       .map((item: unknown) => (item as {text: string}).text)
-      .join('\\n');
+      .join('\n');
     if (text !== '') {
       try {
         const parsed: unknown = JSON.parse(text);
