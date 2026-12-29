@@ -84,20 +84,56 @@ internal object HorusOpenCodeConfig {
       false
     }
     if (!configWritten) return false
-    return writeCodexSetupScript(home)
+    if (!ensureAskDefaults(configDir, File(configDir, "codex-multiuser.json"))) return false
+    return writeAgentSetupScript(home)
   }
 
-  private fun writeCodexSetupScript(home: File): Boolean {
+  private fun ensureAskDefaults(configDir: File, registryFile: File): Boolean {
+    if (Files.isSymbolicLink(registryFile.toPath())) return false
+    val root = try {
+      if (registryFile.isFile) JSONObject(registryFile.readText(StandardCharsets.UTF_8)) else JSONObject()
+    } catch (_: Exception) { return false }
+    if (root.has("version") && root.optInt("version", -1) != 1) return false
+    if (root.has("profiles") && root.optJSONArray("profiles") == null) return false
+    if (root.has("disabledIds") && root.optJSONArray("disabledIds") == null) return false
+    if (root.has("chatDefaults") && root.optJSONObject("chatDefaults") == null) return false
+    root.put("version", 1)
+    if (!root.has("profiles")) root.put("profiles", JSONArray())
+    if (!root.has("disabledIds")) root.put("disabledIds", JSONArray())
+    val defaults = root.optJSONObject("chatDefaults") ?: JSONObject()
+    if (!defaults.has("mode")) defaults.put("mode", "ask")
+    if (!defaults.has("codeMode")) defaults.put("codeMode", true)
+    if (!defaults.has("fast")) defaults.put("fast", false)
+    if (!defaults.has("remember")) defaults.put("remember", false)
+    root.put("chatDefaults", defaults)
+    return writeJsonAtomically(configDir, registryFile, root)
+  }
+
+  private fun writeJsonAtomically(directory: File, destination: File, value: JSONObject): Boolean {
+    val temporary = File(directory, "." + destination.name + ".tmp")
+    if (Files.isSymbolicLink(temporary.toPath())) return false
+    return try {
+      temporary.writeText(value.toString(2), StandardCharsets.UTF_8)
+      try {
+        Files.move(temporary.toPath(), destination.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+      } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
+        Files.move(temporary.toPath(), destination.toPath(), StandardCopyOption.REPLACE_EXISTING)
+      }
+      true
+    } catch (_: Exception) { temporary.delete(); false }
+  }
+
+  private fun writeAgentSetupScript(home: File): Boolean {
     val localBin = File(home, ".local/bin")
     if (Files.isSymbolicLink(File(home, ".local").toPath()) ||
       Files.isSymbolicLink(localBin.toPath())
     ) return false
     if (!localBin.isDirectory && !localBin.mkdirs()) return false
-    val script = File(localBin, "horus-opencode-codex-setup")
+    val script = File(localBin, "horus-opencode-agents-setup")
     if (Files.isSymbolicLink(script.toPath())) return false
-    val temporary = File(localBin, ".horus-opencode-codex-setup.tmp")
+    val temporary = File(localBin, ".horus-opencode-agents-setup.tmp")
     return try {
-      temporary.writeText(CODEX_SETUP_SCRIPT, StandardCharsets.UTF_8)
+      temporary.writeText(AGENTS_SETUP_SCRIPT, StandardCharsets.UTF_8)
       if (!temporary.setExecutable(true, true) && !temporary.canExecute()) return false
       if (script.exists() && !script.delete()) return false
       if (!temporary.renameTo(script)) return false
@@ -124,7 +160,7 @@ usable() {
   node "${'$'}entry" --version >/dev/null 2>&1 || return 1
   version="$(node -p "require('${'$'}package').version" 2>/dev/null || true)"
   [ -n "${'$'}version" ] || return 1
-  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "${'$'}version" || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,177,3]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "${'$'}version" || return 1
 }
 if ! usable; then
   npm install --global --prefix "${'$'}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
