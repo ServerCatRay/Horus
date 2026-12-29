@@ -90,6 +90,13 @@ class TerminalSessionSpecFactory(
     } catch (_: Exception) {
       return BuildOutcome.Failure("internal_error")
     }
+    val effectiveSessionCommand = if (toolchainTarget == TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE) {
+      if (!HorusOpenCodeRuntime.ensure(guestHomeDir)) return BuildOutcome.Failure("internal_error")
+      val command = sessionCommand ?: return BuildOutcome.Failure("invalid_request")
+      HorusOpenCodeRuntime.wrapSessionCommand(command) ?: return BuildOutcome.Failure("invalid_request")
+    } else {
+      sessionCommand
+    }
     return try {
       val launcher = ProotSessionLauncher(
         runtime = located.runtime,
@@ -106,7 +113,7 @@ class TerminalSessionSpecFactory(
           guestUsername = guestUsername,
           guestUid = guestUid,
           guestGid = guestGid,
-          sessionCommand = sessionCommand,
+          sessionCommand = effectiveSessionCommand,
         )
       } else {
         val toolchainReady = launcher.hasProvisionedToolchain(rootfsDir, guestHomeDir, toolchainTarget)
@@ -353,7 +360,7 @@ internal object HorusOpenCodeRuntime {
   fun wrapSessionCommand(command: String): String? {
     if (!command.contains(INVOCATION)) return null
     val replacement = command.replace(INVOCATION, "exec zsh -fc 'horus-opencode-v2'")
-    return "stty echo 2>/dev/null || true; \"\\$HOME/.local/bin/$SETUP_NAME\" || exit \\$?; $replacement"
+    return "stty echo 2>/dev/null || true; \"\$HOME/.local/bin/$SETUP_NAME\" || exit \$?; $replacement"
   }
 
   private const val SETUP_SCRIPT = """
