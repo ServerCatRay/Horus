@@ -1,15 +1,25 @@
 # OpenCode V2: Claude Code y modelos Codex/OpenAI
 
+## Agentes HORUS en el selector
+
+Al abrir OpenCode, HORUS añade dos agentes principales a la configuración en memoria, sin sobrescribir el archivo global del usuario:
+
+- **`horus-claude-code`**: aparece cuando Claude Code está instalado en el HOME privado de OpenCode. Usa el proveedor Claude Agent después de iniciar sesión.
+- **`horus-codex`**: usa el proveedor OpenAI con autenticación ChatGPT. No ejecuta Codex CLI; es un agente HORUS que hereda el modelo seleccionado.
+
+Ambos heredan el modelo activo de `/models`; así no se fija una versión de modelo que pueda no estar disponible en la cuenta. Primero conecta el proveedor y elige su modelo; después selecciona el agente HORUS en el selector de agentes.
+
 HORUS mantiene una única interfaz OpenCode. Claude y los modelos OpenAI se seleccionan desde el flujo de proveedores/modelos de OpenCode, sin abrir terminales de agente independientes.
 
 ## Claude Code dentro de OpenCode
 
-OpenCode V2 incluye el proveedor oficial `Claude Agent`. HORUS instala Claude Code en el HOME privado de OpenCode y valida que la versión sea 2.1.248 o posterior.
+OpenCode V2 incluye el proveedor oficial `Claude Agent`. HORUS intenta instalar Claude Code en el HOME privado de OpenCode y valida que la versión sea 2.1.248 o posterior. Si esa instalación opcional falla, OpenCode sigue arrancando; el agente Claude no aparece hasta que la CLI esté disponible.
 
 1. Abre la sesión OpenCode.
 2. Ejecuta `claude auth login` una sola vez en ese HOME y completa el inicio de sesión.
 3. En OpenCode, ejecuta `/connect` y elige **Claude Agent**.
-4. Ejecuta `/models` y selecciona el modelo Claude.
+4. Ejecuta `/models` y selecciona un modelo Claude.
+5. En el selector de agentes, elige `horus-claude-code`.
 
 Claude y OpenCode tienen HOME separados. HORUS instala un ejecutable propio de Claude en el HOME de OpenCode; no copia `~/.claude`, tokens ni credenciales desde el perfil Claude independiente.
 
@@ -18,12 +28,13 @@ Claude y OpenCode tienen HOME separados. HORUS instala un ejecutable propio de C
 La vía compatible que se debe usar ahora es el proveedor OpenAI integrado en OpenCode V2. Permite iniciar sesión con ChatGPT sin introducir una API key y seleccionar los modelos disponibles desde OpenCode.
 
 1. En OpenCode, ejecuta `/connect`.
-2. Elige **OpenAI** y el método **Codex device code**.
-3. Abre `https://auth.openai.com/codex/device` en el navegador del teléfono.
+2. Elige **OpenAI** y selecciona **Sign in with ChatGPT** o el método heredado de código de dispositivo Codex si aparece.
+3. Si eliges código de dispositivo, abre `https://auth.openai.com/codex/device` en el navegador del teléfono.
 4. Introduce el código temporal que muestra OpenCode y autoriza la cuenta.
-5. Vuelve a OpenCode, ejecuta `/models` y selecciona un modelo disponible.
+5. Vuelve a OpenCode, ejecuta `/models` y selecciona un modelo OpenAI disponible.
+6. En el selector de agentes, elige `horus-codex`.
 
-Este método de código de dispositivo evita el callback localhost:1455, que no es fiable cuando el navegador Android y el proceso PRoot están separados. No necesitas una API key.
+La autenticación ChatGPT evita introducir una API key. El flujo de código de dispositivo evita el callback localhost:1455, que no es fiable cuando el navegador Android y el proceso PRoot están separados. La documentación de OpenCode indica que el acceso con ChatGPT requiere un plan Plus o Pro; con una cuenta Free puede que ese método o esos modelos no estén disponibles.
 
 Esto ofrece modelos OpenAI/Codex dentro del selector de modelos de OpenCode. No equivale a ejecutar el agente autónomo Codex CLI.
 
