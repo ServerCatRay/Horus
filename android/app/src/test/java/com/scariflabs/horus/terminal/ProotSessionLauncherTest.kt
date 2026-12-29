@@ -559,7 +559,7 @@ class ProotSessionLauncherTest {
       assertTrue(launch.argv.last().contains("--allow-scripts=@opencode/cli --prefix /root/.local/opencode-v2"))
       // packages/cli/script/pack.ts sets command "opencode" to bin/opencode.exe in the published tarball.
       assertTrue(launch.argv.last().contains("@opencode/cli/bin/opencode.exe"))
-      assertTrue(launch.argv.last().contains("opencode v2.6.7"))
+      assertTrue(launch.argv.last().contains("npm install --global --allow-scripts=@opencode/cli --prefix /root/.local/opencode-v2"))
       assertFalse(launch.argv.last().contains("opencode-ai"))
       assertTrue(launch.argv.last().contains("stat -L -c '%s:%Y:%i:%d'"))
       assertTrue(launch.argv.last().contains("curl --connect-timeout 15 --max-time 300 -fsSL"))
