@@ -186,12 +186,12 @@ export function MetroHomeScreen({githubAccount, user, onOpenUser, accountIntro, 
           meta={null}
           action={onOpenSettings === undefined ? undefined : (
             <Pressable
-              accessibilityLabel="Settings"
+              accessibilityLabel="Ajustes"
               accessibilityRole="button"
               onPress={onOpenSettings}
               style={styles.settingsButton}
               testID="metro-settings">
-              <Text style={styles.settingsText}>SETTINGS</Text>
+              <Text style={styles.settingsText}>AJUSTES</Text>
             </Pressable>
           )}
         />
@@ -201,7 +201,7 @@ export function MetroHomeScreen({githubAccount, user, onOpenUser, accountIntro, 
             {user === undefined ? null : (
               <View collapsable={false} onLayout={measureIntro} ref={userCardRef} style={styles.userSlot}>
               <Pressable
-                accessibilityLabel={`Signed in as ${user.username}, ${DISTRO_NAMES[user.distro]}`}
+                accessibilityLabel={`Sesión iniciada como ${user.username}, ${DISTRO_NAMES[user.distro]}`}
                 accessibilityRole="button"
                 onPress={onOpenUser}
                 style={[styles.githubTile, styles.halfTile]}
@@ -215,7 +215,7 @@ export function MetroHomeScreen({githubAccount, user, onOpenUser, accountIntro, 
               </View>
             )}
             <Pressable
-              accessibilityLabel={githubAccount === undefined ? 'Log in to GitHub' : `GitHub account, @${githubAccount.username}`}
+              accessibilityLabel={githubAccount === undefined ? 'Iniciar sesión en GitHub' : `GitHub account, @${githubAccount.username}`}
               accessibilityRole="button"
               onPress={() => {
                 if (githubAccount === undefined) {
@@ -239,7 +239,7 @@ export function MetroHomeScreen({githubAccount, user, onOpenUser, accountIntro, 
               <View style={[styles.githubCopy, user !== undefined && styles.userCopy]}>
                 <Text style={styles.tileLabel} testID="metro-github-eyebrow">GITHUB</Text>
                 <Text adjustsFontSizeToFit minimumFontScale={0.65} numberOfLines={1} style={user === undefined ? styles.githubTitle : styles.halfTitle} testID="metro-github-title">
-                  {githubAccount !== undefined ? `@${githubAccount.username}` : user === undefined ? 'Login to GitHub' : 'Log in'}
+                  {githubAccount !== undefined ? `@${githubAccount.username}` : user === undefined ? 'Iniciar sesión en GitHub' : 'Log in'}
                 </Text>
               </View>
               {user !== undefined ? null : (
@@ -256,21 +256,21 @@ export function MetroHomeScreen({githubAccount, user, onOpenUser, accountIntro, 
           </View>
 
           <View style={styles.statsPanel}>
-            <StatTile label="STORAGE" value={snapshot === null ? '—' : formatBytes(snapshot.freeStorageBytes)} detail={snapshot === null ? 'checking' : 'available'} divided />
-            <StatTile label="RAM" value={snapshot === null ? '—' : formatBytes(snapshot.freeMemoryBytes)} detail={snapshot === null ? 'checking' : 'available'} divided />
-            <StatTile label="NETWORK" value={snapshot?.wifiConnected ? 'Wi-Fi' : 'Offline'} detail={snapshot === null ? 'checking' : snapshot.wifiConnected ? 'connected' : 'no route'} divided />
-            <StatTile label="BATTERY" value={snapshot === null ? '—' : `${Math.round(snapshot.batteryPercent)}%`} detail="device power" divided={false} />
+            <StatTile label="ALMACENAMIENTO" value={snapshot === null ? '—' : formatBytes(snapshot.freeStorageBytes)} detail={snapshot === null ? 'comprobando' : 'disponible'} divided />
+            <StatTile label="RAM" value={snapshot === null ? '—' : formatBytes(snapshot.freeMemoryBytes)} detail={snapshot === null ? 'comprobando' : 'disponible'} divided />
+            <StatTile label="RED" value={snapshot?.wifiConnected ? 'Wi-Fi' : 'Sin conexión'} detail={snapshot === null ? 'comprobando' : snapshot.wifiConnected ? 'conectada' : 'sin conexión'} divided />
+            <StatTile label="BATERÍA" value={snapshot === null ? '—' : `${Math.round(snapshot.batteryPercent)}%`} detail="batería del dispositivo" divided={false} />
           </View>
 
           <View testID="metro-harnesses">
-            <Text style={styles.sectionLabel}>OPEN A SESSION</Text>
+            <Text style={styles.sectionLabel}>ABRIR UNA SESIÓN</Text>
             <View style={styles.toolRow}>
-              <AppTile logo="claude" title="Claude Code" onPress={() => onOpen({title: 'Claude Code', eyebrow: 'AI WORKBENCH', command: buildZshCommand(CLAUDE_COMMAND), toolchain: 'claude'})} />
-              <AppTile logo="codex" title="Codex" onPress={() => onOpen({title: 'Codex', eyebrow: 'AI WORKBENCH', command: buildZshCommand('codex'), toolchain: 'codex'})} />
+              <AppTile logo="claude" title="Claude Code" onPress={() => onOpen({title: 'Claude Code', eyebrow: 'ENTORNO IA', command: buildZshCommand(CLAUDE_COMMAND), toolchain: 'claude'})} />
+              <AppTile logo="codex" title="Codex" onPress={() => onOpen({title: 'Codex', eyebrow: 'ENTORNO IA', command: buildZshCommand('codex'), toolchain: 'codex'})} />
             </View>
             <View style={styles.toolRow}>
-              <AppTile logo="opencode" title="OpenCode" onPress={() => onOpen({title: 'OpenCode', eyebrow: 'AI WORKBENCH', command: buildZshScriptCommand('opencode'), toolchain: 'opencode'})} />
-              <AppTile icon=">_" title="Bare terminal" onPress={() => onOpen({title: 'Bare terminal', eyebrow: 'SHELL', command: buildZshCommand('mkdir -p /workspace/projects && cd /workspace/projects && exec zsh -l'), toolchain: 'shell'})} />
+              <AppTile logo="opencode" title="OpenCode" onPress={() => onOpen({title: 'OpenCode', eyebrow: 'ENTORNO IA', command: buildZshScriptCommand('opencode'), toolchain: 'opencode'})} />
+              <AppTile icon=">_" title="Terminal" onPress={() => onOpen({title: 'Terminal', eyebrow: 'CONSOLA', command: buildZshCommand('mkdir -p /workspace/projects && cd /workspace/projects && exec zsh -l'), toolchain: 'shell'})} />
             </View>
             {onOpenBrowser === undefined ? null : (
               <View style={styles.toolRow}>
@@ -281,8 +281,8 @@ export function MetroHomeScreen({githubAccount, user, onOpenUser, accountIntro, 
 
           <Pressable accessibilityRole="button" onPress={() => onOpen({title: 'Files', eyebrow: 'WORKSPACE', kind: 'files'})} style={styles.filesTile} testID="metro-files">
             <View style={styles.filesCopy}>
-              <Text numberOfLines={1} style={styles.filesTitle}>Manage your files</Text>
-              <Text numberOfLines={1} style={styles.filesDetail}>Read and write</Text>
+              <Text numberOfLines={1} style={styles.filesTitle}>Gestionar archivos</Text>
+              <Text numberOfLines={1} style={styles.filesDetail}>Leer y escribir</Text>
             </View>
             <Text style={styles.filesArrow}>→</Text>
           </Pressable>
@@ -290,14 +290,14 @@ export function MetroHomeScreen({githubAccount, user, onOpenUser, accountIntro, 
 
         {recentSessions.length > 0 ? (
           <View style={styles.activeSessionsPanel} testID="metro-recents">
-            <Text style={[styles.sectionLabel, styles.panelSectionLabel]}>ACTIVE SESSIONS</Text>
+            <Text style={[styles.sectionLabel, styles.panelSectionLabel]}>SESIONES ACTIVAS</Text>
             {recentSessions.map(session => {
               const title = sessionTitle(session);
               const stopping = terminatingSessions.has(session.sessionId);
               return (
                 <View key={session.sessionId} style={styles.recentSessionRow} testID={`metro-recent-${session.sessionId}`}>
                   <Pressable
-                    accessibilityLabel={`Resume ${title}, running for ${formatSessionAge(session.startedAtMs)}`}
+                    accessibilityLabel={`Reanudar ${title}, en ejecución desde hace ${formatSessionAge(session.startedAtMs)}`}
                     accessibilityRole="button"
                     disabled={onResumeSession === undefined}
                     onPress={() => onResumeSession?.(session)}
@@ -305,23 +305,23 @@ export function MetroHomeScreen({githubAccount, user, onOpenUser, accountIntro, 
                     testID={`metro-resume-${session.sessionId}`}>
                     <View style={styles.recentSessionCopy}>
                       <Text numberOfLines={1} style={styles.recentSessionTitle}>{title}</Text>
-                      <Text numberOfLines={1} style={styles.recentSessionMeta}>ACTIVE PTY · {formatSessionAge(session.startedAtMs)}</Text>
+                      <Text numberOfLines={1} style={styles.recentSessionMeta}>PTY ACTIVA · {formatSessionAge(session.startedAtMs)}</Text>
                     </View>
                   </Pressable>
                   <Pressable
-                    accessibilityLabel={`Terminate ${title}`}
+                    accessibilityLabel={`Detener ${title}`}
                     accessibilityRole="button"
                     accessibilityState={{disabled: stopping}}
                     disabled={stopping || onTerminateSession === undefined}
                     onPress={() => { void terminateSession(session.sessionId); }}
                     style={[styles.terminateButton, stopping && styles.terminateButtonDisabled]}
                     testID={`metro-terminate-${session.sessionId}`}>
-                    <Text style={styles.terminateButtonText}>{stopping ? 'STOPPING' : 'TERMINATE'}</Text>
+                    <Text style={styles.terminateButtonText}>{stopping ? 'DETENIENDO' : 'DETENER'}</Text>
                   </Pressable>
                 </View>
               );
             })}
-            {terminateError ? <Text style={styles.terminateError}>Could not stop the session. Try again.</Text> : null}
+            {terminateError ? <Text style={styles.terminateError}>No se pudo detener la sesión. Inténtalo de nuevo.</Text> : null}
           </View>
         ) : null}
 
@@ -356,21 +356,21 @@ function AccountCoachMark({hole, addableDistro, onOpen, onDismiss}: Readonly<{
 }>): React.JSX.Element {
   const note = (
     <View style={styles.coachNote}>
-      <Text style={styles.coachTitle}>This is you</Text>
-      <Text style={styles.coachBody}>Horus now has Linux users. Tap your card to change your name and picture.</Text>
+      <Text style={styles.coachTitle}>Este eres tú</Text>
+      <Text style={styles.coachBody}>HORUS ahora permite varios usuarios de Linux. Toca tu tarjeta para cambiar tu nombre y foto.</Text>
       {addableDistro === undefined ? null : (
         <Text style={styles.coachBody} testID="metro-account-intro-add">
           {addableDistro === 'debian'
-            ? 'You can also create a Debian account there, for tools Alpine can’t run.'
-            : 'You can also create an Alpine account there: small and fast.'}
+            ? 'También puedes crear allí una cuenta Debian para usar herramientas que Alpine no puede ejecutar.'
+            : 'También puedes crear allí una cuenta Alpine: ligera y rápida.'}
         </Text>
       )}
       <View style={styles.coachActions}>
         <Pressable accessibilityRole="button" onPress={onDismiss} style={styles.coachLater} testID="metro-account-intro-dismiss">
-          <Text style={styles.coachLaterText}>NOT NOW</Text>
+          <Text style={styles.coachLaterText}>AHORA NO</Text>
         </Pressable>
         <Pressable accessibilityRole="button" onPress={onOpen} style={styles.coachOpen} testID="metro-account-intro-open">
-          <Text style={styles.coachOpenText}>OPEN ACCOUNT</Text>
+          <Text style={styles.coachOpenText}>ABRIR CUENTA</Text>
         </Pressable>
       </View>
     </View>
