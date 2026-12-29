@@ -87,24 +87,24 @@ export function BackgroundPermissionsPanel({actions = DEFAULT_BACKGROUND_PERMISS
   const control = (allowed: boolean, label: string, onPress: () => void, testID: string) => (
     allowed
       ? <SettingsCheck testID={`${testID}-granted`} />
-      : <SettingsAction accessibilityLabel={`Allow ${label.toLowerCase()}`} disabled={!known} label="ALLOW" onPress={onPress} testID={`${testID}-allow`} />
+      : <SettingsAction accessibilityLabel={`Permitir ${label.toLowerCase()}`} disabled={!known} label="PERMITIR" onPress={onPress} testID={`${testID}-allow`} />
   );
   return (
     <SettingsSection
       footer={<Text style={[styles.status, known && !state.allGranted && styles.statusWarning]} testID="settings-permissions-status">{status}</Text>}
       testID="settings-background-permissions"
-      title="BACKGROUND">
+      title="SEGUNDO PLANO">
       <SettingsRow
         detail="Running sessions, and when an agent needs you"
         icon="bell"
-        label="Notifications"
+        label="Notificaciones"
         right={control(state.granted?.notifications === true, 'Notifications', state.requestNotifications, 'settings-permission-notifications')}
         testID="settings-permission-notifications"
       />
       <SettingsRow
         detail="Keeps sessions running instead of pausing them"
         icon="battery"
-        label="Unrestricted battery"
+        label="Batería sin restricciones"
         right={control(state.granted?.batteryUnrestricted === true, 'Unrestricted battery', state.requestBattery, 'settings-permission-battery')}
         testID="settings-permission-battery"
       />
