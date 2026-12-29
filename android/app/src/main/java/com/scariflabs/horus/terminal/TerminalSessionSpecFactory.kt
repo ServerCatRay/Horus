@@ -129,7 +129,7 @@ class TerminalSessionSpecFactory(
           guestUsername = guestUsername,
           guestUid = guestUid,
           guestGid = guestGid,
-          sessionCommand = sessionCommand,
+          sessionCommand = effectiveSessionCommand,
           target = toolchainTarget,
           provision = !toolchainReady,
           rootHelper = harnessUser == null,
