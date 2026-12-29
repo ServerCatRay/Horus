@@ -186,7 +186,7 @@ class ProotSessionLauncher(
 
   private fun opencodeNativeAgentConfig(includeClaude: Boolean): String {
     val claude = if (includeClaude) {
-      "\"horus-claude-code\":{\"description\":\"Claude Code nativo integrado en OpenCode\",\"mode\":\"primary\"},"
+      "\"horus-claude-code\":{\"description\":\"Claude Code nativo integrado en OpenCode\",\"mode\":\"primary\",\"model\":\"claude-agent/opus#high\"},"
     } else {
       ""
     }
