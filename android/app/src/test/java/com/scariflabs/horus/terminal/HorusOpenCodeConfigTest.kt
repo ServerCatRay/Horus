@@ -33,7 +33,7 @@ class HorusOpenCodeConfigTest {
       val setup = home.resolve(".local/bin/horus-opencode-codex-setup")
       assertTrue(setup.isFile && setup.canExecute())
       assertTrue(setup.readText().contains("0.174.0"))
-      assertTrue(setup.readText().contains("\\$HOME/.local"))
+      assertTrue(setup.readText().contains("\$HOME/.local"))
     } finally {
       home.deleteRecursively()
     }
