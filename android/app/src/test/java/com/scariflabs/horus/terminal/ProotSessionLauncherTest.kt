@@ -1407,7 +1407,7 @@ class ProotSessionLauncherTest {
       )
       val guestRoot = File(base, "guest-root").apply { mkdirs() }
       val guestBin = File(guestRoot, ".local/bin").apply { mkdirs() }
-      val payloadDir = File(guestRoot, ".local/lib/node_modules/@opencode/cli/bin").apply { mkdirs() }
+      val payloadDir = File(guestRoot, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin").apply { mkdirs() }
       val cacheDir = File(guestRoot, ".cache/horus").apply { mkdirs() }
       val versionLog = File(base, "version.log")
       val npmLog = File(base, "npm.log")
