@@ -90,13 +90,6 @@ class TerminalSessionSpecFactory(
     } catch (_: Exception) {
       return BuildOutcome.Failure("internal_error")
     }
-    val effectiveSessionCommand = if (toolchainTarget == TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE) {
-      if (!HorusOpenCodeRuntime.ensure(guestHomeDir)) return BuildOutcome.Failure("internal_error")
-      val command = sessionCommand ?: return BuildOutcome.Failure("invalid_request")
-      HorusOpenCodeRuntime.wrapSessionCommand(command) ?: return BuildOutcome.Failure("invalid_request")
-    } else {
-      sessionCommand
-    }
     return try {
       val launcher = ProotSessionLauncher(
         runtime = located.runtime,
@@ -113,7 +106,7 @@ class TerminalSessionSpecFactory(
           guestUsername = guestUsername,
           guestUid = guestUid,
           guestGid = guestGid,
-          sessionCommand = effectiveSessionCommand,
+          sessionCommand = sessionCommand,
         )
       } else {
         val toolchainReady = launcher.hasProvisionedToolchain(rootfsDir, guestHomeDir, toolchainTarget)
@@ -324,155 +317,4 @@ class TerminalSessionSpecFactory(
       TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE,
     )
   }
-/** Isolated V2 launcher; the legacy HORUS provisioning marker remains untouched. */
-internal object HorusOpenCodeRuntime {
-  private const val SETUP_NAME = "horus-opencode-v2-setup"
-  private const val INVOCATION = "exec zsh -fc 'opencode'"
-
-  fun ensure(home: File): Boolean {
-    if (java.nio.file.Files.isSymbolicLink(home.toPath())) return false
-    val local = File(home, ".local")
-    val bin = File(local, "bin")
-    if (java.nio.file.Files.isSymbolicLink(local.toPath()) || java.nio.file.Files.isSymbolicLink(bin.toPath())) return false
-    if (!bin.isDirectory && !bin.mkdirs()) return false
-    val script = File(bin, SETUP_NAME)
-    val temporary = File(bin, ".$SETUP_NAME.tmp")
-    if (java.nio.file.Files.isSymbolicLink(script.toPath()) || java.nio.file.Files.isSymbolicLink(temporary.toPath())) return false
-    return try {
-      if (!script.isFile || script.readText(Charsets.UTF_8) != SETUP_SCRIPT || !script.canExecute()) {
-        temporary.writeText(SETUP_SCRIPT, Charsets.UTF_8)
-        temporary.setReadable(true, false)
-        temporary.setExecutable(true, false)
-        try {
-          java.nio.file.Files.move(temporary.toPath(), script.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-        } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
-          java.nio.file.Files.move(temporary.toPath(), script.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-        }
-      }
-      script.setReadable(true, false)
-      script.setExecutable(true, false) || script.canExecute()
-    } catch (_: Exception) {
-      temporary.delete()
-      false
-    }
-  }
-
-  fun wrapSessionCommand(command: String): String? {
-    if (!command.contains(INVOCATION)) return null
-    val replacement = command.replace(INVOCATION, "exec zsh -fc 'horus-opencode-v2'")
-    return "stty echo 2>/dev/null || true; \"\$HOME/.local/bin/$SETUP_NAME\" || exit \$?; $replacement"
-  }
-
-  private const val SETUP_SCRIPT = """
-#!/bin/sh
-set -eu
-node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 20 ? 0 : 1)' || {
-  printf '%s\n' 'HORUS: OpenCode V2 requires Node.js 20 or newer.' >&2
-  exit 1
-}
-prefix="${'is_aarch64_elf() {
-  node - "${'$'}1" <<'NODE'
-const fs = require("fs")
-const b = fs.readFileSync(process.argv[2])
-if (b.length < 20 || b[0] !== 0x7f || b[1] !== 0x45 || b[2] !== 0x4c || b[3] !== 0x46 ||
-    b[4] !== 2 || b[5] !== 1 || b.readUInt16LE(18) !== 183) process.exit(1)
-NODE
-}
-find_entry() {
-  for candidate in "${'$'}entry_dir/opencode.exe" "${'$'}entry_dir/opencode.cjs" "${'$'}entry_dir/opencode"; do
-    [ -f "${'$'} "${'$'}candidate" 2>/dev/null || true
-    if is_aarch64_elf "${'$'}candidate"; then printf '%s\n' "${'$'}candidate"; return 0; fi
-  done
-  return 1
-}
-install_opencode() {
-  rm -rf "${'$'}prefix"
-  npm install --global --allow-scripts=@opencode/cli --prefix "${'$'}prefix" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7
-}
-entry="${'$'}(find_entry 2>/dev/null || true)"
-if [ -z "${'$'}entry" ] || [ "${'$'}("${'$'}entry" --version 2>/dev/null || true)" != "${'$'}expected" ]; then
-  install_opencode
-  entry="${'$'}(find_entry)" || { printf '%s\n' 'HORUS: OpenCode V2 ARM64 executable unavailable.' >&2; exit 1; }
-fi
-[ "${'$'}("${'$'}entry" --version 2>/dev/null || true)" = "${'$'}expected" ] || { printf '%s\n' 'HORUS: OpenCode V2 version check failed.' >&2; exit 1; }
-entry_relative="${'$'}(printf '%s' "${'$'}entry" | sed "s#^${'$'}prefix/##")"
-launcher="${'$'} '#!/bin/sh\nexec "${'$'}HOME/.local/opencode-v2/%s" "${'$'}@"\n' "${'$'}entry_relative" > "${'$'}launcher_tmp"
-chmod 755 "${'$'}launcher_tmp"
-mv -f "${'$'}launcher_tmp" "${'$'}launcher"
-
-claude="${'$'}HOME/.local/bin/claude"
-claude_version_ok() {
-  [ -x "${'$'}claude" ] || return 1
-  version="${'$'}("${'$'}claude" --version 2>/dev/null | sed -nE 's/.*([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' | head -n 1)"
-  [ -n "${'$'}version" ] || return 1
-  node -e 'const v=process.argv[1].split(".").map(Number), m=[2,1,248]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "${'$'}version"
-}
-if ! claude_version_ok; then
-  cache="${'$'}HOME/.cache/horus"
-  mkdir -p "${'$'}cache"
-  if curl -fsSL https://claude.ai/install.sh -o "${'$'}cache/claude-install.sh" &&
-    [ "${'$'}(head -c 2 "${'$'}cache/claude-install.sh")" = '#!' ] &&
-    bash "${'$'}cache/claude-install.sh" && claude_version_ok; then
-    printf '%s\n' 'HORUS: Claude Code is ready for OpenCode.'
-  else
-    printf '%s\n' 'HORUS: Claude Code setup failed; OpenCode will start without Claude Agent.' >&2
-  fi
-fi
-printf '%s\n' 'HORUS: OpenCode V2 is ready.'
-
-"""
-}
-}}HOME/.local/opencode-v2"
-is_aarch64_elf() {
-  node - "${'$'}1" <<'NODE'
-const fs = require("fs")
-const b = fs.readFileSync(process.argv[2])
-if (b.length < 20 || b[0] !== 0x7f || b[1] !== 0x45 || b[2] !== 0x4c || b[3] !== 0x46 ||
-    b[4] !== 2 || b[5] !== 1 || b.readUInt16LE(18) !== 183) process.exit(1)
-NODE
-}
-find_entry() {
-  for candidate in "${'$'}entry_dir/opencode.exe" "${'$'}entry_dir/opencode.cjs" "${'$'}entry_dir/opencode"; do
-    [ -f "${'$'} "${'$'}candidate" 2>/dev/null || true
-    if is_aarch64_elf "${'$'}candidate"; then printf '%s\n' "${'$'}candidate"; return 0; fi
-  done
-  return 1
-}
-install_opencode() {
-  rm -rf "${'$'}prefix"
-  npm install --global --allow-scripts=@opencode/cli --prefix "${'$'}prefix" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7
-}
-entry="${'$'}(find_entry 2>/dev/null || true)"
-if [ -z "${'$'}entry" ] || [ "${'$'}("${'$'}entry" --version 2>/dev/null || true)" != "${'$'}expected" ]; then
-  install_opencode
-  entry="${'$'}(find_entry)" || { printf '%s\n' 'HORUS: OpenCode V2 ARM64 executable unavailable.' >&2; exit 1; }
-fi
-[ "${'$'}("${'$'}entry" --version 2>/dev/null || true)" = "${'$'}expected" ] || { printf '%s\n' 'HORUS: OpenCode V2 version check failed.' >&2; exit 1; }
-entry_relative="${'$'}(printf '%s' "${'$'}entry" | sed "s#^${'$'}prefix/##")"
-launcher="${'$'} '#!/bin/sh\nexec "${'$'}HOME/.local/opencode-v2/%s" "${'$'}@"\n' "${'$'}entry_relative" > "${'$'}launcher_tmp"
-chmod 755 "${'$'}launcher_tmp"
-mv -f "${'$'}launcher_tmp" "${'$'}launcher"
-
-claude="${'$'}HOME/.local/bin/claude"
-claude_version_ok() {
-  [ -x "${'$'}claude" ] || return 1
-  version="${'$'}("${'$'}claude" --version 2>/dev/null | sed -nE 's/.*([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' | head -n 1)"
-  [ -n "${'$'}version" ] || return 1
-  node -e 'const v=process.argv[1].split(".").map(Number), m=[2,1,248]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "${'$'}version"
-}
-if ! claude_version_ok; then
-  cache="${'$'}HOME/.cache/horus"
-  mkdir -p "${'$'}cache"
-  if curl -fsSL https://claude.ai/install.sh -o "${'$'}cache/claude-install.sh" &&
-    [ "${'$'}(head -c 2 "${'$'}cache/claude-install.sh")" = '#!' ] &&
-    bash "${'$'}cache/claude-install.sh" && claude_version_ok; then
-    printf '%s\n' 'HORUS: Claude Code is ready for OpenCode.'
-  else
-    printf '%s\n' 'HORUS: Claude Code setup failed; OpenCode will start without Claude Agent.' >&2
-  fi
-fi
-printf '%s\n' 'HORUS: OpenCode V2 is ready.'
-
-"""
-}
 }
