@@ -47,8 +47,14 @@ HORUS_CLAUDE_AGENT_READY="$claude_ready" node - "$config" <<'NODE'
 const fs = require("fs")
 const file = process.argv[2]
 let config = {}
-if (fs.existsSync(file)) {
-  config = JSON.parse(fs.readFileSync(file, "utf8"))
+const original = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : ""
+if (original) {
+  try {
+    config = JSON.parse(original)
+  } catch (error) {
+    console.error("HORUS: OpenCode config is not plain JSON; preserving it without agent shortcuts.")
+    process.exit(0)
+  }
 }
 if (!config || typeof config !== "object" || Array.isArray(config)) {
   throw new Error("OpenCode config root must be an object")
@@ -78,11 +84,13 @@ if (process.env.HORUS_CLAUDE_AGENT_READY === "1") {
   })
 }
 config.agents = agents
+const serialized = JSON.stringify(config, null, 2)
+if (original.trim() === serialized) process.exit(0)
 const temporary = file + ".tmp"
 if (fs.existsSync(temporary) && fs.lstatSync(temporary).isSymbolicLink()) {
   throw new Error("Refusing symlinked OpenCode config temporary file")
 }
-fs.writeFileSync(temporary, JSON.stringify(config, null, 2), { mode: 0o600 })
+fs.writeFileSync(temporary, serialized, { mode: 0o600 })
 fs.renameSync(temporary, file)
 NODE
 
