@@ -24,7 +24,7 @@ Claude y OpenCode tienen HOME separados. HORUS no copia `~/.claude`, tokens ni c
 
 ## Codex y modelos OpenAI dentro de OpenCode
 
-La vía compatible es el proveedor OpenAI integrado en OpenCode V2. Permite iniciar sesión con ChatGPT, sin introducir una API key.
+La vía compatible es el proveedor OpenAI integrado en OpenCode V2. Permite iniciar sesión con ChatGPT, sin introducir una API key. OpenCode indica que el acceso ChatGPT requiere un plan Plus o Pro; con una cuenta Free puede que ese método o esos modelos no estén disponibles.
 
 1. En OpenCode, ejecuta `/connect`.
 2. Elige **OpenAI** y el método de inicio de sesión con ChatGPT o **Codex device code**, si aparece.
