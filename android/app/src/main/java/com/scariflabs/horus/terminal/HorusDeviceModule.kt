@@ -27,7 +27,6 @@ import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.module.annotations.ReactModule
-import java.util.concurrent.atomic.AtomicBoolean
 
 /** Small, app-private bridge for the launcher skin and local Alpine login. */
 @ReactModule(name = HorusDeviceModule.NAME)
@@ -48,7 +47,7 @@ class HorusDeviceModule(
   /** Owner claim and every later master grant require Android biometric auth or explicit password fallback. */
   @ReactMethod
   fun requestHorusMaster(request: ReadableMap, promise: Promise) {
-    val completion = AtomicBoolean(false)
+    val completion = HorusMasterRequestCompletion()
     val input = request.takeIf { it.hasKey("input") }?.getString("input") ?: ""
     val distro = request.takeIf { it.hasKey("distro") }?.getString("distro")
     val password = request.takeIf { it.hasKey("password") }?.getString("password")
@@ -69,7 +68,7 @@ class HorusDeviceModule(
       return
     }
     activity.runOnUiThread {
-      if (completion.get()) return@runOnUiThread
+      if (completion.isCompleted()) return@runOnUiThread
       if (activity.isFinishing || activity.isDestroyed) {
         resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise, completion)
         return@runOnUiThread
@@ -84,7 +83,7 @@ class HorusDeviceModule(
           resolveHorusMasterStatus("owner_claim_cancelled", promise, completion)
         }
         .setPositiveButton("CLAIM OWNERSHIP") { _, _ ->
-          if (completion.get()) return@setPositiveButton
+          if (completion.isCompleted()) return@setPositiveButton
           startHorusMasterAuthentication(input, requireNotNull(distro), password, true, promise, completion)
         }
         .setOnCancelListener { resolveHorusMasterStatus("owner_claim_cancelled", promise, completion) }
@@ -98,7 +97,7 @@ class HorusDeviceModule(
     password: String?,
     confirmOwnerClaim: Boolean,
     promise: Promise,
-    completion: AtomicBoolean,
+    completion: HorusMasterRequestCompletion,
   ) {
     val activity = appContext.currentActivity
     if (activity == null || activity.isFinishing || activity.isDestroyed) {
@@ -106,7 +105,7 @@ class HorusDeviceModule(
       return
     }
     activity.runOnUiThread {
-      if (completion.get()) return@runOnUiThread
+      if (completion.isCompleted()) return@runOnUiThread
       if (activity.isFinishing || activity.isDestroyed) {
         resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise, completion)
         return@runOnUiThread
@@ -135,12 +134,12 @@ class HorusDeviceModule(
         ContextCompat.getMainExecutor(fragmentActivity),
         object : BiometricPrompt.AuthenticationCallback() {
           override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-            if (completion.get()) return
+            if (completion.isCompleted()) return
             if (activity.isFinishing || activity.isDestroyed) {
               resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise, completion)
               return
             }
-            if (!completion.compareAndSet(false, true)) return
+            if (!completion.claim()) return
             val verified = runCatching { horusMasterBiometric.verify(result) }.getOrDefault(false)
             val decision = if (verified) {
               horusMasterGate.requestAfterBiometric(input, distro, confirmOwnerClaim)
@@ -151,7 +150,7 @@ class HorusDeviceModule(
           }
 
           override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-            if (completion.get()) return
+            if (completion.isCompleted()) return
             if (errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
               // The user explicitly selected the password fallback.
               completeHorusMasterPasswordFallback(input, distro, password, confirmOwnerClaim, promise, completion)
@@ -178,10 +177,10 @@ class HorusDeviceModule(
     suppliedPassword: String?,
     confirmOwnerClaim: Boolean,
     promise: Promise,
-    completion: AtomicBoolean,
+    completion: HorusMasterRequestCompletion,
   ) {
     if (!suppliedPassword.isNullOrEmpty()) {
-      if (!completion.compareAndSet(false, true)) return
+      if (!completion.claim()) return
       val decision = horusMasterGate.request(input, distro, suppliedPassword, confirmOwnerClaim)
       if (decision == HorusMasterGate.Decision.GRANTED) {
         runCatching { horusMasterBiometric.refreshAfterPasswordAuthentication() }
@@ -195,7 +194,7 @@ class HorusDeviceModule(
       return
     }
     activity.runOnUiThread {
-      if (completion.get()) return@runOnUiThread
+      if (completion.isCompleted()) return@runOnUiThread
       if (activity.isFinishing || activity.isDestroyed) {
         resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise, completion)
         return@runOnUiThread
@@ -213,7 +212,7 @@ class HorusDeviceModule(
           resolveHorusMasterStatus("password_cancelled", promise, completion)
         }
         .setPositiveButton("VERIFICAR") { _, _ ->
-          if (!completion.compareAndSet(false, true)) return@setPositiveButton
+          if (!completion.claim()) return@setPositiveButton
           val decision = horusMasterGate.request(input, distro, passwordField.text?.toString(), confirmOwnerClaim)
           if (decision == HorusMasterGate.Decision.GRANTED) {
             runCatching { horusMasterBiometric.refreshAfterPasswordAuthentication() }
@@ -225,8 +224,8 @@ class HorusDeviceModule(
     }
   }
 
-  private fun resolveHorusMasterStatus(status: String, promise: Promise, completion: AtomicBoolean) {
-    if (!completion.compareAndSet(false, true)) return
+  private fun resolveHorusMasterStatus(status: String, promise: Promise, completion: HorusMasterRequestCompletion) {
+    if (!completion.claim()) return
     promise.resolve(Arguments.createMap().apply {
       putString("status", status)
       putBoolean("active", horusMasterGate.isActive())
@@ -236,10 +235,10 @@ class HorusDeviceModule(
   private fun resolveHorusMasterDecision(
     decision: HorusMasterGate.Decision,
     promise: Promise,
-    completion: AtomicBoolean,
+    completion: HorusMasterRequestCompletion,
     completionClaimed: Boolean = false,
   ) {
-    if (!completionClaimed && !completion.compareAndSet(false, true)) return
+    if (!completionClaimed && !completion.claim()) return
     if (decision == HorusMasterGate.Decision.GRANTED) {
       val notificationsEnabled = (appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
         .areNotificationsEnabled()
