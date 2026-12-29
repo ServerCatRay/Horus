@@ -378,7 +378,11 @@ internal object HorusOpenCodeRuntime {
 
   fun wrapSessionCommand(command: String): String? {
     if (!command.contains(INVOCATION)) return null
-    return "stty echo 2>/dev/null || true; \"\$HOME/.local/bin/$SETUP_NAME\" || exit \$?; if [ -x \"\$HOME/.local/bin/claude\" ]; then export OPENCODE_CLAUDE_PATH=\"\$HOME/.local/bin/claude\"; fi; $command"
+    val codexAgent = """{"description":"Modelo OpenAI mediante ChatGPT OAuth; no ejecuta Codex CLI; hereda el modelo seleccionado","mode":"primary"}"""
+    val claudeAgent = """{"description":"Claude Code nativo integrado en OpenCode","mode":"primary","model":"claude-agent/opus#high"}"""
+    val configWithoutClaude = """{"agents":{"horus-codex":$codexAgent}}"""
+    val configWithClaude = """{"agents":{"horus-claude-code":$claudeAgent,"horus-codex":$codexAgent}}"""
+    return "stty echo 2>/dev/null || true; \"\$HOME/.local/bin/$SETUP_NAME\" || exit \$?; if [ -x \"\$HOME/.local/bin/claude\" ]; then export OPENCODE_CLAUDE_PATH=\"\$HOME/.local/bin/claude\"; export OPENCODE_CONFIG_CONTENT='$configWithClaude'; else export OPENCODE_CONFIG_CONTENT='$configWithoutClaude'; fi; $command"
   }
 }
 
