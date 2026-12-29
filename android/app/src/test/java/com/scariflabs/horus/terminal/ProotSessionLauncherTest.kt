@@ -1596,7 +1596,7 @@ class ProotSessionLauncherTest {
   }
 
   @Test
-  fun OpenCodeSessionRegistersNativeClaudeAndCodexAgents() {
+  fun openCodeSessionRegistersNativeClaudeAndCodexAgents() {
     val base = Files.createTempDirectory("horus-opencode-agents").toFile()
     try {
       val rootfs = File(base, "rootfs").apply { mkdirs() }
