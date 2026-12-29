@@ -1982,19 +1982,23 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
       mark_provision_stage base_ready
 
       target_marker=/root/.cache/horus/${'$'}target.ready
-      if [ "${'$'}target" = claude ] && { [ ! -f "${'$'}target_marker" ] || [ ! -x /root/.local/bin/claude ]; }; then
+      claude_version_ready() {
+        claude_version=${'$'}(/root/.local/bin/claude --version 2>/dev/null | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+' | head -n 1 || true)
+        [ -n "${'$'}claude_version" ] || return 1
+        printf '%s\\n' "${'$'}claude_version" | awk -F. '{ exit !(${'$'}1 > 2 || (${'$'}1 == 2 && (${'$'}2 > 1 || (${'$'}2 == 1 && ${'$'}3 >= 248)))) }'
+      }
+      if { [ "${'$'}target" = claude ] || [ "${'$'}target" = opencode ]; } && ! claude_version_ready; then
         mark_provision_stage claude
         install_claude() {
           rm -f /root/.local/bin/claude /root/.cache/horus/claude-install.sh
           curl --connect-timeout 15 --max-time 300 -fsSL https://claude.ai/install.sh -o /root/.cache/horus/claude-install.sh || return 1
-          # Where claude.ai is blocked it can answer with a web page, and
-          # bash would print its HTML as errors.
+          # Reject an HTML/error page before passing the installer to bash.
           if [ "${'$'}(head -c 2 /root/.cache/horus/claude-install.sh)" != '#!' ]; then
-            printf '%s\n' "$CLAUDE_INSTALLER_NOT_SCRIPT" >&2
+            printf '%s\\n' "$CLAUDE_INSTALLER_NOT_SCRIPT" >&2
             return 1
           fi
-          bash /root/.cache/horus/claude-install.sh
-          test -x /root/.local/bin/claude
+          bash /root/.cache/horus/claude-install.sh || return 1
+          claude_version_ready
         }
         if ! run_downloading 'Claude Code' "${'$'}(claude_download_kb)" /root/.claude/downloads /root/.cache/horus/claude-install.log install_claude; then
           mark_provision_stage claude_failed
