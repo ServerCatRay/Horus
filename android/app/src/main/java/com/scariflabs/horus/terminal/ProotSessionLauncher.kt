@@ -1129,11 +1129,11 @@ class ProotSessionLauncher(
 
   private fun hasOpenCodePayload(guestHomeDir: File): Boolean {
     // OpenCode's npm postinstall copies the platform-native ELF over the
-    // package's bin/opencode.cjs entry point. The suffix remains .cjs, but
+    // package's bin/opencode.exe entry point. The suffix remains .cjs, but
     // the installed file must be a 64-bit little-endian AArch64 executable.
     val entry = File(
       guestHomeDir,
-      ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs",
+      ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe",
     )
     if (!entry.isFile || !entry.canRead() || !entry.canExecute()) return false
     return runCatching {
@@ -1155,7 +1155,7 @@ class ProotSessionLauncher(
   private fun openCodePayloadStamp(guestHomeDir: File): String? {
     val entry = File(
       guestHomeDir,
-      ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs",
+      ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe",
     ).takeIf { it.isFile && it.canExecute() } ?: return null
     return filePayloadStamp(entry)
   }
@@ -1246,8 +1246,9 @@ class ProotSessionLauncher(
           hasCodexPayload(guestHomeDir) &&
           hasProcpsPs(rootfsDir)
       TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE ->
-        hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs") &&
-          hasOpenCodePayload(guestHomeDir)
+        hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe") &&
+          hasOpenCodePayload(guestHomeDir) &&
+          hasClaudeLauncher(guestHomeDir)
       else -> false
     }
   }
@@ -2043,7 +2044,7 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
           exit 23
         fi
       fi
-      opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+      opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
       opencode_payload_valid=false
       opencode_payload_stamp=
       if [ "${'$'}target" = opencode ] && [ -f "${'$'}opencode_entry" ]; then
@@ -2068,7 +2069,7 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           mark_provision_stage opencode_failed
           exit 24
@@ -2133,7 +2134,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -2203,6 +2204,28 @@ EOF
       else
         $APK_MIRROR_SCRIPT
         printf '%s\n\033[1A\033[2K' HORUS_TOOLCHAIN_READY
+      fi
+      if [ "${'$'}{HORUS_TOOLCHAIN_TARGET:-}" = opencode ]; then
+        claude_launcher="/home/${'$'}session_username/.local/bin/claude"
+        if [ -L "${'$'}claude_launcher" ]; then
+          claude_target="${'$'}(readlink "${'$'}claude_launcher" 2>/dev/null || true)"
+          case "${'$'}claude_target" in
+            /root/*)
+              claude_relative="${'$'}{claude_target#/root/}"
+              rm -f "${'$'}claude_launcher"
+              printf '%s\n' '#!/bin/sh' "exec \"\${'$'}HOME/${'$'}claude_relative\" \"\${'$'}@\"" > "${'$'}claude_launcher"
+              chmod u+rx "${'$'}claude_launcher"
+              ;;
+            /*)
+              rm -f "${'$'}claude_launcher"
+              printf '%s\n' '#!/bin/sh' "exec \"${'$'}claude_target\" \"\${'$'}@\"" > "${'$'}claude_launcher"
+              chmod u+rx "${'$'}claude_launcher"
+              ;;
+          esac
+        fi
+        if [ ! -x "${'$'}claude_launcher" ]; then
+          printf '%s\n' 'Claude Agent CLI unavailable; OpenCode continues.' >&2
+        fi
       fi
       # The install log has done its job; start the app on a clean screen
       # with no scrollback, as apps like Claude Code draw inline below it.
@@ -2424,7 +2447,7 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
       install_opencode() {
         node_packages || return 1
         npm install --global --allow-scripts=@opencode/cli --prefix "${'$'}HOME/.local/opencode-v2" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && [ "${'$'}("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ] && write_launcher '' "${'$'}entry"
       }
       agent_ready() {
