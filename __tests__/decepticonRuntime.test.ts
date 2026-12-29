@@ -123,4 +123,32 @@ describe('DecepticonRuntimeController', () => {
       message: 'Decepticon runtime disconnected',
     });
   });
+
+  test('closes a connected session when no known roles are reported', async () => {
+    const d = driver({
+      connect: jest.fn().mockResolvedValue({availableRoles: ['unknown']}),
+    });
+    const runtime = new DecepticonRuntimeController(d);
+    expect((await runtime.enable()).state).toBe('ERROR');
+    expect(d.disconnect).toHaveBeenCalledWith({drain: true});
+  });
+
+  test('does not overwrite a disconnect event while draining on shutdown', async () => {
+    let finish!: () => void;
+    const disconnect = jest.fn(() => new Promise<void>(resolve => {
+      finish = resolve;
+    }));
+    const runtime = new DecepticonRuntimeController(driver({disconnect}));
+    await runtime.enable();
+    const stopping = runtime.disable();
+    await Promise.resolve();
+    runtime.markDisconnected('connection lost while stopping');
+    finish();
+    await stopping;
+    expect(runtime.getSnapshot()).toEqual({
+      state: 'DISCONNECTED',
+      availableRoles: [],
+      message: 'connection lost while stopping',
+    });
+  });
 });
