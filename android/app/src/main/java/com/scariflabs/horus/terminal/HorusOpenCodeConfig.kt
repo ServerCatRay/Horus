@@ -65,7 +65,7 @@ internal object HorusOpenCodeConfig {
     }
     root.put("plugins", merged)
 
-    return try {
+    val configWritten = try {
       val atomic = AtomicFile(configFile)
       val stream = atomic.startWrite()
       try {
@@ -79,8 +79,55 @@ internal object HorusOpenCodeConfig {
     } catch (_: Exception) {
       false
     }
+    if (!configWritten) return false
+    return writeCodexSetupScript(home)
   }
 
+  private fun writeCodexSetupScript(home: File): Boolean {
+    val localBin = File(home, ".local/bin")
+    if (Files.isSymbolicLink(File(home, ".local").toPath()) ||
+      Files.isSymbolicLink(localBin.toPath())
+    ) return false
+    if (!localBin.isDirectory && !localBin.mkdirs()) return false
+    val script = File(localBin, "horus-opencode-codex-setup")
+    if (Files.isSymbolicLink(script.toPath())) return false
+    val temporary = File(localBin, ".horus-opencode-codex-setup.tmp")
+    return try {
+      temporary.writeText(CODEX_SETUP_SCRIPT, StandardCharsets.UTF_8)
+      if (!temporary.setExecutable(true, true) && !temporary.canExecute()) return false
+      if (script.exists() && !script.delete()) return false
+      if (!temporary.renameTo(script)) return false
+      script.setExecutable(true, true) || script.canExecute()
+    } catch (_: Exception) {
+      temporary.delete()
+      false
+    }
+  }
+
+  private const val CODEX_SETUP_SCRIPT = """#!/bin/sh
+set -eu
+prefix="$HOME/.local"
+entry="$prefix/lib/node_modules/@openai/codex/bin/codex.js"
+package="$prefix/lib/node_modules/@openai/codex/package.json"
+usable() {
+  [ -f "$entry" ] || return 1
+  chmod u+rx "$entry" 2>/dev/null || true
+  [ -x "$entry" ] || return 1
+  node "$entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('$package').version" 2>/dev/null || true)"
+  [ -n "$version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "$version" || return 1
+}
+if ! usable; then
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+fi
+if ! usable; then
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "$package")"
+  npm install --global --prefix "$prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "$spec"
+fi
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+"""
+  
   private fun isCodexPlugin(entry: Any?): Boolean {
     val packageName = when (entry) {
       is String -> entry
