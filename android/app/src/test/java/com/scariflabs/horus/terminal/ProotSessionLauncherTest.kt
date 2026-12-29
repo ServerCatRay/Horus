@@ -1542,29 +1542,42 @@ class ProotSessionLauncherTest {
       File(rootfs, "usr/bin/node").apply { requireNotNull(parentFile).mkdirs(); writeText("node"); setExecutable(true) }
       File(rootfs, "usr/bin/npm").apply { writeText("npm"); setExecutable(true) }
       val home = File(base, "home").apply { mkdirs() }
-      val entry = File(home, ".local/lib/node_modules/opencode-ai/bin/opencode")
-      val payloadTarget = File(home, ".local/lib/node_modules/opencode-ai/bin/opencode-payload").apply {
+      val entry = File(home, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe")
+      val payloadTarget = File(home, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode-native").apply {
         requireNotNull(parentFile).mkdirs()
-        writeBytes(byteArrayOf(0x7f, 0x45, 0x4c, 0x46, 0x01))
+        writeBytes(byteArrayOf(
+          0x7f, 0x45, 0x4c, 0x46, 0x02, 0x01, 0x01, 0x00,
+          0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+          0x00, 0x00, 0xb7.toByte(), 0x00,
+        ))
         setExecutable(true)
       }
       Files.createSymbolicLink(entry.toPath(), payloadTarget.toPath())
       File(home, ".local/bin/opencode").apply {
         requireNotNull(parentFile).mkdirs()
-        writeText("#!/bin/sh\nexec \"\$HOME/.local/lib/node_modules/opencode-ai/bin/opencode\" \"\$@\"\n")
+        writeText("#!/bin/sh\\nexec \\\"\\$HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe\\\" \\\"\\$@\\\"\\n")
+        setExecutable(true)
+      }
+      val claudeLauncher = File(home, ".local/bin/claude").apply {
+        writeText("#!/bin/sh\\n")
         setExecutable(true)
       }
       val attributes = Files.readAttributes(entry.toPath(), "unix:size,lastModifiedTime,ino,dev")
       val stamp = "${attributes["size"]}:${(attributes["lastModifiedTime"] as FileTime).toMillis() / 1000}:${attributes["ino"]}:${attributes["dev"]}"
       File(home, ".cache/horus/opencode.ready").apply {
         requireNotNull(parentFile).mkdirs()
-        writeText("ready:$stamp\n")
+        writeText("ready:$stamp\\n")
       }
       val hostProc = File(base, "proc").apply { mkdirs() }
-      File(hostProc, "stat").writeText("live stat\n")
-      File(hostProc, "loadavg").writeText("0.01 0.02 0.03 1/2 3\n")
+      File(hostProc, "stat").writeText("live stat\\n")
+      File(hostProc, "loadavg").writeText("0.01 0.02 0.03 1/2 3\\n")
       val launcher = launcher(base, hostProc)
 
+      assertTrue(launcher.hasProvisionedToolchain(rootfs, home, TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE))
+      assertTrue(claudeLauncher.delete())
+      assertFalse(launcher.hasProvisionedToolchain(rootfs, home, TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE))
+      claudeLauncher.writeText("#!/bin/sh\\n")
+      claudeLauncher.setExecutable(true)
       assertTrue(launcher.hasProvisionedToolchain(rootfs, home, TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE))
       // Debian's npm is npm's own release in /usr/local/bin.
       val debianNpm = File(rootfs, "usr/local/bin/npm").apply { requireNotNull(parentFile).mkdirs() }
