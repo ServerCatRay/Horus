@@ -5,7 +5,7 @@ import android.content.Context
 /**
  * One in-process gate shared by the React Native device module and the
  * HORUS-MASTER foreground service. The service intentionally runs in the
- * default app process; process death destroys this in-memory grant.
+ * default app process; grants currently remain process-scoped.
  */
 internal object HorusMasterRuntime {
   @Volatile private var instance: HorusMasterGate? = null
