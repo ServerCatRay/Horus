@@ -18,9 +18,12 @@ La autenticación se realiza en el HOME de OpenCode. HORUS no copia credenciales
 OpenCode V2 incluye el proveedor OpenAI. Para conectarlo:
 
 1. Ejecuta `/connect`.
-2. Elige **OpenAI** y **Sign in with ChatGPT**.
-3. Completa la autenticación en el navegador.
-4. Ejecuta `/models` y selecciona uno de los modelos disponibles para tu cuenta.
+2. Elige **OpenAI** y **Codex device code**.
+3. Abre `https://auth.openai.com/codex/device` en el navegador.
+4. Introduce el código temporal que muestra OpenCode.
+5. Vuelve a OpenCode y ejecuta `/models` para elegir un modelo.
+
+El código de dispositivo evita el callback localhost:1455 y no necesita una API key.
 
 Esto permite usar modelos OpenAI dentro de OpenCode, pero **no ejecuta el agente autónomo Codex CLI**.
 
