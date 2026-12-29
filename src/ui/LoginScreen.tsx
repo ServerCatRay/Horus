@@ -119,7 +119,7 @@ export function LoginScreen({users, onLogin, error, notice, initialUser}: LoginS
         <Text style={[styles.distro, styles.distroChosen]}>{DISTRO_NAMES[selected.distro]}</Text>
         <Animated.View style={[styles.field, {transform: [{translateX: shake}]}]}>
           <TextInput
-            accessibilityLabel={`${selected.username}’s password`}
+            accessibilityLabel={`Contraseña de ${selected.username}`}
             autoCapitalize="none"
             autoCorrect={false}
             autoFocus
