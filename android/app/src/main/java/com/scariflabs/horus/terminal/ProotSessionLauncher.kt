@@ -2075,8 +2075,67 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
       if [ "${'$'}target" = opencode ]; then
         # Claude Agent is built into OpenCode V2. Make its CLI reachable from
         # the non-root OpenCode harness HOME rather than through /root.
-        if ! {
-          claude_launcher=/root/.local/bin/claude
+        claude_launcher=/root/.local/bin/claude
+        if [ -L "${'
+          if [ -L "${'$'}claude_launcher" ]; then
+            claude_target="${'$'}(readlink -f "${'$'}claude_launcher" 2>/dev/null || true)"
+            case "${'$'}claude_target" in
+              /root/*)
+                claude_relative="${'$'}{claude_target#/root/}"
+                rm -f "${'$'}claude_launcher"
+                cat > "${'$'}claude_launcher" <<EOF
+#!/bin/sh
+exec "\\${'$'}HOME/${'$'}claude_relative" "\\${'$'}@"
+EOF
+                ;;
+              /*)
+                rm -f "${'$'}claude_launcher"
+                cat > "${'$'}claude_launcher" <<EOF
+#!/bin/sh
+exec "${'$'}claude_target" "\\${'$'}@"
+EOF
+                ;;
+              *) exit 25 ;;
+            esac
+          fi
+          test ! -L "${'$'}claude_launcher"
+          if [ ! -x "${'$'}claude_launcher" ]; then chmod u+rx "${'$'}claude_launcher"; fi
+          test -x "${'$'}claude_launcher"
+        }; then
+          mark_provision_stage normalize_failed
+          exit 25
+        fi
+      fi}claude_launcher" ] || [ -x "${'
+          if [ -L "${'$'}claude_launcher" ]; then
+            claude_target="${'$'}(readlink -f "${'$'}claude_launcher" 2>/dev/null || true)"
+            case "${'$'}claude_target" in
+              /root/*)
+                claude_relative="${'$'}{claude_target#/root/}"
+                rm -f "${'$'}claude_launcher"
+                cat > "${'$'}claude_launcher" <<EOF
+#!/bin/sh
+exec "\\${'$'}HOME/${'$'}claude_relative" "\\${'$'}@"
+EOF
+                ;;
+              /*)
+                rm -f "${'$'}claude_launcher"
+                cat > "${'$'}claude_launcher" <<EOF
+#!/bin/sh
+exec "${'$'}claude_target" "\\${'$'}@"
+EOF
+                ;;
+              *) exit 25 ;;
+            esac
+          fi
+          test ! -L "${'$'}claude_launcher"
+          if [ ! -x "${'$'}claude_launcher" ]; then chmod u+rx "${'$'}claude_launcher"; fi
+          test -x "${'$'}claude_launcher"
+        }; then
+          mark_provision_stage normalize_failed
+          exit 25
+        fi
+      fi}claude_launcher" ]; then
+          if ! {
           if [ -L "${'$'}claude_launcher" ]; then
             claude_target="${'$'}(readlink -f "${'$'}claude_launcher" 2>/dev/null || true)"
             case "${'$'}claude_target" in
