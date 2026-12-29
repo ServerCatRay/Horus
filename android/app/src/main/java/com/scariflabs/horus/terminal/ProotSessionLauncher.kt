@@ -2126,8 +2126,8 @@ EOF
             opencode_expected=${'$'}(printf '#!/bin/sh\nexec /usr/bin/node "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
             if [ ! -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ] || [ ! -x "${'$'}opencode_launcher" ] || [ "${'$'}(cat "${'$'}opencode_launcher" 2>/dev/null || true)" != "${'$'}opencode_expected" ]; then
               rm -f "${'$'}opencode_launcher"
-              # OpenCode's postinstall selects a native Linux binary named
-              # opencode.exe on Alpine; it must not be passed to Node.
+              # The V2 package exposes a JavaScript entrypoint; invoke it
+              # through Node instead of relying on npm's generated bin shim.
               cat > "${'$'}opencode_launcher" <<EOF
 #!/bin/sh
 exec /usr/bin/node "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
