@@ -31,6 +31,7 @@ class HorusOpenCodeRuntimeTest {
 
     assertNotNull(wrapped)
     assertTrue(wrapped!!.contains("horus-opencode-v2-setup"))
+    assertTrue(wrapped.contains("OPENCODE_CLAUDE_PATH"))
     assertTrue(wrapped.contains("exec zsh -fc 'opencode'"))
     assertFalse(wrapped.contains("exec zsh -fc 'horus-opencode-v2'"))
   }
