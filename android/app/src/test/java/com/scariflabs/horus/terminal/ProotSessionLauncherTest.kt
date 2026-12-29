@@ -668,9 +668,8 @@ class ProotSessionLauncherTest {
       val config = openCodeLaunch.environment.first { it.startsWith("OPENCODE_CONFIG_CONTENT=") }
       assertTrue(openCodeLaunch.environment.contains("OPENCODE_CLAUDE_PATH=/home/harness_opencode/.local/bin/claude"))
       assertTrue(config.contains("horus-claude-code"))
-      assertTrue(config.contains("claude-agent/opus#high"))
       assertTrue(config.contains("horus-codex"))
-      assertTrue(config.contains("openai/gpt-6.1-sol"))
+      assertTrue(config.contains("hereda el modelo seleccionado"))
       assertTrue(config.contains("no ejecuta Codex CLI"))
 
       val codexOnlyHome = File(base, "harness-homes/opencode-no-claude").apply { mkdirs() }
