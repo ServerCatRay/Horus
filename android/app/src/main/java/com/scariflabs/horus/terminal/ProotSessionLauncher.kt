@@ -1116,7 +1116,7 @@ class ProotSessionLauncher(
   private fun hasOpenCodePayload(guestHomeDir: File): Boolean {
     val entry = listOf(
       File(guestHomeDir, ".local/lib/node_modules/opencode-ai/bin/opencode"),
-      File(guestHomeDir, ".local/lib/node_modules/opencode-ai/bin/opencode.exe"),
+      File(guestHomeDir, ".local/lib/node_modules/opencode-ai/bin/opencode.cjs"),
     ).firstOrNull { it.isFile && it.canExecute() } ?: return false
     return runCatching {
       entry.inputStream().use {
@@ -1128,7 +1128,7 @@ class ProotSessionLauncher(
   private fun openCodePayloadStamp(guestHomeDir: File): String? {
     val entry = listOf(
       File(guestHomeDir, ".local/lib/node_modules/opencode-ai/bin/opencode"),
-      File(guestHomeDir, ".local/lib/node_modules/opencode-ai/bin/opencode.exe"),
+      File(guestHomeDir, ".local/lib/node_modules/opencode-ai/bin/opencode.cjs"),
     ).firstOrNull { it.isFile && it.canExecute() } ?: return null
     return filePayloadStamp(entry)
   }
@@ -1220,7 +1220,7 @@ class ProotSessionLauncher(
           hasProcpsPs(rootfsDir)
       TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE ->
         (hasPortableShellLauncher(guestHomeDir, launcher, ".local/lib/node_modules/opencode-ai/bin/opencode") ||
-          hasPortableShellLauncher(guestHomeDir, launcher, ".local/lib/node_modules/opencode-ai/bin/opencode.exe")) &&
+          hasPortableShellLauncher(guestHomeDir, launcher, ".local/lib/node_modules/opencode-ai/bin/opencode.cjs")) &&
           hasOpenCodePayload(guestHomeDir)
       else -> false
     }
@@ -2013,7 +2013,7 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
       fi
       opencode_entry=/root/.local/lib/node_modules/opencode-ai/bin/opencode
       if [ ! -f "${'$'}opencode_entry" ]; then
-        opencode_entry=/root/.local/lib/node_modules/opencode-ai/bin/opencode.exe
+        opencode_entry=/root/.local/lib/node_modules/opencode-ai/bin/opencode.cjs
       fi
       opencode_payload_valid=false
       opencode_payload_stamp=
@@ -2047,7 +2047,7 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
         fi
         opencode_entry=/root/.local/lib/node_modules/opencode-ai/bin/opencode
         if [ ! -f "${'$'}opencode_entry" ]; then
-          opencode_entry=/root/.local/lib/node_modules/opencode-ai/bin/opencode.exe
+          opencode_entry=/root/.local/lib/node_modules/opencode-ai/bin/opencode.cjs
         fi
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && "${'$'}opencode_entry" --version >/dev/null; }; then
           mark_provision_stage opencode_failed
@@ -2115,7 +2115,7 @@ EOF
           if ! {
             opencode_entry=/root/.local/lib/node_modules/opencode-ai/bin/opencode
             if [ ! -f "${'$'}opencode_entry" ]; then
-              opencode_entry=/root/.local/lib/node_modules/opencode-ai/bin/opencode.exe
+              opencode_entry=/root/.local/lib/node_modules/opencode-ai/bin/opencode.cjs
             fi
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
@@ -2125,7 +2125,7 @@ EOF
             if [ ! -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ] || [ ! -x "${'$'}opencode_launcher" ] || [ "${'$'}(cat "${'$'}opencode_launcher" 2>/dev/null || true)" != "${'$'}opencode_expected" ]; then
               rm -f "${'$'}opencode_launcher"
               # OpenCode's postinstall selects a native Linux binary named
-              # opencode.exe on Alpine; it must not be passed to Node.
+              # opencode.cjs on Alpine; it must not be passed to Node.
               cat > "${'$'}opencode_launcher" <<EOF
 #!/bin/sh
 exec "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
@@ -2405,7 +2405,7 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
       }
       install_opencode() {
         install_npm_agent opencode-ai || return 1
-        # The package may pick a native binary named opencode.exe (it does on Alpine).
+        # The package may pick a native binary named opencode.cjs (it does on Alpine).
         entry="${'$'}HOME/.local/lib/node_modules/opencode-ai/bin/opencode"
         [ -f "${'$'}entry" ] || entry="${'$'}entry.exe"
         test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && write_launcher '' "${'$'}entry"
