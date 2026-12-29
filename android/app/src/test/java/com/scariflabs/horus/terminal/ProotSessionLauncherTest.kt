@@ -549,24 +549,14 @@ class ProotSessionLauncherTest {
       assertFalse(launch.argv.contains("-i"))
       assertEquals(listOf("/bin/sh", "-c"), launch.argv.takeLast(3).dropLast(1))
       assertTrue(launch.argv.last().contains("@openai/codex"))
-      assertTrue(launch.argv.last().contains("@opencode/cli@2.6.7"))
+      assertTrue(launch.argv.last().contains("opencode-ai"))
       assertTrue(launch.argv.last().contains("https://claude.ai/install.sh"))
       assertTrue(launch.argv.last().contains("github-cli"))
       assertTrue(launch.argv.last().contains("claude_failed"))
-      assertTrue(launch.argv.last().contains("claude_version_ready"))
-      assertTrue(launch.argv.last().contains("target" + " = claude"))
-      assertTrue(launch.argv.last().contains("target" + " = opencode"))
-      assertTrue(launch.argv.last().contains("Claude Agent is built into OpenCode V2"))
-      assertTrue(launch.argv.last().contains(">= 248"))
       assertTrue(launch.argv.last().contains("head -n 1"))
       assertTrue(launch.argv.last().contains("npm install --global --force"))
       assertTrue(launch.argv.last().contains("--include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex"))
-      assertTrue(launch.argv.last().contains("--allow-scripts=@opencode/cli --prefix /root/.local/opencode-v2"))
-      assertTrue(launch.argv.last().contains("--no-progress --loglevel=error @opencode/cli@2.6.7"))
-      assertTrue(launch.argv.last().contains("@opencode/cli/bin/opencode.exe"))
-      assertTrue(launch.argv.last().contains("opencode v2.6.7"))
-      assertFalse(launch.argv.last().contains("opencode-ai"))
-      assertFalse(launch.argv.last().contains("npm install --global --prefix /root/.local/opencode-v2 --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7"))
+      assertTrue(launch.argv.last().contains("--no-progress --loglevel=error opencode-ai"))
       assertTrue(launch.argv.last().contains("stat -L -c '%s:%Y:%i:%d'"))
       assertTrue(launch.argv.last().contains("curl --connect-timeout 15 --max-time 300 -fsSL"))
       assertTrue(launch.argv.last().contains("[ -L \"${'$'}codex_launcher\" ]"))
@@ -639,48 +629,6 @@ class ProotSessionLauncherTest {
       )
       assertTrue(readyLaunch.environment.contains("HORUS_SKIP_TOOLCHAIN_PROVISION=1"))
       assertTrue(readyLaunch.argv.any { it.contains("HORUS_SKIP_TOOLCHAIN_PROVISION") })
-
-      val openCodeHome = File(base, "harness-homes/opencode").apply { mkdirs() }
-      File(openCodeHome, ".local/bin/claude").apply {
-        requireNotNull(parentFile).mkdirs()
-        writeText("#!/bin/sh\nexit 0\n")
-        setExecutable(true)
-      }
-      val openCodeLaunch = launcher(base, hostProc).toolchainSessionLaunchSpec(
-        rootfsDir = rootfs,
-        guestHomeDir = openCodeHome,
-        workspaceDir = workspace,
-        guestUsername = "harness_opencode",
-        guestUid = 61_003,
-        guestGid = 1_000,
-        target = TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE,
-        sessionCommand = "exec opencode",
-        provision = false,
-      )
-      val openCodeConfig = openCodeLaunch.environment.first { it.startsWith("OPENCODE_CONFIG_CONTENT=") }
-      assertTrue(openCodeLaunch.environment.contains("OPENCODE_CLAUDE_PATH=/home/harness_opencode/.local/bin/claude"))
-      assertTrue(openCodeConfig.contains("horus-claude-code"))
-      assertTrue(openCodeConfig.contains("claude-agent/opus#high"))
-      assertTrue(openCodeConfig.contains("horus-codex"))
-      assertTrue(openCodeConfig.contains("openai/gpt-6.1-sol"))
-      assertTrue(openCodeConfig.contains("no ejecuta Codex CLI"))
-
-      val openCodeHomeWithoutClaude = File(base, "harness-homes/opencode-no-claude").apply { mkdirs() }
-      val openCodeLaunchWithoutClaude = launcher(base, hostProc).toolchainSessionLaunchSpec(
-        rootfsDir = rootfs,
-        guestHomeDir = openCodeHomeWithoutClaude,
-        workspaceDir = workspace,
-        guestUsername = "harness_opencode_no_claude",
-        guestUid = 61_004,
-        guestGid = 1_000,
-        target = TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE,
-        sessionCommand = "exec opencode",
-        provision = false,
-      )
-      val codexOnlyConfig = openCodeLaunchWithoutClaude.environment.first { it.startsWith("OPENCODE_CONFIG_CONTENT=") }
-      assertFalse(openCodeLaunchWithoutClaude.environment.any { it.startsWith("OPENCODE_CLAUDE_PATH=") })
-      assertFalse(codexOnlyConfig.contains("horus-claude-code"))
-      assertTrue(codexOnlyConfig.contains("horus-codex"))
     } finally {
       base.deleteRecursively()
     }
@@ -813,7 +761,7 @@ class ProotSessionLauncherTest {
         ProotSessionLauncher.OPENCODE_AGENT_INSTRUCTIONS_BEGIN,
         ProotSessionLauncher.OPENCODE_AGENT_INSTRUCTIONS_END,
         "harness_opencode",
-        "@opencode/cli@2.6.7",
+        "opencode-ai",
         ".claude/CLAUDE.md",
       ),
     )
@@ -1455,14 +1403,14 @@ class ProotSessionLauncherTest {
       )
       val guestRoot = File(base, "guest-root").apply { mkdirs() }
       val guestBin = File(guestRoot, ".local/bin").apply { mkdirs() }
-      val payloadDir = File(guestRoot, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin").apply { mkdirs() }
+      val payloadDir = File(guestRoot, ".local/lib/node_modules/opencode-ai/bin").apply { mkdirs() }
       val cacheDir = File(guestRoot, ".cache/horus").apply { mkdirs() }
       val versionLog = File(base, "version.log")
       val npmLog = File(base, "npm.log")
       val packageLog = File(base, "package-manager.log")
-      val entry = File(payloadDir, "opencode.exe")
+      val entry = File(payloadDir, "opencode")
       val entryPath = entry.absolutePath
-      entry.writeText("#!/bin/sh\nif [ \"${'$'}1\" = --version ]; then printf 'version\\n' >> '${versionLog.absolutePath}'; printf 'opencode v2.6.7\\n'; fi\n")
+      entry.writeText("#!/bin/sh\nif [ \"${'$'}1\" = --version ]; then printf 'version\\n' >> '${versionLog.absolutePath}'; fi\n")
       entry.setExecutable(true)
       fun command(name: String, body: String) {
         File(guestBin, name).apply {
@@ -1472,7 +1420,6 @@ class ProotSessionLauncherTest {
       }
       command("zsh", "exit 0")
       command("node", "exit 0")
-      command("claude", "printf '2.1.267\\n'")
       // This fast-path fixture has a ready Node/npm toolchain on either host
       // distribution. Never let a missing fixture invoke the host's apt/apk.
       for (manager in listOf("apt-get", "apk")) {
@@ -1492,10 +1439,10 @@ class ProotSessionLauncherTest {
         "npm",
         "printf 'npm\\n' >> '${npmLog.absolutePath}'\n" +
           "[ ! -e '${entryPath}' ] || exit 92\nmkdir -p '${payloadDir.absolutePath}'\n" +
-          "cat > '${entryPath}' <<'HORUS_TEST_ENTRY'\n#!/bin/sh\nif [ \"${'$'}1\" = --version ]; then printf 'version\\n' >> '${versionLog.absolutePath}'; printf 'opencode v2.6.7\\n'; fi\nHORUS_TEST_ENTRY\nchmod u+rx '${entryPath}'",
+          "cat > '${entryPath}' <<'HORUS_TEST_ENTRY'\n#!/bin/sh\nif [ \"${'$'}1\" = --version ]; then printf 'version\\n' >> '${versionLog.absolutePath}'; fi\nHORUS_TEST_ENTRY\nchmod u+rx '${entryPath}'",
       )
       val launcher = File(guestBin, "opencode")
-      val expectedLauncher = "#!/bin/sh\nexec \"${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe\" \"${'$'}@\"\n"
+      val expectedLauncher = "#!/bin/sh\nexec \"${'$'}HOME/.local/lib/node_modules/opencode-ai/bin/opencode\" \"${'$'}@\"\n"
       launcher.writeText(expectedLauncher)
       launcher.setExecutable(true)
       Files.setLastModifiedTime(launcher.toPath(), FileTime.fromMillis(1_000_000_000_000L))
@@ -1595,23 +1542,16 @@ class ProotSessionLauncherTest {
       File(rootfs, "usr/bin/node").apply { requireNotNull(parentFile).mkdirs(); writeText("node"); setExecutable(true) }
       File(rootfs, "usr/bin/npm").apply { writeText("npm"); setExecutable(true) }
       val home = File(base, "home").apply { mkdirs() }
-      val entry = File(home, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe")
-      entry.apply {
+      val entry = File(home, ".local/lib/node_modules/opencode-ai/bin/opencode")
+      val payloadTarget = File(home, ".local/lib/node_modules/opencode-ai/bin/opencode-payload").apply {
         requireNotNull(parentFile).mkdirs()
-        writeBytes(byteArrayOf(
-          0x7f, 0x45, 0x4c, 0x46, 0x02, 0x01, 0x01, 0x00,
-          0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-          0x00, 0x00, 0xb7.toByte(), 0x00,
-        ))
+        writeBytes(byteArrayOf(0x7f, 0x45, 0x4c, 0x46, 0x01))
         setExecutable(true)
       }
+      Files.createSymbolicLink(entry.toPath(), payloadTarget.toPath())
       File(home, ".local/bin/opencode").apply {
         requireNotNull(parentFile).mkdirs()
-        writeText("#!/bin/sh\nexec \"\$HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe\" \"\$@\"\n")
-        setExecutable(true)
-      }
-      val claudeLauncher = File(home, ".local/bin/claude").apply {
-        writeText("#!/bin/sh\nexec \"\$HOME/.local/share/claude/claude\" \"\$@\"\n")
+        writeText("#!/bin/sh\nexec \"\$HOME/.local/lib/node_modules/opencode-ai/bin/opencode\" \"\$@\"\n")
         setExecutable(true)
       }
       val attributes = Files.readAttributes(entry.toPath(), "unix:size,lastModifiedTime,ino,dev")
@@ -1626,11 +1566,6 @@ class ProotSessionLauncherTest {
       val launcher = launcher(base, hostProc)
 
       assertTrue(launcher.hasProvisionedToolchain(rootfs, home, TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE))
-      assertTrue(claudeLauncher.delete())
-      assertTrue(
-        "Claude Agent is optional; a valid OpenCode runtime remains ready without the Claude CLI",
-        launcher.hasProvisionedToolchain(rootfs, home, TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE),
-      )
       // Debian's npm is npm's own release in /usr/local/bin.
       val debianNpm = File(rootfs, "usr/local/bin/npm").apply { requireNotNull(parentFile).mkdirs() }
       assertTrue(File(rootfs, "usr/bin/npm").renameTo(debianNpm))
@@ -1638,8 +1573,8 @@ class ProotSessionLauncherTest {
       assertTrue(debianNpm.delete())
       assertFalse(launcher.hasProvisionedToolchain(rootfs, home, TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE))
       File(rootfs, "usr/bin/npm").apply { writeText("npm"); setExecutable(true) }
-      val currentMtime = Files.getLastModifiedTime(entry.toPath()).toMillis()
-      Files.setLastModifiedTime(entry.toPath(), FileTime.fromMillis(currentMtime + 2_000))
+      val currentMtime = Files.getLastModifiedTime(payloadTarget.toPath()).toMillis()
+      Files.setLastModifiedTime(payloadTarget.toPath(), FileTime.fromMillis(currentMtime + 2_000))
       assertFalse(launcher.hasProvisionedToolchain(rootfs, home, TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE))
     } finally {
       base.deleteRecursively()
