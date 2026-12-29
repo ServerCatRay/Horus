@@ -50,7 +50,7 @@ export function decepticonRolePurpose(role: DecepticonRoleId): DecepticonRolePur
 export class DecepticonRuntimeController {
   private snapshot: DecepticonSnapshot = {state: 'OFF', availableRoles: []};
   private transition: Promise<DecepticonSnapshot> | null = null;
-  private listeners = new Set<(snapshot: DecepticonSnapshot) => void>();
+  private listeners = new Set<(snapshot: DecepticonSnapshot) => void>();\n  private connectionGeneration = 0;
 
   constructor(private readonly driver: DecepticonDriver) {}
 
