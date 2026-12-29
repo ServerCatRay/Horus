@@ -18,9 +18,12 @@ Claude y OpenCode tienen HOME separados. HORUS instala un ejecutable propio de C
 La vía compatible que se debe usar ahora es el proveedor OpenAI integrado en OpenCode V2. Permite iniciar sesión con ChatGPT sin introducir una API key y seleccionar los modelos disponibles desde OpenCode.
 
 1. En OpenCode, ejecuta `/connect`.
-2. Elige **OpenAI** y el método **Sign in with ChatGPT**.
-3. Completa la autenticación en el navegador.
-4. Ejecuta `/models` y selecciona el modelo disponible.
+2. Elige **OpenAI** y el método **Codex device code**.
+3. Abre `https://auth.openai.com/codex/device` en el navegador del teléfono.
+4. Introduce el código temporal que muestra OpenCode y autoriza la cuenta.
+5. Vuelve a OpenCode, ejecuta `/models` y selecciona un modelo disponible.
+
+Este método de código de dispositivo evita el callback localhost:1455, que no es fiable cuando el navegador Android y el proceso PRoot están separados. No necesitas una API key.
 
 Esto ofrece modelos OpenAI/Codex dentro del selector de modelos de OpenCode. No equivale a ejecutar el agente autónomo Codex CLI.
 
