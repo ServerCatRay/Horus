@@ -147,6 +147,10 @@ class GuestFileBrowser(
     } catch (_: SecurityException) {
       return ReadOutcome.Failure(COMMAND_FAILED)
     }
+    // The file can grow after lstat() and before/during the read. The
+    // bounded channel deliberately reads one byte beyond the limit so this
+    // race is detected instead of returning an oversized preview as success.
+    if (bytes.size > PREVIEW_LIMIT_BYTES) return ReadOutcome.Failure(TOO_LARGE)
     return ReadOutcome.Success(bytes, size)
   }
 
