@@ -120,37 +120,46 @@ export class DecepticonMcpClient {
   async connect(): Promise<DecepticonMcpConnection> {
     if (this.closed) throw new Error('Decepticon MCP client is closed');
     if (this.initialized) return this.getConnection();
-    const response = await this.rpc('initialize', {
-      protocolVersion: PROTOCOL_VERSION,
-      capabilities: {},
-      clientInfo: {name: CLIENT_NAME, version: CLIENT_VERSION},
-    });
-    if (!isRecord(response.result)) throw new Error('Invalid MCP initialize result');
-    const negotiated = response.result.protocolVersion;
-    if (typeof negotiated !== 'string') throw new Error('MCP server did not negotiate a protocol version');
-    if (negotiated !== PROTOCOL_VERSION) throw new Error(`Unsupported MCP protocol version: ${negotiated}`);
-    this.protocolNegotiated = true;
-    await this.notify('notifications/initialized');
-    const discovered: McpTool[] = [];
-    let cursor: string | undefined;
-    const seenCursors = new Set<string>();
-    for (let page = 0; page < 50; page += 1) {
-      const params: Record<string, unknown> = cursor === undefined ? {} : {cursor};
-      const listed = await this.rpc('tools/list', params);
-      if (!isRecord(listed.result)) throw new Error('Invalid MCP tools/list result');
-      discovered.push(...parseTools(listed.result));
-      const nextCursor = listed.result.nextCursor;
-      if (nextCursor === undefined) break;
-      if (typeof nextCursor !== 'string' || nextCursor === '' || seenCursors.has(nextCursor)) {
-        throw new Error('Decepticon MCP returned an invalid pagination cursor');
+    try {
+      const response = await this.rpc('initialize', {
+        protocolVersion: PROTOCOL_VERSION,
+        capabilities: {},
+        clientInfo: {name: CLIENT_NAME, version: CLIENT_VERSION},
+      });
+      if (!isRecord(response.result)) throw new Error('Invalid MCP initialize result');
+      const negotiated = response.result.protocolVersion;
+      if (typeof negotiated !== 'string') throw new Error('MCP server did not negotiate a protocol version');
+      if (negotiated !== PROTOCOL_VERSION) throw new Error(`Unsupported MCP protocol version: ${negotiated}`);
+      this.protocolNegotiated = true;
+      await this.notify('notifications/initialized');
+      const discovered: McpTool[] = [];
+      let cursor: string | undefined;
+      const seenCursors = new Set<string>();
+      for (let page = 0; page < 50; page += 1) {
+        const params: Record<string, unknown> = cursor === undefined ? {} : {cursor};
+        const listed = await this.rpc('tools/list', params);
+        if (!isRecord(listed.result)) throw new Error('Invalid MCP tools/list result');
+        discovered.push(...parseTools(listed.result));
+        const nextCursor = listed.result.nextCursor;
+        if (nextCursor === undefined) break;
+        if (typeof nextCursor !== 'string' || nextCursor === '' || seenCursors.has(nextCursor)) {
+          throw new Error('Decepticon MCP returned an invalid pagination cursor');
+        }
+        seenCursors.add(nextCursor);
+        cursor = nextCursor;
+        if (page === 49) throw new Error('Decepticon MCP tool list exceeded the pagination limit');
       }
-      seenCursors.add(nextCursor);
-      cursor = nextCursor;
-      if (page === 49) throw new Error('Decepticon MCP tool list exceeded the pagination limit');
+      this.tools = discovered;
+      this.initialized = true;
+      return this.getConnection();
+    } catch (error) {
+      try {
+        await this.disconnect();
+      } catch {
+        // Preserve the initialization error; disconnect already clears credentials.
+      }
+      throw error;
     }
-    this.tools = discovered;
-    this.initialized = true;
-    return this.getConnection();
   }
 
   async callTool(name: string, args: Readonly<Record<string, unknown>>): Promise<unknown> {
