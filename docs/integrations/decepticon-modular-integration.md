@@ -94,6 +94,7 @@ La ruta preferida es un runtime Linux aislado y compatible (local en equipo con 
 ### Contrato de conexión MCP verificado
 
 - El MCP bridge controla un LangGraph server ya iniciado; el endpoint por defecto es `http://localhost:2024` (`DECEPTICON_API_URL`). El timeout por defecto de las peticiones es 60 segundos.
+- El proceso `decepticon-mcp` usa `stdio` por defecto. El transporte de red se activa explícitamente con `--transport streamable-http`; su host predeterminado es `127.0.0.1` y su puerto predeterminado es `8765`. No confundir el endpoint MCP (`8765`) con el endpoint LangGraph (`2024`).
 - El bridge soporta autenticación `shared-secret` mediante bearer token (`DECEPTICON_MCP_TOKEN`) y JWT con issuer, audience y JWKS o clave pública.
 - El modo de autenticación puede configurarse explícitamente; si no se configura y no hay token/JWT, el modo efectivo es `none`. El propio código impide exponer el transporte HTTP en una interfaz no-loopback sin autenticación, pero HORUS debe exigir autenticación para cualquier conexión remota y no depender solo de esa protección del servidor.
 - Para la primera integración se priorizará endpoint loopback/local con secreto compartido almacenado fuera del repositorio. La conexión remota solo se habilitará con TLS, autenticación fuerte y canal privado. Nunca guardar tokens en AsyncStorage ni incluirlos en logs, comandos o parámetros visibles.
@@ -116,10 +117,10 @@ Primera base de código añadida en `src/decepticon/decepticonRuntime.ts`:
 - Catálogo TypeScript con los 28 IDs exactos auditados.
 - Clasificación de propósito de roles según el registro de Decepticon.
 - Controlador de ciclo de vida con estado inicial `OFF`, conexión solo tras acción explícita, filtrado de roles desconocidos, desconexión con drenaje, estado de error y notificación de desconexión.
-- Protección contra resultados de conexión obsoletos y contra excepciones de observadores de UI.
+- Protección contra resultados de conexión obsoletos, drenaje de conexiones que llegan tarde tras una desconexión, cierre de sesiones que anuncian cero roles conocidos y contra excepciones de observadores de UI.
 - Driver inyectable: la lógica de estado no contiene comandos de shell, no instala Docker y no inicia servicios por su cuenta.
 
-Pruebas unitarias añadidas en `__tests__/decepticonRuntime.test.ts` para catálogo, estado OFF, conexión, filtrado de roles, llamadas concurrentes, apagado ordenado, errores y carrera de desconexión.
+Pruebas unitarias añadidas en `__tests__/decepticonRuntime.test.ts` para catálogo, estado OFF, conexión, filtrado de roles, llamadas concurrentes, apagado ordenado, errores, sesiones sin roles reconocidos y carreras de desconexión durante conexión/apagado.
 
 **Pendiente y no simulado:** no existe todavía un driver MCP real, almacenamiento seguro de credenciales, comprobación HTTP/health, gestor del despliegue Docker, pantalla ni interruptor en la UI. Por tanto, este primer módulo es una base testeable del ciclo de vida, no una integración operativa. La ejecución de Jest/TypeScript debe quedar confirmada por CI; no se declara pasada desde esta sesión.
 
