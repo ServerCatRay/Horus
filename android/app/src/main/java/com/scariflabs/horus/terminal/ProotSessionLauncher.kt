@@ -2054,9 +2054,6 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
           exit 24
         fi
         opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-        if [ ! -f "${'$'}opencode_entry" ]; then
-          opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs.cjs
-        fi
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && "${'$'}opencode_entry" --version >/dev/null; }; then
           mark_provision_stage opencode_failed
           exit 24
