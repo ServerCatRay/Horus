@@ -1595,6 +1595,37 @@ class ProotSessionLauncherTest {
   }
 
   @Test
+  fun OpenCodeSessionRegistersNativeClaudeAndCodexAgents() {
+    val base = Files.createTempDirectory("horus-opencode-agents").toFile()
+    try {
+      val rootfs = File(base, "rootfs").apply { mkdirs() }
+      val home = File(base, "home").apply { mkdirs() }
+      val hostProc = File(base, "proc").apply { mkdirs() }
+      File(hostProc, "stat").writeText("live stat\n")
+      File(hostProc, "loadavg").writeText("0.01 0.02 0.03 1/2 3\n")
+      val launch = launcher(base, hostProc).toolchainSessionLaunchSpec(
+        rootfsDir = rootfs,
+        guestHomeDir = home,
+        workspaceDir = null,
+        guestUsername = "harness_opencode",
+        sessionCommand = "exec opencode",
+        target = TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE,
+        provision = false,
+      )
+      val config = launch.environment.firstOrNull { it.startsWith("OPENCODE_CONFIG_CONTENT=") }
+      assertNotNull(config)
+      assertTrue(config!!.contains("horus-claude-code"))
+      assertTrue(config.contains("claude-agent/opus#high"))
+      assertTrue(config.contains("horus-codex"))
+      assertTrue(config.contains("openai/gpt-6.1-sol"))
+      assertTrue(launch.environment.contains("OPENCODE_CLAUDE_PATH=/home/harness_opencode/.local/bin/claude"))
+      assertTrue(launch.argv.any { it.contains("Claude Agent CLI unavailable; OpenCode continues.") })
+    } finally {
+      base.deleteRecursively()
+    }
+  }
+
+  @Test
   fun provisionsGitHubCliAsItsOwnLazyTarget() {
     val base = Files.createTempDirectory("horus-github-provision").toFile()
     try {
