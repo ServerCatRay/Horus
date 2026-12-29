@@ -1114,22 +1114,35 @@ class ProotSessionLauncher(
   }
 
   private fun hasOpenCodePayload(guestHomeDir: File): Boolean {
-    val entry = listOf(
-      File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"),
-      File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"),
-    ).firstOrNull { it.isFile && it.canExecute() } ?: return false
+    // OpenCode's npm postinstall copies the platform-native ELF over the
+    // package's bin/opencode.cjs entry point. The suffix remains .cjs, but
+    // the installed file must be a 64-bit little-endian AArch64 executable.
+    val entry = File(
+      guestHomeDir,
+      ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs",
+    )
+    if (!entry.isFile || !entry.canRead() || !entry.canExecute()) return false
     return runCatching {
       entry.inputStream().use {
-        it.read() == 0x7f && it.read() == 0x45 && it.read() == 0x4c && it.read() == 0x46
+        val header = ByteArray(20)
+        it.read(header) == header.size &&
+          header[0] == 0x7f.toByte() &&
+          header[1] == 0x45.toByte() &&
+          header[2] == 0x4c.toByte() &&
+          header[3] == 0x46.toByte() &&
+          header[4] == 2.toByte() &&
+          header[5] == 1.toByte() &&
+          header[18] == 0xb7.toByte() &&
+          header[19] == 0.toByte()
       }
     }.getOrDefault(false)
   }
 
   private fun openCodePayloadStamp(guestHomeDir: File): String? {
-    val entry = listOf(
-      File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"),
-      File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"),
-    ).firstOrNull { it.isFile && it.canExecute() } ?: return null
+    val entry = File(
+      guestHomeDir,
+      ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs",
+    ).takeIf { it.isFile && it.canExecute() } ?: return null
     return filePayloadStamp(entry)
   }
 
@@ -1219,9 +1232,9 @@ class ProotSessionLauncher(
           hasCodexPayload(guestHomeDir) &&
           hasProcpsPs(rootfsDir)
       TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE ->
-        (hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe") ||
-          hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe")) &&
-          hasOpenCodePayload(guestHomeDir)
+        hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs") &&
+          hasOpenCodePayload(guestHomeDir) &&
+          hasClaudeLauncher(guestHomeDir)
       else -> false
     }
   }
@@ -1490,7 +1503,7 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
         pkgs_github="ca-certificates git openssh-client gh zsh"
         pkgs_claude="bash curl ca-certificates git openssh-client zsh"
         # npm itself comes from npm's own release; see install_upstream_npm.
-        pkgs_node="bash ca-certificates git openssh-client nodejs zsh"
+        pkgs_node="bash ca-certificates curl git openssh-client nodejs zsh"
         pkgs_procps="procps"
         # Rewritten every time so an older Horus's settings are replaced. The
         # lock timeout covers apt runs Horus does not queue, like `sudo apt`.
@@ -1510,7 +1523,7 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
         pkgs_shell="ca-certificates curl gcompat git jq less openssh-client-default python3 ripgrep tzdata zsh"
         pkgs_github="ca-certificates git openssh-client-default github-cli zsh"
         pkgs_claude="bash curl ca-certificates git openssh-client-default zsh libgcc libstdc++"
-        pkgs_node="bash ca-certificates git openssh-client-default nodejs npm zsh libgcc libstdc++"
+        pkgs_node="bash ca-certificates curl git openssh-client-default nodejs npm zsh libgcc libstdc++"
         pkgs_procps="procps-ng"
         has_python_venv() { true; }
       fi
@@ -1992,7 +2005,8 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
         install_claude() {
           rm -f /root/.local/bin/claude /root/.cache/horus/claude-install.sh
           curl --connect-timeout 15 --max-time 300 -fsSL https://claude.ai/install.sh -o /root/.cache/horus/claude-install.sh || return 1
-          # Reject an HTML/error page before passing the installer to bash.
+          # Where claude.ai is blocked it can answer with a web page, and
+          # bash would print its HTML as errors.
           if [ "${'$'}(head -c 2 /root/.cache/horus/claude-install.sh)" != '#!' ]; then
             printf '%s\n' "$CLAUDE_INSTALLER_NOT_SCRIPT" >&2
             return 1
@@ -2002,7 +2016,8 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
         }
         if ! run_downloading 'Claude Code' "${'$'}(claude_download_kb)" /root/.claude/downloads /root/.cache/horus/claude-install.log install_claude; then
           mark_provision_stage claude_failed
-          exit 22
+          if [ "${'$'}target" = claude ]; then exit 22; fi
+          printf '%s\n' 'Claude Agent setup is unavailable; OpenCode will continue without it.' >&2
         fi
       fi
       $CODEX_INSTALL_SCRIPT
@@ -2016,9 +2031,6 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
         fi
       fi
       opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-      if [ ! -f "${'$'}opencode_entry" ]; then
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs.cjs
-      fi
       opencode_payload_valid=false
       opencode_payload_stamp=
       if [ "${'$'}target" = opencode ] && [ -f "${'$'}opencode_entry" ]; then
@@ -2026,20 +2038,14 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
         if [ -x "${'$'}opencode_entry" ]; then
           opencode_payload_stamp=${'$'}(stat -L -c '%s:%Y:%i:%d' "${'$'}opencode_entry" 2>/dev/null || true)
           if [ -n "${'$'}opencode_payload_stamp" ] && [ "${'$'}(cat "${'$'}target_marker" 2>/dev/null || true)" = "ready:${'$'}opencode_payload_stamp" ]; then
-            # The ready stamp records the payload already validated after
-            # install. Avoid starting a second OpenCode process on every tap.
             opencode_payload_valid=true
-          elif "${'$'}opencode_entry" --version >/dev/null 2>&1; then
+          elif [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; then
             opencode_payload_valid=true
           fi
         fi
       fi
-      # A payload that answers --version only needs a fresh stamp (written
-      # below), so a missing marker never removes a working OpenCode offline.
       if [ "${'$'}target" = opencode ] && [ "${'$'}opencode_payload_valid" != true ]; then
         mark_provision_stage opencode
-        # npm/postinstall can retain an existing corrupted selected binary.
-        # Remove only the replaceable package, preserving ~/.config/opencode.
         rm -f "${'$'}target_marker"
         if ! rm -rf /root/.local/opencode-v2; then
           mark_provision_stage opencode_failed
@@ -2050,10 +2056,7 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
           exit 24
         fi
         opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-        if [ ! -f "${'$'}opencode_entry" ]; then
-          opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs.cjs
-        fi
-        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && "${'$'}opencode_entry" --version >/dev/null; }; then
+        if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -2118,9 +2121,6 @@ EOF
         else
           if ! {
             opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-            if [ ! -f "${'$'}opencode_entry" ]; then
-              opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs.cjs
-            fi
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -2128,11 +2128,9 @@ EOF
             opencode_expected=${'$'}(printf '#!/bin/sh\nexec "${'$'}HOME/%s" "${'$'}@"\n' "${'$'}opencode_relative")
             if [ ! -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ] || [ ! -x "${'$'}opencode_launcher" ] || [ "${'$'}(cat "${'$'}opencode_launcher" 2>/dev/null || true)" != "${'$'}opencode_expected" ]; then
               rm -f "${'$'}opencode_launcher"
-              # OpenCode's postinstall selects a native Linux binary named
-              # opencode.cjs on Alpine; it must not be passed to Node.
               cat > "${'$'}opencode_launcher" <<EOF
 #!/bin/sh
-exec "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
+exec "${'$'}HOME/${'$'}opencode_relative" "${'$'}@"
 EOF
               chmod u+rx "${'$'}opencode_launcher"
             fi
@@ -2141,6 +2139,9 @@ EOF
             exit 25
           fi
         fi
+      fi
+
+      mark_provision_stage verify        fi
       fi
 
       mark_provision_stage verify
@@ -2409,729 +2410,9 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
       }
       install_opencode() {
         node_packages || return 1
-        npm install --global --prefix "${'
-      }
-      agent_ready() {
-        test -x "${'$'}launcher" && { [ "${'$'}tool" != codex ] || codex_stamped; }
-      }
-      if ! agent_ready; then
-        mkdir -p "${'$'}HOME/.local/bin" "${'$'}cache"
-        # Two sessions typing the same command install it once.
-        exec 9>"${'$'}cache/${'$'}tool-launch.lock"
-        flock 9
-        if ! agent_ready; then
-          printf '%s is not installed yet. Installing it now (first run only, needs internet)...\n' "${'$'}name" >&2
-          if ! "install_${'$'}tool" >&2 || [ ! -x "${'$'}launcher" ]; then
-            printf 'Could not install %s. Check the internet connection and try again.\n' "${'$'}name" >&2
-            exit 127
-          fi
-          printf '%s is installed.\n' "${'$'}name" >&2
-        fi
-        exec 9>&-
-      fi
-      exec "${'$'}launcher" "${'$'}@"
-      HORUS_INSTALLER
-      chmod 755 "${'$'}agent_installer.tmp"
-      mv -f "${'$'}agent_installer.tmp" "${'$'}agent_installer"
-      for agent in claude codex opencode; do
-        stub="/usr/local/bin/${'$'}agent"
-        # Never replace a real install someone put here (npm -g does).
-        if [ -e "${'$'}stub" ] && ! grep -q '^# horus-agent-stub$' "${'$'}stub" 2>/dev/null; then continue; fi
-        printf '#!/bin/sh\n# horus-agent-stub\nexec %s %s "$@"\n' "${'$'}agent_installer" "${'$'}agent" > "${'$'}stub.tmp"
-        chmod 755 "${'$'}stub.tmp"
-        mv -f "${'$'}stub.tmp" "${'$'}stub"
-      done
-      # Claude turns cross-session messaging off (with a warning) when it
-      # cannot find a uid map, which Android kernels lack; the app passes an
-      # explicit socket. Do the same for interactive SSH logins only.
-      mkdir -p /etc/zsh/zshrc.d
-      cat > /etc/zsh/zshrc.d/horus-ssh.zsh.tmp <<'HORUS_ZSH'
-${ZSH_EXIT_SCRIPT.prependIndent("      ")}
-      if [[ -n "${'$'}{SSH_CONNECTION-}" ]]; then
-        claude() {
-          case " ${'$'}* " in
-            *" --messaging-socket-path"*) command claude "${'$'}@" ;;
-            *) command claude --messaging-socket-path "/tmp/claude-messaging-${'$'}(id -u)/${'$'}${'$'}-${'$'}RANDOM.sock" "${'$'}@" ;;
-          esac
-        }
-      fi
-      HORUS_ZSH
-      mv -f /etc/zsh/zshrc.d/horus-ssh.zsh.tmp /etc/zsh/zshrc.d/horus-ssh.zsh
-      # Debian's zsh reads only /etc/zsh/zshrc, not zshrc.d; load it there.
-      if [ -x /usr/bin/apt-get ] && [ -f /etc/zsh/zshrc ] && ! grep -q 'horus-zshrc.d' /etc/zsh/zshrc; then
-        printf '%s\n' '# horus-zshrc.d: load the snippets Horus keeps in /etc/zsh/zshrc.d' \
-          'for horus_rc in /etc/zsh/zshrc.d/*.zsh(N); do source "${'$'}horus_rc"; done; unset horus_rc' >> /etc/zsh/zshrc
-      fi
-      # sudo for SSH logins, as for the app's own terminal (see sudo-helper).
-      if [ -x /usr/bin/python3 ] && [ -f $GUEST_ROOT_HELPER_PATH ]; then
-        mkdir -p /run/horus-sudo
-        rm -f /run/horus-sudo/helper.log
-        /usr/bin/python3 $GUEST_ROOT_HELPER_PATH /run/horus-sudo/ssh "${'$'}uid" </dev/null >/dev/null 2>>/run/horus-sudo/helper-errors.log &
-      fi
-      stage serving
-      # Everything below execs in place, so this pid becomes dropbear's; the
-      # app kills it and its sessions on stop (PRoot does not take them down).
-      printf 'HORUS_REMOTE_PID=%s\n' "${'$'}${'$'}"
-      export HORUS_REMOTE_PORT="${'$'}port" HORUS_REMOTE_HOSTKEY="${'$'}hostkey"
-      # dropbear runs as the profile user, so that is the only account it can
-      # log in. -s/-w: keys only, never root. Bound to loopback, so computers
-      # reach it only through adb forward.
-      # dropbear re-execs itself per connection with fexecve(), which PRoot
-      # cannot follow. It skips that when it cannot open argv[0], so start it
-      # by bare name from / and let each connection run in the forked child.
-      dropbear_script='cd / && PATH=/usr/sbin:/usr/bin:/sbin:/bin exec dropbear -F -E -s -w -K 30 -p "127.0.0.1:${'$'}HORUS_REMOTE_PORT" -r "${'$'}HORUS_REMOTE_HOSTKEY" -P "${'$'}HOME/.cache/horus/dropbear.pid"'
-      if [ -x /bin/busybox ]; then
-        exec /bin/busybox su -s /bin/sh -c "${'$'}dropbear_script" "${'$'}user"
-      fi
-      exec setpriv --reuid="${'$'}uid" --regid="${'$'}gid" --clear-groups -- env HOME="${'$'}home" USER="${'$'}user" LOGNAME="${'$'}user" SHELL=/bin/sh /bin/sh -c "${'$'}dropbear_script"
-    """.trimIndent()
-    private const val RESOLV_CONF_DIRECTORY = "etc"
-    private const val RESOLV_CONF_NAME = "resolv.conf"
-    private const val MAX_DNS_SERVERS = 4
-    private val DEVICE_FILES = listOf("null", "zero", "random", "urandom", "tty")
-
-    /** A real terminal type: several target CLIs need more than "dumb". */
-    const val DEFAULT_TERM = "xterm-256color"
-    private val USERNAME_PATTERN = Regex("[A-Za-z0-9._-]{1,32}")
-
-    /**
-     * BusyBox top's global proc reads; per-process files are never replaced.
-     * Fallback values are intentionally synthetic and non-authoritative: they
-     * make the applet parse and render live process rows, but do not claim
-     * real global CPU, memory, or load metrics.
-     */
-    /**
-     * Stand-ins for global /proc files Android hides from apps. /proc/stat
-     * carries every line /proc/stat parsers require, and a real `btime`:
-     * tools such as Codex turn a process's start time (in ticks since boot,
-     * from /proc/<pid>/stat) into a date with it, and fail without it.
-     */
-    internal fun procGlobalFiles(bootTimeSeconds: Long): List<Pair<String, String>> = listOf(
-      "stat" to """
-        cpu 0 0 0 0 0 0 0 0 0 0
-        cpu0 0 0 0 0 0 0 0 0 0 0
-        intr 0
-        ctxt 0
-        btime $bootTimeSeconds
-        processes 0
-        procs_running 1
-        procs_blocked 0
-        softirq 0 0 0 0 0 0 0 0 0 0 0
-      """.trimIndent() + "\n",
-      "loadavg" to "0.00 0.00 0.00 0/0 0\n",
-    )
-
-    /**
-     * Read once per process so every session sees the same value; computing
-     * it again could land on the neighbouring second.
-     */
-    private val DEVICE_BOOT_TIME_SECONDS: Long by lazy {
-      runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
-    }
-  }
-}}HOME/.local/opencode-v2" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
-        entry="${'
-      }
-      agent_ready() {
-        test -x "${'$'}launcher" && { [ "${'$'}tool" != codex ] || codex_stamped; }
-      }
-      if ! agent_ready; then
-        mkdir -p "${'$'}HOME/.local/bin" "${'$'}cache"
-        # Two sessions typing the same command install it once.
-        exec 9>"${'$'}cache/${'$'}tool-launch.lock"
-        flock 9
-        if ! agent_ready; then
-          printf '%s is not installed yet. Installing it now (first run only, needs internet)...\n' "${'$'}name" >&2
-          if ! "install_${'$'}tool" >&2 || [ ! -x "${'$'}launcher" ]; then
-            printf 'Could not install %s. Check the internet connection and try again.\n' "${'$'}name" >&2
-            exit 127
-          fi
-          printf '%s is installed.\n' "${'$'}name" >&2
-        fi
-        exec 9>&-
-      fi
-      exec "${'$'}launcher" "${'$'}@"
-      HORUS_INSTALLER
-      chmod 755 "${'$'}agent_installer.tmp"
-      mv -f "${'$'}agent_installer.tmp" "${'$'}agent_installer"
-      for agent in claude codex opencode; do
-        stub="/usr/local/bin/${'$'}agent"
-        # Never replace a real install someone put here (npm -g does).
-        if [ -e "${'$'}stub" ] && ! grep -q '^# horus-agent-stub$' "${'$'}stub" 2>/dev/null; then continue; fi
-        printf '#!/bin/sh\n# horus-agent-stub\nexec %s %s "$@"\n' "${'$'}agent_installer" "${'$'}agent" > "${'$'}stub.tmp"
-        chmod 755 "${'$'}stub.tmp"
-        mv -f "${'$'}stub.tmp" "${'$'}stub"
-      done
-      # Claude turns cross-session messaging off (with a warning) when it
-      # cannot find a uid map, which Android kernels lack; the app passes an
-      # explicit socket. Do the same for interactive SSH logins only.
-      mkdir -p /etc/zsh/zshrc.d
-      cat > /etc/zsh/zshrc.d/horus-ssh.zsh.tmp <<'HORUS_ZSH'
-${ZSH_EXIT_SCRIPT.prependIndent("      ")}
-      if [[ -n "${'$'}{SSH_CONNECTION-}" ]]; then
-        claude() {
-          case " ${'$'}* " in
-            *" --messaging-socket-path"*) command claude "${'$'}@" ;;
-            *) command claude --messaging-socket-path "/tmp/claude-messaging-${'$'}(id -u)/${'$'}${'$'}-${'$'}RANDOM.sock" "${'$'}@" ;;
-          esac
-        }
-      fi
-      HORUS_ZSH
-      mv -f /etc/zsh/zshrc.d/horus-ssh.zsh.tmp /etc/zsh/zshrc.d/horus-ssh.zsh
-      # Debian's zsh reads only /etc/zsh/zshrc, not zshrc.d; load it there.
-      if [ -x /usr/bin/apt-get ] && [ -f /etc/zsh/zshrc ] && ! grep -q 'horus-zshrc.d' /etc/zsh/zshrc; then
-        printf '%s\n' '# horus-zshrc.d: load the snippets Horus keeps in /etc/zsh/zshrc.d' \
-          'for horus_rc in /etc/zsh/zshrc.d/*.zsh(N); do source "${'$'}horus_rc"; done; unset horus_rc' >> /etc/zsh/zshrc
-      fi
-      # sudo for SSH logins, as for the app's own terminal (see sudo-helper).
-      if [ -x /usr/bin/python3 ] && [ -f $GUEST_ROOT_HELPER_PATH ]; then
-        mkdir -p /run/horus-sudo
-        rm -f /run/horus-sudo/helper.log
-        /usr/bin/python3 $GUEST_ROOT_HELPER_PATH /run/horus-sudo/ssh "${'$'}uid" </dev/null >/dev/null 2>>/run/horus-sudo/helper-errors.log &
-      fi
-      stage serving
-      # Everything below execs in place, so this pid becomes dropbear's; the
-      # app kills it and its sessions on stop (PRoot does not take them down).
-      printf 'HORUS_REMOTE_PID=%s\n' "${'$'}${'$'}"
-      export HORUS_REMOTE_PORT="${'$'}port" HORUS_REMOTE_HOSTKEY="${'$'}hostkey"
-      # dropbear runs as the profile user, so that is the only account it can
-      # log in. -s/-w: keys only, never root. Bound to loopback, so computers
-      # reach it only through adb forward.
-      # dropbear re-execs itself per connection with fexecve(), which PRoot
-      # cannot follow. It skips that when it cannot open argv[0], so start it
-      # by bare name from / and let each connection run in the forked child.
-      dropbear_script='cd / && PATH=/usr/sbin:/usr/bin:/sbin:/bin exec dropbear -F -E -s -w -K 30 -p "127.0.0.1:${'$'}HORUS_REMOTE_PORT" -r "${'$'}HORUS_REMOTE_HOSTKEY" -P "${'$'}HOME/.cache/horus/dropbear.pid"'
-      if [ -x /bin/busybox ]; then
-        exec /bin/busybox su -s /bin/sh -c "${'$'}dropbear_script" "${'$'}user"
-      fi
-      exec setpriv --reuid="${'$'}uid" --regid="${'$'}gid" --clear-groups -- env HOME="${'$'}home" USER="${'$'}user" LOGNAME="${'$'}user" SHELL=/bin/sh /bin/sh -c "${'$'}dropbear_script"
-    """.trimIndent()
-    private const val RESOLV_CONF_DIRECTORY = "etc"
-    private const val RESOLV_CONF_NAME = "resolv.conf"
-    private const val MAX_DNS_SERVERS = 4
-    private val DEVICE_FILES = listOf("null", "zero", "random", "urandom", "tty")
-
-    /** A real terminal type: several target CLIs need more than "dumb". */
-    const val DEFAULT_TERM = "xterm-256color"
-    private val USERNAME_PATTERN = Regex("[A-Za-z0-9._-]{1,32}")
-
-    /**
-     * BusyBox top's global proc reads; per-process files are never replaced.
-     * Fallback values are intentionally synthetic and non-authoritative: they
-     * make the applet parse and render live process rows, but do not claim
-     * real global CPU, memory, or load metrics.
-     */
-    /**
-     * Stand-ins for global /proc files Android hides from apps. /proc/stat
-     * carries every line /proc/stat parsers require, and a real `btime`:
-     * tools such as Codex turn a process's start time (in ticks since boot,
-     * from /proc/<pid>/stat) into a date with it, and fail without it.
-     */
-    internal fun procGlobalFiles(bootTimeSeconds: Long): List<Pair<String, String>> = listOf(
-      "stat" to """
-        cpu 0 0 0 0 0 0 0 0 0 0
-        cpu0 0 0 0 0 0 0 0 0 0 0
-        intr 0
-        ctxt 0
-        btime $bootTimeSeconds
-        processes 0
-        procs_running 1
-        procs_blocked 0
-        softirq 0 0 0 0 0 0 0 0 0 0 0
-      """.trimIndent() + "\n",
-      "loadavg" to "0.00 0.00 0.00 0/0 0\n",
-    )
-
-    /**
-     * Read once per process so every session sees the same value; computing
-     * it again could land on the neighbouring second.
-     */
-    private val DEVICE_BOOT_TIME_SECONDS: Long by lazy {
-      runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
-    }
-  }
-}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
-        test -f "${'
-      }
-      agent_ready() {
-        test -x "${'$'}launcher" && { [ "${'$'}tool" != codex ] || codex_stamped; }
-      }
-      if ! agent_ready; then
-        mkdir -p "${'$'}HOME/.local/bin" "${'$'}cache"
-        # Two sessions typing the same command install it once.
-        exec 9>"${'$'}cache/${'$'}tool-launch.lock"
-        flock 9
-        if ! agent_ready; then
-          printf '%s is not installed yet. Installing it now (first run only, needs internet)...\n' "${'$'}name" >&2
-          if ! "install_${'$'}tool" >&2 || [ ! -x "${'$'}launcher" ]; then
-            printf 'Could not install %s. Check the internet connection and try again.\n' "${'$'}name" >&2
-            exit 127
-          fi
-          printf '%s is installed.\n' "${'$'}name" >&2
-        fi
-        exec 9>&-
-      fi
-      exec "${'$'}launcher" "${'$'}@"
-      HORUS_INSTALLER
-      chmod 755 "${'$'}agent_installer.tmp"
-      mv -f "${'$'}agent_installer.tmp" "${'$'}agent_installer"
-      for agent in claude codex opencode; do
-        stub="/usr/local/bin/${'$'}agent"
-        # Never replace a real install someone put here (npm -g does).
-        if [ -e "${'$'}stub" ] && ! grep -q '^# horus-agent-stub$' "${'$'}stub" 2>/dev/null; then continue; fi
-        printf '#!/bin/sh\n# horus-agent-stub\nexec %s %s "$@"\n' "${'$'}agent_installer" "${'$'}agent" > "${'$'}stub.tmp"
-        chmod 755 "${'$'}stub.tmp"
-        mv -f "${'$'}stub.tmp" "${'$'}stub"
-      done
-      # Claude turns cross-session messaging off (with a warning) when it
-      # cannot find a uid map, which Android kernels lack; the app passes an
-      # explicit socket. Do the same for interactive SSH logins only.
-      mkdir -p /etc/zsh/zshrc.d
-      cat > /etc/zsh/zshrc.d/horus-ssh.zsh.tmp <<'HORUS_ZSH'
-${ZSH_EXIT_SCRIPT.prependIndent("      ")}
-      if [[ -n "${'$'}{SSH_CONNECTION-}" ]]; then
-        claude() {
-          case " ${'$'}* " in
-            *" --messaging-socket-path"*) command claude "${'$'}@" ;;
-            *) command claude --messaging-socket-path "/tmp/claude-messaging-${'$'}(id -u)/${'$'}${'$'}-${'$'}RANDOM.sock" "${'$'}@" ;;
-          esac
-        }
-      fi
-      HORUS_ZSH
-      mv -f /etc/zsh/zshrc.d/horus-ssh.zsh.tmp /etc/zsh/zshrc.d/horus-ssh.zsh
-      # Debian's zsh reads only /etc/zsh/zshrc, not zshrc.d; load it there.
-      if [ -x /usr/bin/apt-get ] && [ -f /etc/zsh/zshrc ] && ! grep -q 'horus-zshrc.d' /etc/zsh/zshrc; then
-        printf '%s\n' '# horus-zshrc.d: load the snippets Horus keeps in /etc/zsh/zshrc.d' \
-          'for horus_rc in /etc/zsh/zshrc.d/*.zsh(N); do source "${'$'}horus_rc"; done; unset horus_rc' >> /etc/zsh/zshrc
-      fi
-      # sudo for SSH logins, as for the app's own terminal (see sudo-helper).
-      if [ -x /usr/bin/python3 ] && [ -f $GUEST_ROOT_HELPER_PATH ]; then
-        mkdir -p /run/horus-sudo
-        rm -f /run/horus-sudo/helper.log
-        /usr/bin/python3 $GUEST_ROOT_HELPER_PATH /run/horus-sudo/ssh "${'$'}uid" </dev/null >/dev/null 2>>/run/horus-sudo/helper-errors.log &
-      fi
-      stage serving
-      # Everything below execs in place, so this pid becomes dropbear's; the
-      # app kills it and its sessions on stop (PRoot does not take them down).
-      printf 'HORUS_REMOTE_PID=%s\n' "${'$'}${'$'}"
-      export HORUS_REMOTE_PORT="${'$'}port" HORUS_REMOTE_HOSTKEY="${'$'}hostkey"
-      # dropbear runs as the profile user, so that is the only account it can
-      # log in. -s/-w: keys only, never root. Bound to loopback, so computers
-      # reach it only through adb forward.
-      # dropbear re-execs itself per connection with fexecve(), which PRoot
-      # cannot follow. It skips that when it cannot open argv[0], so start it
-      # by bare name from / and let each connection run in the forked child.
-      dropbear_script='cd / && PATH=/usr/sbin:/usr/bin:/sbin:/bin exec dropbear -F -E -s -w -K 30 -p "127.0.0.1:${'$'}HORUS_REMOTE_PORT" -r "${'$'}HORUS_REMOTE_HOSTKEY" -P "${'$'}HOME/.cache/horus/dropbear.pid"'
-      if [ -x /bin/busybox ]; then
-        exec /bin/busybox su -s /bin/sh -c "${'$'}dropbear_script" "${'$'}user"
-      fi
-      exec setpriv --reuid="${'$'}uid" --regid="${'$'}gid" --clear-groups -- env HOME="${'$'}home" USER="${'$'}user" LOGNAME="${'$'}user" SHELL=/bin/sh /bin/sh -c "${'$'}dropbear_script"
-    """.trimIndent()
-    private const val RESOLV_CONF_DIRECTORY = "etc"
-    private const val RESOLV_CONF_NAME = "resolv.conf"
-    private const val MAX_DNS_SERVERS = 4
-    private val DEVICE_FILES = listOf("null", "zero", "random", "urandom", "tty")
-
-    /** A real terminal type: several target CLIs need more than "dumb". */
-    const val DEFAULT_TERM = "xterm-256color"
-    private val USERNAME_PATTERN = Regex("[A-Za-z0-9._-]{1,32}")
-
-    /**
-     * BusyBox top's global proc reads; per-process files are never replaced.
-     * Fallback values are intentionally synthetic and non-authoritative: they
-     * make the applet parse and render live process rows, but do not claim
-     * real global CPU, memory, or load metrics.
-     */
-    /**
-     * Stand-ins for global /proc files Android hides from apps. /proc/stat
-     * carries every line /proc/stat parsers require, and a real `btime`:
-     * tools such as Codex turn a process's start time (in ticks since boot,
-     * from /proc/<pid>/stat) into a date with it, and fail without it.
-     */
-    internal fun procGlobalFiles(bootTimeSeconds: Long): List<Pair<String, String>> = listOf(
-      "stat" to """
-        cpu 0 0 0 0 0 0 0 0 0 0
-        cpu0 0 0 0 0 0 0 0 0 0 0
-        intr 0
-        ctxt 0
-        btime $bootTimeSeconds
-        processes 0
-        procs_running 1
-        procs_blocked 0
-        softirq 0 0 0 0 0 0 0 0 0 0 0
-      """.trimIndent() + "\n",
-      "loadavg" to "0.00 0.00 0.00 0/0 0\n",
-    )
-
-    /**
-     * Read once per process so every session sees the same value; computing
-     * it again could land on the neighbouring second.
-     */
-    private val DEVICE_BOOT_TIME_SECONDS: Long by lazy {
-      runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
-    }
-  }
-}}entry" && chmod u+rx "${'
-      }
-      agent_ready() {
-        test -x "${'$'}launcher" && { [ "${'$'}tool" != codex ] || codex_stamped; }
-      }
-      if ! agent_ready; then
-        mkdir -p "${'$'}HOME/.local/bin" "${'$'}cache"
-        # Two sessions typing the same command install it once.
-        exec 9>"${'$'}cache/${'$'}tool-launch.lock"
-        flock 9
-        if ! agent_ready; then
-          printf '%s is not installed yet. Installing it now (first run only, needs internet)...\n' "${'$'}name" >&2
-          if ! "install_${'$'}tool" >&2 || [ ! -x "${'$'}launcher" ]; then
-            printf 'Could not install %s. Check the internet connection and try again.\n' "${'$'}name" >&2
-            exit 127
-          fi
-          printf '%s is installed.\n' "${'$'}name" >&2
-        fi
-        exec 9>&-
-      fi
-      exec "${'$'}launcher" "${'$'}@"
-      HORUS_INSTALLER
-      chmod 755 "${'$'}agent_installer.tmp"
-      mv -f "${'$'}agent_installer.tmp" "${'$'}agent_installer"
-      for agent in claude codex opencode; do
-        stub="/usr/local/bin/${'$'}agent"
-        # Never replace a real install someone put here (npm -g does).
-        if [ -e "${'$'}stub" ] && ! grep -q '^# horus-agent-stub$' "${'$'}stub" 2>/dev/null; then continue; fi
-        printf '#!/bin/sh\n# horus-agent-stub\nexec %s %s "$@"\n' "${'$'}agent_installer" "${'$'}agent" > "${'$'}stub.tmp"
-        chmod 755 "${'$'}stub.tmp"
-        mv -f "${'$'}stub.tmp" "${'$'}stub"
-      done
-      # Claude turns cross-session messaging off (with a warning) when it
-      # cannot find a uid map, which Android kernels lack; the app passes an
-      # explicit socket. Do the same for interactive SSH logins only.
-      mkdir -p /etc/zsh/zshrc.d
-      cat > /etc/zsh/zshrc.d/horus-ssh.zsh.tmp <<'HORUS_ZSH'
-${ZSH_EXIT_SCRIPT.prependIndent("      ")}
-      if [[ -n "${'$'}{SSH_CONNECTION-}" ]]; then
-        claude() {
-          case " ${'$'}* " in
-            *" --messaging-socket-path"*) command claude "${'$'}@" ;;
-            *) command claude --messaging-socket-path "/tmp/claude-messaging-${'$'}(id -u)/${'$'}${'$'}-${'$'}RANDOM.sock" "${'$'}@" ;;
-          esac
-        }
-      fi
-      HORUS_ZSH
-      mv -f /etc/zsh/zshrc.d/horus-ssh.zsh.tmp /etc/zsh/zshrc.d/horus-ssh.zsh
-      # Debian's zsh reads only /etc/zsh/zshrc, not zshrc.d; load it there.
-      if [ -x /usr/bin/apt-get ] && [ -f /etc/zsh/zshrc ] && ! grep -q 'horus-zshrc.d' /etc/zsh/zshrc; then
-        printf '%s\n' '# horus-zshrc.d: load the snippets Horus keeps in /etc/zsh/zshrc.d' \
-          'for horus_rc in /etc/zsh/zshrc.d/*.zsh(N); do source "${'$'}horus_rc"; done; unset horus_rc' >> /etc/zsh/zshrc
-      fi
-      # sudo for SSH logins, as for the app's own terminal (see sudo-helper).
-      if [ -x /usr/bin/python3 ] && [ -f $GUEST_ROOT_HELPER_PATH ]; then
-        mkdir -p /run/horus-sudo
-        rm -f /run/horus-sudo/helper.log
-        /usr/bin/python3 $GUEST_ROOT_HELPER_PATH /run/horus-sudo/ssh "${'$'}uid" </dev/null >/dev/null 2>>/run/horus-sudo/helper-errors.log &
-      fi
-      stage serving
-      # Everything below execs in place, so this pid becomes dropbear's; the
-      # app kills it and its sessions on stop (PRoot does not take them down).
-      printf 'HORUS_REMOTE_PID=%s\n' "${'$'}${'$'}"
-      export HORUS_REMOTE_PORT="${'$'}port" HORUS_REMOTE_HOSTKEY="${'$'}hostkey"
-      # dropbear runs as the profile user, so that is the only account it can
-      # log in. -s/-w: keys only, never root. Bound to loopback, so computers
-      # reach it only through adb forward.
-      # dropbear re-execs itself per connection with fexecve(), which PRoot
-      # cannot follow. It skips that when it cannot open argv[0], so start it
-      # by bare name from / and let each connection run in the forked child.
-      dropbear_script='cd / && PATH=/usr/sbin:/usr/bin:/sbin:/bin exec dropbear -F -E -s -w -K 30 -p "127.0.0.1:${'$'}HORUS_REMOTE_PORT" -r "${'$'}HORUS_REMOTE_HOSTKEY" -P "${'$'}HOME/.cache/horus/dropbear.pid"'
-      if [ -x /bin/busybox ]; then
-        exec /bin/busybox su -s /bin/sh -c "${'$'}dropbear_script" "${'$'}user"
-      fi
-      exec setpriv --reuid="${'$'}uid" --regid="${'$'}gid" --clear-groups -- env HOME="${'$'}home" USER="${'$'}user" LOGNAME="${'$'}user" SHELL=/bin/sh /bin/sh -c "${'$'}dropbear_script"
-    """.trimIndent()
-    private const val RESOLV_CONF_DIRECTORY = "etc"
-    private const val RESOLV_CONF_NAME = "resolv.conf"
-    private const val MAX_DNS_SERVERS = 4
-    private val DEVICE_FILES = listOf("null", "zero", "random", "urandom", "tty")
-
-    /** A real terminal type: several target CLIs need more than "dumb". */
-    const val DEFAULT_TERM = "xterm-256color"
-    private val USERNAME_PATTERN = Regex("[A-Za-z0-9._-]{1,32}")
-
-    /**
-     * BusyBox top's global proc reads; per-process files are never replaced.
-     * Fallback values are intentionally synthetic and non-authoritative: they
-     * make the applet parse and render live process rows, but do not claim
-     * real global CPU, memory, or load metrics.
-     */
-    /**
-     * Stand-ins for global /proc files Android hides from apps. /proc/stat
-     * carries every line /proc/stat parsers require, and a real `btime`:
-     * tools such as Codex turn a process's start time (in ticks since boot,
-     * from /proc/<pid>/stat) into a date with it, and fail without it.
-     */
-    internal fun procGlobalFiles(bootTimeSeconds: Long): List<Pair<String, String>> = listOf(
-      "stat" to """
-        cpu 0 0 0 0 0 0 0 0 0 0
-        cpu0 0 0 0 0 0 0 0 0 0 0
-        intr 0
-        ctxt 0
-        btime $bootTimeSeconds
-        processes 0
-        procs_running 1
-        procs_blocked 0
-        softirq 0 0 0 0 0 0 0 0 0 0 0
-      """.trimIndent() + "\n",
-      "loadavg" to "0.00 0.00 0.00 0/0 0\n",
-    )
-
-    /**
-     * Read once per process so every session sees the same value; computing
-     * it again could land on the neighbouring second.
-     */
-    private val DEVICE_BOOT_TIME_SECONDS: Long by lazy {
-      runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
-    }
-  }
-}}entry" && "${'
-      }
-      agent_ready() {
-        test -x "${'$'}launcher" && { [ "${'$'}tool" != codex ] || codex_stamped; }
-      }
-      if ! agent_ready; then
-        mkdir -p "${'$'}HOME/.local/bin" "${'$'}cache"
-        # Two sessions typing the same command install it once.
-        exec 9>"${'$'}cache/${'$'}tool-launch.lock"
-        flock 9
-        if ! agent_ready; then
-          printf '%s is not installed yet. Installing it now (first run only, needs internet)...\n' "${'$'}name" >&2
-          if ! "install_${'$'}tool" >&2 || [ ! -x "${'$'}launcher" ]; then
-            printf 'Could not install %s. Check the internet connection and try again.\n' "${'$'}name" >&2
-            exit 127
-          fi
-          printf '%s is installed.\n' "${'$'}name" >&2
-        fi
-        exec 9>&-
-      fi
-      exec "${'$'}launcher" "${'$'}@"
-      HORUS_INSTALLER
-      chmod 755 "${'$'}agent_installer.tmp"
-      mv -f "${'$'}agent_installer.tmp" "${'$'}agent_installer"
-      for agent in claude codex opencode; do
-        stub="/usr/local/bin/${'$'}agent"
-        # Never replace a real install someone put here (npm -g does).
-        if [ -e "${'$'}stub" ] && ! grep -q '^# horus-agent-stub$' "${'$'}stub" 2>/dev/null; then continue; fi
-        printf '#!/bin/sh\n# horus-agent-stub\nexec %s %s "$@"\n' "${'$'}agent_installer" "${'$'}agent" > "${'$'}stub.tmp"
-        chmod 755 "${'$'}stub.tmp"
-        mv -f "${'$'}stub.tmp" "${'$'}stub"
-      done
-      # Claude turns cross-session messaging off (with a warning) when it
-      # cannot find a uid map, which Android kernels lack; the app passes an
-      # explicit socket. Do the same for interactive SSH logins only.
-      mkdir -p /etc/zsh/zshrc.d
-      cat > /etc/zsh/zshrc.d/horus-ssh.zsh.tmp <<'HORUS_ZSH'
-${ZSH_EXIT_SCRIPT.prependIndent("      ")}
-      if [[ -n "${'$'}{SSH_CONNECTION-}" ]]; then
-        claude() {
-          case " ${'$'}* " in
-            *" --messaging-socket-path"*) command claude "${'$'}@" ;;
-            *) command claude --messaging-socket-path "/tmp/claude-messaging-${'$'}(id -u)/${'$'}${'$'}-${'$'}RANDOM.sock" "${'$'}@" ;;
-          esac
-        }
-      fi
-      HORUS_ZSH
-      mv -f /etc/zsh/zshrc.d/horus-ssh.zsh.tmp /etc/zsh/zshrc.d/horus-ssh.zsh
-      # Debian's zsh reads only /etc/zsh/zshrc, not zshrc.d; load it there.
-      if [ -x /usr/bin/apt-get ] && [ -f /etc/zsh/zshrc ] && ! grep -q 'horus-zshrc.d' /etc/zsh/zshrc; then
-        printf '%s\n' '# horus-zshrc.d: load the snippets Horus keeps in /etc/zsh/zshrc.d' \
-          'for horus_rc in /etc/zsh/zshrc.d/*.zsh(N); do source "${'$'}horus_rc"; done; unset horus_rc' >> /etc/zsh/zshrc
-      fi
-      # sudo for SSH logins, as for the app's own terminal (see sudo-helper).
-      if [ -x /usr/bin/python3 ] && [ -f $GUEST_ROOT_HELPER_PATH ]; then
-        mkdir -p /run/horus-sudo
-        rm -f /run/horus-sudo/helper.log
-        /usr/bin/python3 $GUEST_ROOT_HELPER_PATH /run/horus-sudo/ssh "${'$'}uid" </dev/null >/dev/null 2>>/run/horus-sudo/helper-errors.log &
-      fi
-      stage serving
-      # Everything below execs in place, so this pid becomes dropbear's; the
-      # app kills it and its sessions on stop (PRoot does not take them down).
-      printf 'HORUS_REMOTE_PID=%s\n' "${'$'}${'$'}"
-      export HORUS_REMOTE_PORT="${'$'}port" HORUS_REMOTE_HOSTKEY="${'$'}hostkey"
-      # dropbear runs as the profile user, so that is the only account it can
-      # log in. -s/-w: keys only, never root. Bound to loopback, so computers
-      # reach it only through adb forward.
-      # dropbear re-execs itself per connection with fexecve(), which PRoot
-      # cannot follow. It skips that when it cannot open argv[0], so start it
-      # by bare name from / and let each connection run in the forked child.
-      dropbear_script='cd / && PATH=/usr/sbin:/usr/bin:/sbin:/bin exec dropbear -F -E -s -w -K 30 -p "127.0.0.1:${'$'}HORUS_REMOTE_PORT" -r "${'$'}HORUS_REMOTE_HOSTKEY" -P "${'$'}HOME/.cache/horus/dropbear.pid"'
-      if [ -x /bin/busybox ]; then
-        exec /bin/busybox su -s /bin/sh -c "${'$'}dropbear_script" "${'$'}user"
-      fi
-      exec setpriv --reuid="${'$'}uid" --regid="${'$'}gid" --clear-groups -- env HOME="${'$'}home" USER="${'$'}user" LOGNAME="${'$'}user" SHELL=/bin/sh /bin/sh -c "${'$'}dropbear_script"
-    """.trimIndent()
-    private const val RESOLV_CONF_DIRECTORY = "etc"
-    private const val RESOLV_CONF_NAME = "resolv.conf"
-    private const val MAX_DNS_SERVERS = 4
-    private val DEVICE_FILES = listOf("null", "zero", "random", "urandom", "tty")
-
-    /** A real terminal type: several target CLIs need more than "dumb". */
-    const val DEFAULT_TERM = "xterm-256color"
-    private val USERNAME_PATTERN = Regex("[A-Za-z0-9._-]{1,32}")
-
-    /**
-     * BusyBox top's global proc reads; per-process files are never replaced.
-     * Fallback values are intentionally synthetic and non-authoritative: they
-     * make the applet parse and render live process rows, but do not claim
-     * real global CPU, memory, or load metrics.
-     */
-    /**
-     * Stand-ins for global /proc files Android hides from apps. /proc/stat
-     * carries every line /proc/stat parsers require, and a real `btime`:
-     * tools such as Codex turn a process's start time (in ticks since boot,
-     * from /proc/<pid>/stat) into a date with it, and fail without it.
-     */
-    internal fun procGlobalFiles(bootTimeSeconds: Long): List<Pair<String, String>> = listOf(
-      "stat" to """
-        cpu 0 0 0 0 0 0 0 0 0 0
-        cpu0 0 0 0 0 0 0 0 0 0 0
-        intr 0
-        ctxt 0
-        btime $bootTimeSeconds
-        processes 0
-        procs_running 1
-        procs_blocked 0
-        softirq 0 0 0 0 0 0 0 0 0 0 0
-      """.trimIndent() + "\n",
-      "loadavg" to "0.00 0.00 0.00 0/0 0\n",
-    )
-
-    /**
-     * Read once per process so every session sees the same value; computing
-     * it again could land on the neighbouring second.
-     */
-    private val DEVICE_BOOT_TIME_SECONDS: Long by lazy {
-      runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
-    }
-  }
-}}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'
-      }
-      agent_ready() {
-        test -x "${'$'}launcher" && { [ "${'$'}tool" != codex ] || codex_stamped; }
-      }
-      if ! agent_ready; then
-        mkdir -p "${'$'}HOME/.local/bin" "${'$'}cache"
-        # Two sessions typing the same command install it once.
-        exec 9>"${'$'}cache/${'$'}tool-launch.lock"
-        flock 9
-        if ! agent_ready; then
-          printf '%s is not installed yet. Installing it now (first run only, needs internet)...\n' "${'$'}name" >&2
-          if ! "install_${'$'}tool" >&2 || [ ! -x "${'$'}launcher" ]; then
-            printf 'Could not install %s. Check the internet connection and try again.\n' "${'$'}name" >&2
-            exit 127
-          fi
-          printf '%s is installed.\n' "${'$'}name" >&2
-        fi
-        exec 9>&-
-      fi
-      exec "${'$'}launcher" "${'$'}@"
-      HORUS_INSTALLER
-      chmod 755 "${'$'}agent_installer.tmp"
-      mv -f "${'$'}agent_installer.tmp" "${'$'}agent_installer"
-      for agent in claude codex opencode; do
-        stub="/usr/local/bin/${'$'}agent"
-        # Never replace a real install someone put here (npm -g does).
-        if [ -e "${'$'}stub" ] && ! grep -q '^# horus-agent-stub$' "${'$'}stub" 2>/dev/null; then continue; fi
-        printf '#!/bin/sh\n# horus-agent-stub\nexec %s %s "$@"\n' "${'$'}agent_installer" "${'$'}agent" > "${'$'}stub.tmp"
-        chmod 755 "${'$'}stub.tmp"
-        mv -f "${'$'}stub.tmp" "${'$'}stub"
-      done
-      # Claude turns cross-session messaging off (with a warning) when it
-      # cannot find a uid map, which Android kernels lack; the app passes an
-      # explicit socket. Do the same for interactive SSH logins only.
-      mkdir -p /etc/zsh/zshrc.d
-      cat > /etc/zsh/zshrc.d/horus-ssh.zsh.tmp <<'HORUS_ZSH'
-${ZSH_EXIT_SCRIPT.prependIndent("      ")}
-      if [[ -n "${'$'}{SSH_CONNECTION-}" ]]; then
-        claude() {
-          case " ${'$'}* " in
-            *" --messaging-socket-path"*) command claude "${'$'}@" ;;
-            *) command claude --messaging-socket-path "/tmp/claude-messaging-${'$'}(id -u)/${'$'}${'$'}-${'$'}RANDOM.sock" "${'$'}@" ;;
-          esac
-        }
-      fi
-      HORUS_ZSH
-      mv -f /etc/zsh/zshrc.d/horus-ssh.zsh.tmp /etc/zsh/zshrc.d/horus-ssh.zsh
-      # Debian's zsh reads only /etc/zsh/zshrc, not zshrc.d; load it there.
-      if [ -x /usr/bin/apt-get ] && [ -f /etc/zsh/zshrc ] && ! grep -q 'horus-zshrc.d' /etc/zsh/zshrc; then
-        printf '%s\n' '# horus-zshrc.d: load the snippets Horus keeps in /etc/zsh/zshrc.d' \
-          'for horus_rc in /etc/zsh/zshrc.d/*.zsh(N); do source "${'$'}horus_rc"; done; unset horus_rc' >> /etc/zsh/zshrc
-      fi
-      # sudo for SSH logins, as for the app's own terminal (see sudo-helper).
-      if [ -x /usr/bin/python3 ] && [ -f $GUEST_ROOT_HELPER_PATH ]; then
-        mkdir -p /run/horus-sudo
-        rm -f /run/horus-sudo/helper.log
-        /usr/bin/python3 $GUEST_ROOT_HELPER_PATH /run/horus-sudo/ssh "${'$'}uid" </dev/null >/dev/null 2>>/run/horus-sudo/helper-errors.log &
-      fi
-      stage serving
-      # Everything below execs in place, so this pid becomes dropbear's; the
-      # app kills it and its sessions on stop (PRoot does not take them down).
-      printf 'HORUS_REMOTE_PID=%s\n' "${'$'}${'$'}"
-      export HORUS_REMOTE_PORT="${'$'}port" HORUS_REMOTE_HOSTKEY="${'$'}hostkey"
-      # dropbear runs as the profile user, so that is the only account it can
-      # log in. -s/-w: keys only, never root. Bound to loopback, so computers
-      # reach it only through adb forward.
-      # dropbear re-execs itself per connection with fexecve(), which PRoot
-      # cannot follow. It skips that when it cannot open argv[0], so start it
-      # by bare name from / and let each connection run in the forked child.
-      dropbear_script='cd / && PATH=/usr/sbin:/usr/bin:/sbin:/bin exec dropbear -F -E -s -w -K 30 -p "127.0.0.1:${'$'}HORUS_REMOTE_PORT" -r "${'$'}HORUS_REMOTE_HOSTKEY" -P "${'$'}HOME/.cache/horus/dropbear.pid"'
-      if [ -x /bin/busybox ]; then
-        exec /bin/busybox su -s /bin/sh -c "${'$'}dropbear_script" "${'$'}user"
-      fi
-      exec setpriv --reuid="${'$'}uid" --regid="${'$'}gid" --clear-groups -- env HOME="${'$'}home" USER="${'$'}user" LOGNAME="${'$'}user" SHELL=/bin/sh /bin/sh -c "${'$'}dropbear_script"
-    """.trimIndent()
-    private const val RESOLV_CONF_DIRECTORY = "etc"
-    private const val RESOLV_CONF_NAME = "resolv.conf"
-    private const val MAX_DNS_SERVERS = 4
-    private val DEVICE_FILES = listOf("null", "zero", "random", "urandom", "tty")
-
-    /** A real terminal type: several target CLIs need more than "dumb". */
-    const val DEFAULT_TERM = "xterm-256color"
-    private val USERNAME_PATTERN = Regex("[A-Za-z0-9._-]{1,32}")
-
-    /**
-     * BusyBox top's global proc reads; per-process files are never replaced.
-     * Fallback values are intentionally synthetic and non-authoritative: they
-     * make the applet parse and render live process rows, but do not claim
-     * real global CPU, memory, or load metrics.
-     */
-    /**
-     * Stand-ins for global /proc files Android hides from apps. /proc/stat
-     * carries every line /proc/stat parsers require, and a real `btime`:
-     * tools such as Codex turn a process's start time (in ticks since boot,
-     * from /proc/<pid>/stat) into a date with it, and fail without it.
-     */
-    internal fun procGlobalFiles(bootTimeSeconds: Long): List<Pair<String, String>> = listOf(
-      "stat" to """
-        cpu 0 0 0 0 0 0 0 0 0 0
-        cpu0 0 0 0 0 0 0 0 0 0 0
-        intr 0
-        ctxt 0
-        btime $bootTimeSeconds
-        processes 0
-        procs_running 1
-        procs_blocked 0
-        softirq 0 0 0 0 0 0 0 0 0 0 0
-      """.trimIndent() + "\n",
-      "loadavg" to "0.00 0.00 0.00 0/0 0\n",
-    )
-
-    /**
-     * Read once per process so every session sees the same value; computing
-     * it again could land on the neighbouring second.
-     */
-    private val DEVICE_BOOT_TIME_SECONDS: Long by lazy {
-      runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
-    }
-  }
-}}entry"
+        npm install --global --allow-scripts=@opencode/cli --prefix "${'$'}HOME/.local/opencode-v2" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && [ "${'$'}("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ] && write_launcher '' "${'$'}entry"
       }
       agent_ready() {
         test -x "${'$'}launcher" && { [ "${'$'}tool" != codex ] || codex_stamped; }
