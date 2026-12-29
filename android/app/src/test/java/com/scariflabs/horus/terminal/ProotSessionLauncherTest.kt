@@ -562,7 +562,7 @@ class ProotSessionLauncherTest {
       assertTrue(launch.argv.last().contains("--include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex"))
       assertTrue(launch.argv.last().contains("--allow-scripts=@opencode/cli --prefix /root/.local/opencode-v2"))
       assertTrue(launch.argv.last().contains("--no-progress --loglevel=error @opencode/cli@2.6.7"))
-      assertTrue(launch.argv.last().contains("@opencode/cli/bin/opencode.exe"))
+      assertTrue(launch.argv.last().contains("@opencode/cli/bin/opencode.cjs"))
       assertTrue(launch.argv.last().contains("opencode v2.6.7"))
       assertFalse(launch.argv.last().contains("opencode-ai"))
       assertFalse(launch.argv.last().contains("npm install --global --prefix /root/.local/opencode-v2 --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7"))
@@ -1417,7 +1417,7 @@ class ProotSessionLauncherTest {
       val versionLog = File(base, "version.log")
       val npmLog = File(base, "npm.log")
       val packageLog = File(base, "package-manager.log")
-      val entry = File(payloadDir, "opencode.exe")
+      val entry = File(payloadDir, "opencode.cjs")
       val entryPath = entry.absolutePath
       entry.writeText("#!/bin/sh\nif [ \"${'$'}1\" = --version ]; then printf 'version\\n' >> '${versionLog.absolutePath}'; printf 'opencode v2.6.7\\n'; fi\n")
       entry.setExecutable(true)
@@ -1451,7 +1451,7 @@ class ProotSessionLauncherTest {
           "cat > '${entryPath}' <<'HORUS_TEST_ENTRY'\n#!/bin/sh\nif [ \"${'$'}1\" = --version ]; then printf 'version\\n' >> '${versionLog.absolutePath}'; printf 'opencode v2.6.7\\n'; fi\nHORUS_TEST_ENTRY\nchmod u+rx '${entryPath}'",
       )
       val launcher = File(guestBin, "opencode")
-      val expectedLauncher = "#!/bin/sh\nexec \"${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe\" \"${'$'}@\"\n"
+      val expectedLauncher = "#!/bin/sh\nexec \"${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs\" \"${'$'}@\"\n"
       launcher.writeText(expectedLauncher)
       launcher.setExecutable(true)
       Files.setLastModifiedTime(launcher.toPath(), FileTime.fromMillis(1_000_000_000_000L))
@@ -1551,7 +1551,7 @@ class ProotSessionLauncherTest {
       File(rootfs, "usr/bin/node").apply { requireNotNull(parentFile).mkdirs(); writeText("node"); setExecutable(true) }
       File(rootfs, "usr/bin/npm").apply { writeText("npm"); setExecutable(true) }
       val home = File(base, "home").apply { mkdirs() }
-      val entry = File(home, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe")
+      val entry = File(home, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs")
       entry.apply {
         requireNotNull(parentFile).mkdirs()
         writeBytes(byteArrayOf(
@@ -1563,7 +1563,7 @@ class ProotSessionLauncherTest {
       }
       File(home, ".local/bin/opencode").apply {
         requireNotNull(parentFile).mkdirs()
-        writeText("#!/bin/sh\nexec \"\$HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe\" \"\$@\"\n")
+        writeText("#!/bin/sh\nexec \"\$HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs\" \"\$@\"\n")
         setExecutable(true)
       }
       val attributes = Files.readAttributes(entry.toPath(), "unix:size,lastModifiedTime,ino,dev")
