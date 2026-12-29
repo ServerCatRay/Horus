@@ -1114,17 +1114,23 @@ class ProotSessionLauncher(
   }
 
   private fun hasOpenCodePayload(guestHomeDir: File): Boolean {
-    val entry = File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs")
+    val entry = File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe")
     if (!entry.isFile || !entry.canRead() || !entry.canExecute()) return false
-    // The V2 npm entry point is a Node launcher, not an ELF file. The
-    // provisioning script runs --version inside the guest before stamping it.
+    // The published V2 package replaces its npm shim with a native Linux
+    // executable during postinstall. Require a real little-endian AArch64 ELF.
     return runCatching {
-      entry.inputStream().bufferedReader(Charsets.UTF_8).use { it.readLine()?.startsWith("#!") == true }
+      entry.inputStream().use {
+        val header = ByteArray(20)
+        it.read(header) == 20 && header[0] == 0x7f.toByte() &&
+          header[1] == 0x45.toByte() && header[2] == 0x4c.toByte() && header[3] == 0x46.toByte() &&
+          header[4] == 2.toByte() && header[5] == 1.toByte() &&
+          header[18] == 0xb7.toByte() && header[19] == 0.toByte()
+      }
     }.getOrDefault(false)
   }
 
   private fun openCodePayloadStamp(guestHomeDir: File): String? {
-    val entry = File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs")
+    val entry = File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe")
       .takeIf { it.isFile && it.canExecute() } ?: return null
     val codexStamp = codexPayloadStamp(guestHomeDir) ?: return null
     val openCodeStamp = filePayloadStamp(entry) ?: return null
@@ -1217,7 +1223,7 @@ class ProotSessionLauncher(
           hasCodexPayload(guestHomeDir) &&
           hasProcpsPs(rootfsDir)
       TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE ->
-        hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs") &&
+        hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe") &&
           hasOpenCodePayload(guestHomeDir) &&
           hasCodexPayload(guestHomeDir)
       else -> false
@@ -2009,7 +2015,7 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
           exit 23
         fi
       fi
-      opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+      opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
       opencode_payload_valid=false
       opencode_payload_stamp=
       if [ "${'$'}target" = opencode ] && [ -f "${'$'}opencode_entry" ]; then
@@ -2052,7 +2058,7 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -2118,7 +2124,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -2409,11 +2415,11 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
         node_packages || return 1
         stage="${'$'}HOME/.local/opencode-v2"
         npm install --global --prefix "${'$'}stage" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
-        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && "${'$'}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'$'}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -2538,7 +2544,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         entry="${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -2659,11 +2665,11 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -2787,7 +2793,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && chmod u+rx "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -2911,7 +2917,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -3035,7 +3041,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -3159,7 +3165,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -3312,7 +3318,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -3378,7 +3384,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -3669,11 +3675,11 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
         node_packages || return 1
         stage="${'$'}HOME/.local/opencode-v2"
         npm install --global --prefix "${'$'}stage" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
-        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && "${'$'}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'$'}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -3798,7 +3804,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         entry="${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -3919,11 +3925,11 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -4047,7 +4053,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && chmod u+rx "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -4171,7 +4177,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -4295,7 +4301,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -4419,7 +4425,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -4572,7 +4578,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -4638,7 +4644,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -4929,11 +4935,11 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
         node_packages || return 1
         stage="${'$'}HOME/.local/opencode-v2"
         npm install --global --prefix "${'$'}stage" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
-        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && "${'$'}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'$'}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -5058,7 +5064,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         entry="${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -5179,11 +5185,11 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -5307,7 +5313,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && chmod u+rx "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -5431,7 +5437,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -5555,7 +5561,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -5679,7 +5685,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -5864,7 +5870,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -6155,11 +6161,11 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
         node_packages || return 1
         stage="${'$'}HOME/.local/opencode-v2"
         npm install --global --prefix "${'$'}stage" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
-        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && "${'$'}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'$'}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -6284,7 +6290,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         entry="${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -6405,11 +6411,11 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -6533,7 +6539,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && chmod u+rx "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -6657,7 +6663,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -6781,7 +6787,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -6905,7 +6911,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -7058,7 +7064,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -7124,7 +7130,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -7415,11 +7421,11 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
         node_packages || return 1
         stage="${'$'}HOME/.local/opencode-v2"
         npm install --global --prefix "${'$'}stage" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
-        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && "${'$'}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'$'}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -7544,7 +7550,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         entry="${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -7665,11 +7671,11 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -7793,7 +7799,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && chmod u+rx "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -7917,7 +7923,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -8041,7 +8047,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -8165,7 +8171,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -8318,7 +8324,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -8384,7 +8390,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -8675,11 +8681,11 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
         node_packages || return 1
         stage="${'$'}HOME/.local/opencode-v2"
         npm install --global --prefix "${'$'}stage" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
-        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && "${'$'}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'$'}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -8804,7 +8810,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         entry="${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -8925,11 +8931,11 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -9053,7 +9059,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && chmod u+rx "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -9177,7 +9183,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -9301,7 +9307,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -9425,7 +9431,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -9610,7 +9616,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -9901,11 +9907,11 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
         node_packages || return 1
         stage="${'$'}HOME/.local/opencode-v2"
         npm install --global --prefix "${'$'}stage" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
-        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && "${'$'}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'$'}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -10030,7 +10036,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         entry="${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -10151,11 +10157,11 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -10279,7 +10285,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && chmod u+rx "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -10403,7 +10409,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -10527,7 +10533,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -10651,7 +10657,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -10804,7 +10810,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -10870,7 +10876,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -11161,11 +11167,11 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
         node_packages || return 1
         stage="${'$'}HOME/.local/opencode-v2"
         npm install --global --prefix "${'$'}stage" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
-        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && "${'$'}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'$'}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -11290,7 +11296,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         entry="${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -11411,11 +11417,11 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -11539,7 +11545,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && chmod u+rx "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -11663,7 +11669,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -11787,7 +11793,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -11911,7 +11917,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -12064,7 +12070,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -12130,7 +12136,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -12421,11 +12427,11 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
         node_packages || return 1
         stage="${'$'}HOME/.local/opencode-v2"
         npm install --global --prefix "${'$'}stage" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
-        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && "${'$'}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'$'}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -12550,7 +12556,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         entry="${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -12671,11 +12677,11 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -12799,7 +12805,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && chmod u+rx "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -12923,7 +12929,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -13047,7 +13053,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -13171,7 +13177,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -13356,7 +13362,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -13647,11 +13653,11 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
         node_packages || return 1
         stage="${'$'}HOME/.local/opencode-v2"
         npm install --global --prefix "${'$'}stage" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
-        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && "${'$'}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'$'}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -13776,7 +13782,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         entry="${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -13897,11 +13903,11 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -14025,7 +14031,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && chmod u+rx "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -14149,7 +14155,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -14273,7 +14279,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -14397,7 +14403,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -14550,7 +14556,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -14616,7 +14622,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -14907,11 +14913,11 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
         node_packages || return 1
         stage="${'$'}HOME/.local/opencode-v2"
         npm install --global --prefix "${'$'}stage" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
-        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && "${'$'}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'$'}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -15036,7 +15042,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         entry="${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -15157,11 +15163,11 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -15285,7 +15291,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && chmod u+rx "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -15409,7 +15415,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -15533,7 +15539,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -15657,7 +15663,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -15810,7 +15816,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -15876,7 +15882,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -16167,11 +16173,11 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
         node_packages || return 1
         stage="${'$'}HOME/.local/opencode-v2"
         npm install --global --prefix "${'$'}stage" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
-        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && "${'$'}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'$'}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -16296,7 +16302,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         entry="${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -16417,11 +16423,11 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -16545,7 +16551,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && chmod u+rx "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -16669,7 +16675,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -16793,7 +16799,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -16917,7 +16923,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -17102,7 +17108,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -17393,11 +17399,11 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
         node_packages || return 1
         stage="${'$'}HOME/.local/opencode-v2"
         npm install --global --prefix "${'$'}stage" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
-        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && "${'$'}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'$'}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -17522,7 +17528,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         entry="${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -17643,11 +17649,11 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -17771,7 +17777,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && chmod u+rx "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -17895,7 +17901,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -18019,7 +18025,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -18143,7 +18149,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -18296,7 +18302,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -18362,7 +18368,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -18653,11 +18659,11 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
         node_packages || return 1
         stage="${'$'}HOME/.local/opencode-v2"
         npm install --global --prefix "${'$'}stage" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
-        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && "${'$'}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'$'}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -18782,7 +18788,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         entry="${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -18903,11 +18909,11 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -19031,7 +19037,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && chmod u+rx "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -19155,7 +19161,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -19279,7 +19285,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -19403,7 +19409,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -19556,7 +19562,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -19622,7 +19628,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -19913,11 +19919,11 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
         node_packages || return 1
         stage="${'$'}HOME/.local/opencode-v2"
         npm install --global --prefix "${'$'}stage" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
-        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && "${'$'}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'$'}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -20042,7 +20048,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         entry="${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -20163,11 +20169,11 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -20291,7 +20297,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && chmod u+rx "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -20415,7 +20421,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -20539,7 +20545,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -20663,7 +20669,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -20848,7 +20854,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -21139,11 +21145,11 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
         node_packages || return 1
         stage="${'$'}HOME/.local/opencode-v2"
         npm install --global --prefix "${'$'}stage" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
-        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && "${'$'}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'$'}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -21268,7 +21274,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         entry="${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -21389,11 +21395,11 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -21517,7 +21523,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && chmod u+rx "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -21641,7 +21647,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -21765,7 +21771,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -21889,7 +21895,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -22042,7 +22048,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -22108,7 +22114,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -22399,11 +22405,11 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
         node_packages || return 1
         stage="${'$'}HOME/.local/opencode-v2"
         npm install --global --prefix "${'$'}stage" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
-        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && "${'$'}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'$'}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -22528,7 +22534,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         entry="${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -22649,11 +22655,11 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -22777,7 +22783,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && chmod u+rx "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -22901,7 +22907,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -23025,7 +23031,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -23149,7 +23155,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -23302,7 +23308,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
@@ -23368,7 +23374,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -23659,11 +23665,11 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
         node_packages || return 1
         stage="${'$'}HOME/.local/opencode-v2"
         npm install --global --prefix "${'$'}stage" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
-        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && "${'$'}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'$'}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -23788,7 +23794,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         entry="${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -23909,11 +23915,11 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -f "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -24037,7 +24043,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && chmod u+rx "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -24161,7 +24167,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" && "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -24285,7 +24291,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
@@ -24409,7 +24415,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
 }}entry"
       }
       opencode_v2_ready() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
         test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
