@@ -1411,7 +1411,7 @@ class ProotSessionLauncherTest {
       val packageLog = File(base, "package-manager.log")
       val entry = File(payloadDir, "opencode.cjs")
       val entryPath = entry.absolutePath
-      entry.writeText("#!/bin/sh\nif [ \"${'$'}1\" = --version ]; then printf 'version\\n' >> '${versionLog.absolutePath}'; fi\n")
+      entry.writeText("#!/bin/sh\nif [ \"${'$'}1\" = --version ]; then printf 'version\\n' >> '${versionLog.absolutePath}'; printf 'opencode v2.6.7\\n'; fi\n")
       entry.setExecutable(true)
       fun command(name: String, body: String) {
         File(guestBin, name).apply {
@@ -1440,10 +1440,10 @@ class ProotSessionLauncherTest {
         "npm",
         "printf 'npm\\n' >> '${npmLog.absolutePath}'\n" +
           "[ ! -e '${entryPath}' ] || exit 92\nmkdir -p '${payloadDir.absolutePath}'\n" +
-          "cat > '${entryPath}' <<'HORUS_TEST_ENTRY'\n#!/bin/sh\nif [ \"${'$'}1\" = --version ]; then printf 'version\\n' >> '${versionLog.absolutePath}'; fi\nHORUS_TEST_ENTRY\nchmod u+rx '${entryPath}'",
+          "cat > '${entryPath}' <<'HORUS_TEST_ENTRY'\n#!/bin/sh\nif [ \"${'$'}1\" = --version ]; then printf 'version\\n' >> '${versionLog.absolutePath}'; printf 'opencode v2.6.7\\n'; fi\nHORUS_TEST_ENTRY\nchmod u+rx '${entryPath}'",
       )
       val launcher = File(guestBin, "opencode")
-      val expectedLauncher = "#!/bin/sh\nexec \"${'$'}HOME/.local/lib/node_modules/@opencode/cli/bin/opencode\" \"${'$'}@\"\n"
+      val expectedLauncher = "#!/bin/sh\nexec \"${'$'}HOME/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs\" \"${'$'}@\"\n"
       launcher.writeText(expectedLauncher)
       launcher.setExecutable(true)
       Files.setLastModifiedTime(launcher.toPath(), FileTime.fromMillis(1_000_000_000_000L))
@@ -1552,7 +1552,7 @@ class ProotSessionLauncherTest {
       Files.createSymbolicLink(entry.toPath(), payloadTarget.toPath())
       File(home, ".local/bin/opencode").apply {
         requireNotNull(parentFile).mkdirs()
-        writeText("#!/bin/sh\nexec \"\$HOME/.local/lib/node_modules/@opencode/cli/bin/opencode\" \"\$@\"\n")
+        writeText("#!/bin/sh\nexec \"\$HOME/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs\" \"\$@\"\n")
         setExecutable(true)
       }
       val attributes = Files.readAttributes(entry.toPath(), "unix:size,lastModifiedTime,ino,dev")
