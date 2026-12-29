@@ -1546,7 +1546,7 @@ class ProotSessionLauncherTest {
       val entry = File(home, ".local/lib/node_modules/@opencode/cli/bin/opencode.cjs")
       val payloadTarget = File(home, ".local/lib/node_modules/@opencode/cli/bin/opencode-payload").apply {
         requireNotNull(parentFile).mkdirs()
-        writeBytes(byteArrayOf(0x7f, 0x45, 0x4c, 0x46, 0x01))
+        writeText("#!/usr/bin/env node\\n// fixture\\n")
         setExecutable(true)
       }
       Files.createSymbolicLink(entry.toPath(), payloadTarget.toPath())
