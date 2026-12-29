@@ -141,8 +141,7 @@ internal class HorusFileManager(
   }
 
   private fun validName(name: String?): String? {
-    if (name.isNullOrBlank() || name == "." || name == ".." ||
-      name.contains('/') || name.contains('\u0000') || name.toByteArray(Charsets.UTF_8).size > 255) return null
+    if (name.isNullOrBlank() || !GuestFileBrowser.isValidPath(listOf(name))) return null
     return name
   }
 
