@@ -102,6 +102,7 @@ export class DecepticonMcpClient {
   private sessionId: string | undefined;
   private requestId = 0;
   private initialized = false;
+  private protocolNegotiated = false;
   private closed = false;
   private tools: readonly McpTool[] = [];
 
@@ -128,6 +129,7 @@ export class DecepticonMcpClient {
     const negotiated = response.result.protocolVersion;
     if (typeof negotiated !== 'string') throw new Error('MCP server did not negotiate a protocol version');
     if (negotiated !== PROTOCOL_VERSION) throw new Error(`Unsupported MCP protocol version: ${negotiated}`);
+    this.protocolNegotiated = true;
     await this.notify('notifications/initialized');
     const listed = await this.rpc('tools/list', {});
     this.tools = parseTools(listed.result);
@@ -191,7 +193,7 @@ export class DecepticonMcpClient {
       'Content-Type': 'application/json',
     };
     if (this.sessionId !== undefined) headers['Mcp-Session-Id'] = this.sessionId;
-    if (this.initialized) headers['MCP-Protocol-Version'] = PROTOCOL_VERSION;
+    if (this.protocolNegotiated) headers['MCP-Protocol-Version'] = PROTOCOL_VERSION;
     const response = await fetch(this.endpoint, {method: 'POST', headers, body: JSON.stringify(payload)});
     const nextSession = response.headers.get('Mcp-Session-Id');
     if (nextSession !== null) this.sessionId = nextSession;
