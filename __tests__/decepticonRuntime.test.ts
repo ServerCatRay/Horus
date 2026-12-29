@@ -100,7 +100,8 @@ describe('DecepticonRuntimeController', () => {
     const connect = jest.fn(() => new Promise<{availableRoles: readonly string[]}>(resolve => {
       finish = resolve;
     }));
-    const runtime = new DecepticonRuntimeController(driver({connect}));
+    const driverDisconnect = jest.fn().mockResolvedValue(undefined);
+    const runtime = new DecepticonRuntimeController(driver({connect, disconnect: driverDisconnect}));
     const pending = runtime.enable();
     await Promise.resolve();
     runtime.markDisconnected('network lost during connect');
@@ -111,6 +112,7 @@ describe('DecepticonRuntimeController', () => {
       availableRoles: [],
       message: 'network lost during connect',
     });
+    expect(driverDisconnect).toHaveBeenCalledWith({drain: true});
   });
 
   test('marks an active runtime disconnected and clears role availability', async () => {
