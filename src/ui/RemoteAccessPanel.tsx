@@ -71,17 +71,17 @@ export function RemoteAccessPanel({
   const computers = snapshot?.computers ?? [];
   return (
     <SettingsSection
-      footer={error && snapshot !== undefined ? 'Could not update remote access. Try again.' : 'Optional. Run `horus pair` on a computer connected over USB to get a shell here over SSH. Only computers paired with your Horus password can log in, and nothing listens on Wi-Fi.'}
+      footer={error && snapshot !== undefined ? 'No se pudo actualizar el acceso remoto. Inténtalo de nuevo.' : 'Opcional. Ejecuta `horus pair` en un ordenador conectado por USB para abrir aquí una terminal mediante SSH. Solo pueden iniciar sesión los ordenadores vinculados con tu contraseña de HORUS. No se escucha en la red Wi-Fi.'}
       footerTone={error && snapshot !== undefined ? 'danger' : 'muted'}
       testID="remote-access-panel"
-      title="REMOTE ACCESS">
+      title="ACCESO REMOTO">
       <SettingsRow
-        below={<Text style={styles.status} testID="remote-access-status">{snapshot === undefined ? (error ? 'Unavailable' : 'Loading…') : remoteAccessStatusLabel(snapshot)}</Text>}
+        below={<Text style={styles.status} testID="remote-access-status">{snapshot === undefined ? (error ? 'No disponible' : 'Cargando…') : remoteAccessStatusLabel(snapshot)}</Text>}
         icon="laptop"
-        label="Use from a computer"
+        label="Usar desde un ordenador"
         right={(
           <SettingsSwitch
-            accessibilityLabel={enabled ? 'Turn off remote access' : 'Turn on remote access'}
+            accessibilityLabel={enabled ? 'Desactivar acceso remoto' : 'Activar acceso remoto'}
             disabled={snapshot === undefined || busy}
             onPress={() => { void run(() => setEnabled(!enabled)); }}
             testID="remote-access-toggle"
@@ -93,12 +93,12 @@ export function RemoteAccessPanel({
         <SettingsRow
           detail={computer.fingerprint}
           key={computer.fingerprint}
-          label={computer.label === '' ? 'Unnamed key' : computer.label}
+          label={computer.label === '' ? 'Clave sin nombre' : computer.label}
           right={(
             <SettingsAction
-              accessibilityLabel={`Revoke ${computer.label}`}
+              accessibilityLabel={`Revocar ${computer.label}`}
               disabled={busy}
-              label="REVOKE"
+              label="REVOCAR"
               onPress={() => { void run(() => revoke(computer.fingerprint)); }}
               testID="remote-access-revoke"
               tone="danger"

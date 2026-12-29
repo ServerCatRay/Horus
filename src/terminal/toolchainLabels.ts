@@ -11,21 +11,21 @@ function toolchainName(target: TerminalToolchainTarget, shellLabel: string): str
 
 /** Label used while a toolchain is being installed or started. */
 export function toolchainInstallLabel(target: TerminalToolchainTarget): string {
-  return toolchainName(target, 'Linux shell');
+  return toolchainName(target, 'Terminal Linux');
 }
 
 /** Title shown for a running session in recents and the session-limit list. */
 export function sessionTitle(session: ActiveTerminalSession): string {
-  return toolchainName(session.toolchain, 'Bare terminal');
+  return toolchainName(session.toolchain, 'Terminal');
 }
 
 /** Coarse running time for a session, e.g. "just started", "5 min", "2 hr 3 min". */
 export function formatSessionAge(startedAtMs: number): string {
   const minutes = Math.max(0, Math.floor((Date.now() - startedAtMs) / 60_000));
-  if (minutes < 1) return 'just started';
+  if (minutes < 1) return 'recién iniciada';
   if (minutes === 1) return '1 min';
   if (minutes < 60) return `${minutes} min`;
   const hours = Math.floor(minutes / 60);
   const remaining = minutes % 60;
-  return remaining === 0 ? `${hours} hr` : `${hours} hr ${remaining} min`;
+  return remaining === 0 ? `${hours} h` : `${hours} h ${remaining} min`;
 }

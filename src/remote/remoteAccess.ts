@@ -96,19 +96,19 @@ export function revokeRemoteComputer(fingerprint: string, module = nativeRemoteA
 
 /** One plain sentence for the settings screen. */
 export function remoteAccessStatusLabel(snapshot: RemoteAccessSnapshot): string {
-  if (!snapshot.enabled) return 'Off. Nothing is listening.';
+  if (!snapshot.enabled) return 'Desactivado. No hay ningún servicio escuchando.';
   switch (snapshot.state) {
     case 'running':
-      return `On. Paired computers can connect over USB (port ${snapshot.port} on the phone only).`;
+      return `Activado. Los ordenadores vinculados pueden conectarse por USB (puerto ${snapshot.port}, solo en el teléfono).`;
     case 'installing':
-      return 'Installing the SSH server…';
+      return 'Instalando el servidor SSH…';
     case 'starting':
-      return 'Starting…';
+      return 'Iniciando…';
     case 'failed':
       return snapshot.detail === 'install_failed'
-        ? 'Could not install the SSH server. Check the internet connection and turn it on again.'
-        : 'The SSH server stopped unexpectedly. Turn it off and on again.';
+        ? 'No se pudo instalar el servidor SSH. Comprueba la conexión a Internet y vuelve a activarlo.'
+        : 'El servidor SSH se detuvo inesperadamente. Desactívalo y vuelve a activarlo.';
     default:
-      return 'On. The server starts when Horus is open.';
+      return 'Activado. El servidor se inicia cuando HORUS está abierto.';
   }
 }

@@ -68,7 +68,7 @@ export function LoginScreen({users, onLogin, error, notice, initialUser}: LoginS
   const submit = React.useCallback(async () => {
     if (selected === undefined || saving) return;
     if (password.length < 4) {
-      setValidationError(`Enter ${selected.username}’s password to unlock Horus.`);
+      setValidationError(`Introduce la contraseña de ${selected.username} para desbloquear HORUS.`);
       return;
     }
     setValidationError(undefined);
@@ -119,13 +119,13 @@ export function LoginScreen({users, onLogin, error, notice, initialUser}: LoginS
         <Text style={[styles.distro, styles.distroChosen]}>{DISTRO_NAMES[selected.distro]}</Text>
         <Animated.View style={[styles.field, {transform: [{translateX: shake}]}]}>
           <TextInput
-            accessibilityLabel={`${selected.username}’s password`}
+            accessibilityLabel={`Contraseña de ${selected.username}`}
             autoCapitalize="none"
             autoCorrect={false}
             autoFocus
             onChangeText={setPassword}
             onSubmitEditing={() => { void submit(); }}
-            placeholder="Enter Password"
+            placeholder="Introduce la contraseña"
             placeholderTextColor={uiColors.subdued}
             ref={passwordRef}
             returnKeyType="go"
@@ -134,7 +134,7 @@ export function LoginScreen({users, onLogin, error, notice, initialUser}: LoginS
             testID="login-password"
             value={password} />
           <Pressable
-            accessibilityLabel={saving ? 'Signing in' : 'Sign in'}
+            accessibilityLabel={saving ? 'Iniciando sesión' : 'Iniciar sesión'}
             accessibilityRole="button"
             disabled={saving}
             focusable={false}
@@ -149,7 +149,7 @@ export function LoginScreen({users, onLogin, error, notice, initialUser}: LoginS
         {error !== undefined ? <Text style={[authStyles.error, styles.centered]} testID="login-error">{error}</Text> : null}
         {single ? null : (
           <Pressable accessibilityRole="button" disabled={saving} focusable={false} onPress={switchUser} style={styles.back} testID="login-back">
-            <Text style={styles.backText}>‹  Switch user</Text>
+            <Text style={styles.backText}>‹  Cambiar de usuario</Text>
           </Pressable>
         )}
       </View>

@@ -87,7 +87,7 @@ export function ProjectHubScreen({toolName, connected, projects, loadingRepos, g
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <BrandHeader
           eyebrow={`OPEN IN ${toolName.toUpperCase()}`}
-          title="Choose project"
+          title="Elegir proyecto"
           meta={null}
           action={(
             <BrandBackButton onPress={onBack} testID="project-hub-back" />
@@ -105,11 +105,11 @@ export function ProjectHubScreen({toolName, connected, projects, loadingRepos, g
         {tab === 'local' ? (
           manualProjects.length > 0 ? (
             <>
-            <Text style={styles.listLabel} testID="project-local-label">FOLDERS IN /workspace/projects</Text>
+            <Text style={styles.listLabel} testID="project-local-label">CARPETAS EN /workspace/projects</Text>
             <View style={styles.list} testID="project-local-list">
               {manualProjects.map((project, index) => (
                 <ProjectRow
-                  accessibilityLabel={`Open folder ${project.name} in ${toolName}`}
+                  accessibilityLabel={`Abrir carpeta ${project.name} en ${toolName}`}
                   detail={project.path}
                   first={index === 0}
                   glyph="local"
@@ -124,10 +124,10 @@ export function ProjectHubScreen({toolName, connected, projects, loadingRepos, g
             </>
           ) : (
             <View style={styles.empty} testID="project-manual-empty">
-              <Text style={styles.emptyTitle} testID="project-manual-empty-title">No projects on this device yet</Text>
-              <Text style={styles.emptyBody} testID="project-manual-empty-body">Start an empty folder or clone a repository.</Text>
+              <Text style={styles.emptyTitle} testID="project-manual-empty-title">Todavía no hay proyectos en este dispositivo</Text>
+              <Text style={styles.emptyBody} testID="project-manual-empty-body">Crea una carpeta vacía o clona un repositorio.</Text>
               <Pressable accessibilityRole="button" onPress={() => setTab('new')} style={styles.primaryButton} testID="project-manual-empty-new">
-                <Text style={styles.primaryText}>+ New project</Text>
+                <Text style={styles.primaryText}>+ Nuevo proyecto</Text>
               </Pressable>
             </View>
           )
@@ -147,11 +147,11 @@ export function ProjectHubScreen({toolName, connected, projects, loadingRepos, g
             {githubReady ? (
               githubProjects.length > 0 ? (
                 <>
-                <Text style={styles.listLabel}>ON GITHUB · CLONED BEFORE OPENING</Text>
+                <Text style={styles.listLabel}>EN GITHUB · CLONADOS ANTERIORMENTE</Text>
                 <View style={styles.list} testID="project-github-list">
                   {githubProjects.map((project, index) => (
                     <ProjectRow
-                      accessibilityLabel={`Clone ${project.name}`}
+                      accessibilityLabel={`Clonar ${project.name}`}
                       detail={project.path}
                       first={index === 0}
                       glyph="remote"
@@ -171,14 +171,14 @@ export function ProjectHubScreen({toolName, connected, projects, loadingRepos, g
                 </View>
               ) : (
                 <View style={styles.empty} testID="project-github-unloaded">
-                  <Text style={styles.emptyBody}>Tap Refresh to load your repositories.</Text>
+                  <Text style={styles.emptyBody}>Pulsa Actualizar para cargar tus repositorios.</Text>
                 </View>
               )
             ) : (
               <View style={styles.empty} testID="project-github-signin">
-                <Text style={styles.emptyBody}>Sign in to see your repositories here. Public repositories can also be cloned by URL under + New.</Text>
+                <Text style={styles.emptyBody}>Inicia sesión para ver aquí tus repositorios. También puedes clonar repositorios públicos mediante su URL desde + Nuevo.</Text>
                 <Pressable accessibilityRole="button" disabled={loadingRepos} onPress={onLogin} style={[styles.primaryButton, loadingRepos && styles.buttonDisabled]} testID="project-hub-login">
-                  <Text style={styles.primaryText}>Connect GitHub</Text>
+                  <Text style={styles.primaryText}>Conectar GitHub</Text>
                 </Pressable>
                 <Pressable accessibilityRole="button" disabled={loadingRepos} onPress={onConfirmConnected} style={[styles.linkButtonCentered, loadingRepos && styles.buttonDisabled]} testID="project-hub-confirm-login">
                   <Text style={styles.linkText}>{loadingRepos ? 'Checking GitHub…' : 'Already signed in? Check again'}</Text>
@@ -196,16 +196,16 @@ export function ProjectHubScreen({toolName, connected, projects, loadingRepos, g
             </View>
             {mode === 'folder' ? (
               <View style={styles.formRow}>
-                <TextInput accessibilityLabel="New project folder name" autoCapitalize="none" autoCorrect={false} maxLength={48} onChangeText={setNewProject} onSubmitEditing={create} placeholder="my-project" placeholderTextColor={uiColors.subdued} returnKeyType="go" style={styles.input} testID="project-new-name" value={newProject} />
-                <Pressable accessibilityRole="button" onPress={create} style={styles.smallButton} testID="project-create"><Text style={styles.smallButtonText}>Create</Text></Pressable>
+                <TextInput accessibilityLabel="Nombre de la nueva carpeta del proyecto" autoCapitalize="none" autoCorrect={false} maxLength={48} onChangeText={setNewProject} onSubmitEditing={create} placeholder="mi-proyecto" placeholderTextColor={uiColors.subdued} returnKeyType="go" style={styles.input} testID="project-new-name" value={newProject} />
+                <Pressable accessibilityRole="button" onPress={create} style={styles.smallButton} testID="project-create"><Text style={styles.smallButtonText}>Crear</Text></Pressable>
               </View>
             ) : (
               <View style={styles.formRow}>
-                <TextInput accessibilityLabel="Git repository URL" autoCapitalize="none" autoCorrect={false} keyboardType="url" maxLength={256} onChangeText={setRepoUrl} onSubmitEditing={clone} placeholder="https://github.com/org/repo" placeholderTextColor={uiColors.subdued} returnKeyType="go" style={styles.input} testID="project-repo-url" value={repoUrl} />
-                <Pressable accessibilityRole="button" onPress={clone} style={styles.smallButton} testID="project-clone"><Text style={styles.smallButtonText}>Clone</Text></Pressable>
+                <TextInput accessibilityLabel="URL del repositorio Git" autoCapitalize="none" autoCorrect={false} keyboardType="url" maxLength={256} onChangeText={setRepoUrl} onSubmitEditing={clone} placeholder="https://github.com/org/repo" placeholderTextColor={uiColors.subdued} returnKeyType="go" style={styles.input} testID="project-repo-url" value={repoUrl} />
+                <Pressable accessibilityRole="button" onPress={clone} style={styles.smallButton} testID="project-clone"><Text style={styles.smallButtonText}>Clonar</Text></Pressable>
               </View>
             )}
-            {mode === 'folder' ? <Text accessibilityLabel={`${newProject.length} of 48 characters used`} style={styles.hint} testID="project-new-name-count">{`${newProject.length}/48`}</Text> : null}
+            {mode === 'folder' ? <Text accessibilityLabel={`${newProject.length} de 48 caracteres utilizados`} style={styles.hint} testID="project-new-name-count">{`${newProject.length}/48`}</Text> : null}
             <Text style={styles.hint}>{mode === 'folder' ? 'Created in /workspace/projects.' : 'HTTPS or SSH. The folder takes the repository name.'}</Text>
             {error !== undefined ? <Text style={styles.error} testID="project-error">{error}</Text> : null}
           </View>

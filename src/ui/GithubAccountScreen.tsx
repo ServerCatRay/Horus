@@ -27,7 +27,7 @@ export function GithubAccountScreen({account, onBack, onLogout, error}: GithubAc
     <ScreenShell testID="github-account-screen">
       <ScrollView contentContainerStyle={styles.content}>
         <BrandHeader
-          eyebrow="CONNECTED ACCOUNT"
+          eyebrow="CUENTA CONECTADA"
           title="GitHub"
           meta={null}
           action={(
@@ -39,16 +39,16 @@ export function GithubAccountScreen({account, onBack, onLogout, error}: GithubAc
           <View style={styles.avatarFrame}>
             {account.avatarUrl === undefined
               ? <Text style={styles.avatarFallback} testID="github-account-avatar-fallback">GH</Text>
-              : <Image accessibilityLabel={`${account.username} GitHub profile image`} source={{uri: account.avatarUrl}} style={styles.avatar} testID="github-account-avatar" />}
+              : <Image accessibilityLabel={`Imagen de perfil de GitHub de ${account.username}`} source={{uri: account.avatarUrl}} style={styles.avatar} testID="github-account-avatar" />}
           </View>
-          <Text style={styles.label}>SIGNED IN AS</Text>
+          <Text style={styles.label}>SESIÓN INICIADA COMO</Text>
           <Text style={styles.username} testID="github-account-username">@{account.username}</Text>
-          <Pressable accessibilityLabel="Open GitHub profile" accessibilityRole="link" onPress={openProfile} style={styles.profileLink} testID="github-account-profile-link">
+          <Pressable accessibilityLabel="Abrir perfil de GitHub" accessibilityRole="link" onPress={openProfile} style={styles.profileLink} testID="github-account-profile-link">
             <Text style={styles.profileLinkText}>{profileUrl.replace(/^https:\/\//, '')}</Text>
           </Pressable>
           {error === undefined ? null : <Text style={styles.error} testID="github-account-error">{error}</Text>}
           <Pressable accessibilityRole="button" onPress={onLogout} style={styles.logoutButton} testID="github-account-logout">
-            <Text style={styles.logoutText}>LOG OUT OF GITHUB</Text>
+            <Text style={styles.logoutText}>CERRAR SESIÓN DE GITHUB</Text>
           </Pressable>
         </View>
       </ScrollView>

@@ -54,7 +54,7 @@ export function WelcomeDemo(): React.JSX.Element {
   const typing = typed < scene.prompt.length || lines === 0;
 
   return (
-    <View accessible accessibilityLabel="Horus runs Claude Code, Codex and OpenCode in a terminal on your phone" testID="welcome-demo">
+    <View accessible accessibilityLabel="HORUS ejecuta Claude Code, Codex y OpenCode en una terminal de tu teléfono" testID="welcome-demo">
       <View style={styles.window}>
         <View style={styles.titleBar}>
           <View style={styles.lights}>

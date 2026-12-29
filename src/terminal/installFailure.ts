@@ -63,26 +63,26 @@ export type InstallFailureCopy = Readonly<{title: string; reason: string; advice
 /** What the failure screen says, in plain words. */
 export function installFailureCopy(failure: InstallFailure, toolchain: TerminalToolchainTarget): InstallFailureCopy {
   const label = toolchainInstallLabel(toolchain);
-  const title = `Couldn’t install ${label}`;
+  const title = `No se pudo instalar ${label}`;
   // Claude Code always downloads from Anthropic; the others can use a mirror.
-  const mirror = toolchain === 'claude' ? '' : ' You can also pick another mirror in Settings › Downloads.';
-  if (failure.diagnostics?.outcome === 'timed_out') return {title, reason: 'The installation took too long.', advice: 'Try again. If it keeps failing, report the diagnostics below.'};
-  if (failure.diagnostics?.outcome === 'cancelled') return {title, reason: 'The installation was cancelled.', advice: 'Try again when you’re ready.'};
+  const mirror = toolchain === 'claude' ? '' : ' También puedes elegir otro espejo en Ajustes › Descargas.';
+  if (failure.diagnostics?.outcome === 'timed_out') return {title, reason: 'La instalación ha tardado demasiado.', advice: 'Inténtalo de nuevo. Si sigue fallando, envía los diagnósticos que aparecen abajo.'};
+  if (failure.diagnostics?.outcome === 'cancelled') return {title, reason: 'La instalación se ha cancelado.', advice: 'Vuelve a intentarlo cuando quieras.'};
   switch (failure.kind) {
     case 'offline':
-      return {title, reason: 'Your phone is offline.', advice: `Horus downloads ${label} the first time you open it. Turn on Wi-Fi or mobile data, then try again.`};
+      return {title, reason: 'Tu teléfono no tiene conexión.', advice: `HORUS descarga ${label} la primera vez que lo abres. Activa el Wi-Fi o los datos móviles y vuelve a intentarlo.`};
     case 'network':
-      return {title, reason: 'The download didn’t get through.', advice: `Check that your connection works and isn’t blocked by a VPN, firewall, or captive portal, then try again.${mirror}`};
+      return {title, reason: 'No se ha podido completar la descarga.', advice: `Comprueba que la conexión funciona y que no está bloqueada por una VPN, un cortafuegos o un portal cautivo. Después, vuelve a intentarlo.${mirror}`};
     case 'storage':
-      return {title, reason: 'Your phone is out of storage.', advice: `Free up some space, then try again. ${label} needs a few hundred MB.`};
+      return {title, reason: 'No queda espacio de almacenamiento en tu teléfono.', advice: `Libera espacio y vuelve a intentarlo. ${label} necesita varios cientos de MB.`};
     case 'permissions':
-      return {title, reason: 'Horus couldn’t write the files it needs.', advice: 'Try again. If it keeps failing, report it with the log below.'};
+      return {title, reason: 'HORUS no ha podido escribir los archivos necesarios.', advice: 'Inténtalo de nuevo. Si sigue fallando, envía el informe con el registro que aparece abajo.'};
     case 'node_version':
-      return {title, reason: `${label} needs a newer Node.js than this Linux has.`, advice: 'Report it with the log below so Horus can ship a compatible version.'};
+      return {title, reason: `${label} necesita una versión de Node.js más reciente que la instalada en este Linux.`, advice: 'Envía el registro que aparece abajo para que podamos incluir una versión compatible en HORUS.'};
     case 'packages':
-      return {title, reason: 'The system packages didn’t install.', advice: 'This is usually the connection or the package mirror. Try again, or pick another mirror in Settings › Downloads.'};
+      return {title, reason: 'No se han podido instalar los paquetes del sistema.', advice: 'Normalmente se debe a la conexión o al espejo de paquetes. Vuelve a intentarlo o elige otro espejo en Ajustes › Descargas.'};
     case 'unknown':
-      return {title, reason: 'The installer stopped before it finished.', advice: 'Try again. If it keeps failing, report it with the log below.'};
+      return {title, reason: 'El instalador se ha detenido antes de terminar.', advice: 'Inténtalo de nuevo. Si sigue fallando, envía el informe con el registro que aparece abajo.'};
   }
 }
 
@@ -93,10 +93,10 @@ export function installFailureDetails(failure: InstallFailure): string {
   const code = isValidTerminalRuntimeErrorCode(failure.errorCode) || ['unavailable', 'invalid_response'].includes(failure.errorCode ?? '') ? failure.errorCode : undefined;
   return [
     ...(code === undefined ? [] : [`Error: ${code}`]),
-    ...(diagnostics === undefined ? [] : [`Outcome: ${diagnostics.outcome}`]),
-    `Stage: ${stage ?? 'unavailable'}`,
-    `Process exit: ${safeExitCode(diagnostics?.exitCode) ?? 'unavailable'}`,
-    ...(diagnostics?.commandExitCode === undefined ? [] : [`Command exit: ${diagnostics.commandExitCode}`]),
+    ...(diagnostics === undefined ? [] : [`Resultado: ${diagnostics.outcome}`]),
+    `Fase: ${stage ?? 'no disponible'}`,
+    `Salida del proceso: ${safeExitCode(diagnostics?.exitCode) ?? 'no disponible'}`,
+    ...(diagnostics?.commandExitCode === undefined ? [] : [`Salida del comando: ${diagnostics.commandExitCode}`]),
     sanitizeProvisionLog(diagnostics?.log ?? failure.log),
   ].join('\n');
 }

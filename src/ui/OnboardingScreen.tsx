@@ -136,7 +136,7 @@ export function OnboardingScreen({rootfsInstalled, actions, permissions = DEFAUL
       return (
         <AuthScreenLayout brandTestID="setup" footer={<PrimaryButton label="CONTINUE  →" onPress={submitAccount} testID="profile-continue" />} pinned screenTestID="onboarding-account">
           <View style={styles.step}>
-            <StepHeader detail="Agents can use your code and accounts. Your password keeps them safe if someone picks up your phone." step={stepNumber} title="Create your user" />
+            <StepHeader detail="Los agentes pueden utilizar tu código y tus cuentas. Tu contraseña los protege si alguien coge tu teléfono." step={stepNumber} title="Crea tu usuario" />
             <AccountForm distroName={DISTRO_NAMES[distro]} draft={account} onSubmit={submitAccount} />
           </View>
         </AuthScreenLayout>
@@ -164,7 +164,7 @@ function DistroStep({step, distro, onChoose, onContinue}: Readonly<{step: number
   return (
     <AuthScreenLayout brandTestID="setup" footer={<PrimaryButton label="CONTINUE  →" onPress={onContinue} testID="distro-continue" />} pinned screenTestID="onboarding-distro">
       <View style={styles.step}>
-        <StepHeader detail="You can add a user on the other one later, in Settings." step={step} title="Choose your Linux" />
+        <StepHeader detail="Más adelante podrás añadir otro usuario desde Ajustes." step={step} title="Elige tu distribución Linux" />
         <View accessibilityRole="radiogroup" style={styles.distros}>
           {DISTRO_OPTIONS.map(option => {
             const selected = option.distro === distro;
@@ -199,7 +199,7 @@ function DistroStep({step, distro, onChoose, onContinue}: Readonly<{step: number
 function StepHeader({step, title, detail}: Readonly<{step: number; title: string; detail?: string}>): React.JSX.Element {
   return (
     <View style={styles.header}>
-      <View accessibilityLabel={`Step ${step} of ${STEPS.length}`} style={styles.dots} testID="onboarding-step">
+      <View accessibilityLabel={`Paso ${step} de ${STEPS.length}`} style={styles.dots} testID="onboarding-step">
         {STEPS.map((name, index) => (
           <View key={name} style={[styles.dot, index < step && styles.dotDone, index === step - 1 && styles.dotCurrent]} />
         ))}
@@ -230,8 +230,8 @@ function WelcomeStep({onContinue}: Readonly<{onContinue: () => void}>): React.JS
   return (
     <AuthScreenLayout brandTestID="setup" footer={<PrimaryButton label="GET STARTED  →" onPress={onContinue} testID="welcome-continue" />} pinned screenTestID="onboarding-welcome">
       <View style={styles.step}>
-        <Text style={styles.welcomeTitle}>Coding agents in your pocket</Text>
-        <Text style={styles.welcomeDetail}>A real Linux terminal. No computer needed.</Text>
+        <Text style={styles.welcomeTitle}>Agentes de programación en tu bolsillo</Text>
+        <Text style={styles.welcomeDetail}>Una terminal Linux real. No necesitas un ordenador.</Text>
         <View style={styles.demo}>
           <WelcomeDemo />
         </View>
@@ -260,7 +260,7 @@ function PermissionsStep({step, permissions, onContinue}: PermissionsStepProps):
       <PrimaryButton label={state.allGranted ? 'CONTINUE  →' : 'ALLOW'} onPress={primary} testID="permissions-continue" />
       {state.allGranted ? null : (
         <Pressable accessibilityRole="button" onPress={onContinue} style={styles.skip} testID="permissions-skip">
-          <Text style={styles.skipText}>Not now</Text>
+          <Text style={styles.skipText}>Ahora no</Text>
         </Pressable>
       )}
     </>
@@ -268,7 +268,7 @@ function PermissionsStep({step, permissions, onContinue}: PermissionsStepProps):
   return (
     <AuthScreenLayout brandTestID="setup" footer={footer} pinned screenTestID="onboarding-permissions">
       <View style={styles.step}>
-        <StepHeader detail="So agents keep running with the screen off." step={step} title="Keep your agents running" />
+        <StepHeader detail="Para que los agentes sigan trabajando con la pantalla apagada." step={step} title="Mantén tus agentes en ejecución" />
         <View style={styles.checklist}>
           <PermissionCheck allowed={notificationsAllowed} detail="When an agent finishes or needs you." icon="bell" label="Notifications" onPress={state.requestNotifications} testID="permission-notifications" />
           <PermissionCheck allowed={batteryAllowed} detail="So Android doesn’t pause agents." icon="battery" label="Unrestricted battery" onPress={state.requestBattery} testID="permission-battery" />
@@ -284,7 +284,7 @@ type PermissionCheckProps = Readonly<{allowed: boolean; detail: string; icon: 'b
 function PermissionCheck({allowed, detail, icon, label, onPress, testID}: PermissionCheckProps): React.JSX.Element {
   return (
     <Pressable
-      accessibilityLabel={allowed ? `${label}, allowed` : `Allow ${label.toLowerCase()}`}
+      accessibilityLabel={allowed ? `${label}, permitido` : `Permitir ${label.toLowerCase()}`}
       accessibilityRole="button"
       accessibilityState={{checked: allowed, disabled: allowed}}
       disabled={allowed}
@@ -400,7 +400,7 @@ function SetupStep({step, distro, user, rootfs, actions, onRootfs, onDone}: Setu
   return (
     <AuthScreenLayout brandTestID="setup" pinned screenTestID="onboarding-setup">
       <View style={styles.step}>
-        <StepHeader detail="This can take a few minutes." step={step} title="Installing Linux" />
+        <StepHeader detail="Esto puede tardar unos minutos." step={step} title="Instalando Linux" />
         <View accessibilityLiveRegion="polite" style={styles.tasks}>
           <SetupTask label={linuxLabel} status={linuxStatus} testID="setup-task-linux" />
           <SetupTask detail={toolsStatus === 'working' ? toolsProgress : undefined} label="Installing tools" status={toolsStatus} testID="setup-task-tools" />
@@ -409,9 +409,9 @@ function SetupStep({step, distro, user, rootfs, actions, onRootfs, onDone}: Setu
         {rootfs.kind === 'failed' ? <RootfsFailure distro={distro} errorCode={rootfs.errorCode} mirror={mirror} onImport={() => onRootfs('import')} onMirror={chooseMirror} onRetry={() => onRootfs('download')} /> : null}
         {profile.kind === 'failed' && profile.stage === 'alpine-tools' ? (
           <View style={styles.problem} testID="setup-tools-failed">
-            <Text style={styles.problemTitle}>Tools couldn’t be installed</Text>
+            <Text style={styles.problemTitle}>No se pudieron instalar las herramientas</Text>
             <Text selectable style={styles.problemDetail} testID="setup-tools-diagnostics">{installFailureDetails(toolsFailure ?? {kind: 'unknown'})}</Text>
-            <Text style={styles.problemDetail}>Skip for now and they’ll install when you first open a terminal.</Text>
+            <Text style={styles.problemDetail}>Puedes omitirlo por ahora; se instalarán cuando abras una terminal por primera vez.</Text>
             <PrimaryButton label="TRY AGAIN" onPress={() => saveProfile(false)} testID="setup-tools-retry" />
             <SecondaryButton label="REPORT ISSUE ↗" onPress={reportToolsFailure} testID="setup-tools-report" />
             <SecondaryButton label="SKIP FOR NOW" onPress={() => saveProfile(true)} testID="setup-tools-skip" />
@@ -419,8 +419,8 @@ function SetupStep({step, distro, user, rootfs, actions, onRootfs, onDone}: Setu
         ) : null}
         {profile.kind === 'failed' && profile.stage === 'profile' ? (
           <View style={styles.problem} testID="setup-profile-failed">
-            <Text style={styles.problemTitle}>Your user couldn’t be created</Text>
-            <Text style={styles.problemDetail}>Please try again.</Text>
+            <Text style={styles.problemTitle}>No se pudo crear tu usuario</Text>
+            <Text style={styles.problemDetail}>Inténtalo de nuevo.</Text>
             <PrimaryButton label="TRY AGAIN" onPress={() => saveProfile(true)} testID="setup-profile-retry" />
           </View>
         ) : null}
@@ -478,12 +478,12 @@ function RootfsFailure({distro, errorCode, mirror, onMirror, onRetry, onImport}:
       </Text>
       {alpine ? (
         <>
-          <Text style={styles.problemLabel}>DOWNLOAD FROM</Text>
+          <Text style={styles.problemLabel}>DESCARGAR DESDE</Text>
           <MirrorPicker onSelect={onMirror} options={ALPINE_MIRRORS} placeholder="https://mirror.example/alpine" testID="setup-mirror" value={mirror} />
         </>
       ) : null}
       <PrimaryButton label="TRY AGAIN" onPress={onRetry} testID="setup-linux-retry" />
-      <Text style={[styles.problemLabel, styles.problemLabelGap]}>OR USE THE FILE</Text>
+      <Text style={[styles.problemLabel, styles.problemLabelGap]}>O UTILIZAR EL ARCHIVO</Text>
       <Text selectable style={styles.url} testID="setup-rootfs-url">{url}</Text>
       <SecondaryButton label="OPEN LINK IN BROWSER ↗" onPress={() => { void Linking.openURL(url).catch(() => undefined); }} testID="setup-linux-open-url" />
       <SecondaryButton label="CHOOSE DOWNLOADED FILE" onPress={onImport} testID="setup-linux-import" />
@@ -534,7 +534,7 @@ function KeysStep({step, onDone}: Readonly<{step: number; onDone: () => void}>):
   return (
     <AuthScreenLayout brandTestID="setup" footer={<PrimaryButton label="START USING HORUS  →" onPress={onDone} testID="onboarding-done" />} pinned screenTestID="onboarding-keys">
       <View style={styles.step}>
-        <StepHeader detail="Your phone’s missing keys sit above the keyboard. Try them." step={step} title="Terminal keys" />
+        <StepHeader detail="Las teclas que faltan en tu teléfono aparecen sobre el teclado. Pruébalas." step={step} title="Teclas de terminal" />
         <View accessibilityLiveRegion="polite" style={styles.keyInfo} testID="onboarding-key-card">
           <Text style={[styles.keyInfoLabel, info === undefined && styles.keyInfoPrompt]} testID="onboarding-key-label">{info?.label ?? 'TAP A KEY'}</Text>
           <Text numberOfLines={2} style={styles.keyInfoDetail} testID="onboarding-key-detail">{info?.detail ?? 'See what each one does.'}</Text>

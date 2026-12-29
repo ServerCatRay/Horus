@@ -24,8 +24,8 @@ export function LoadingScreen({status, detail, onRetry, onImport, onDebugTermina
   return (
     <AuthScreenLayout brandTestID="loading" screenTestID="loading-screen">
       <View accessibilityLiveRegion="polite" style={authStyles.card}>
-        <Text style={styles.kicker}>LOCAL RUNTIME · ARM64</Text>
-        <Text style={styles.title}>Booting your workspace</Text>
+        <Text style={styles.kicker}>ENTORNO LOCAL · ARM64</Text>
+        <Text style={styles.title}>Iniciando tu espacio de trabajo</Text>
         <Text style={styles.body}>
           {showManualDownload
             ? 'Alpine could not be downloaded automatically.'
@@ -56,21 +56,21 @@ export function LoadingScreen({status, detail, onRetry, onImport, onDebugTermina
               onPress={() => { void Linking.openURL(PINNED_ROOTFS_URL).catch(() => undefined); }}
               style={styles.secondaryButton}
               testID="loading-open-rootfs-url">
-              <Text style={styles.secondaryButtonText}>OPEN IN BROWSER</Text>
+              <Text style={styles.secondaryButtonText}>ABRIR EN EL NAVEGADOR</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={onImport} style={styles.secondaryButton} testID="loading-import-rootfs">
-              <Text style={styles.secondaryButtonText}>IMPORT DOWNLOADED FILE</Text>
+              <Text style={styles.secondaryButtonText}>IMPORTAR ARCHIVO DESCARGADO</Text>
             </Pressable>
           </View>
         ) : null}
         {isError ? (
           <Pressable accessibilityRole="button" onPress={onRetry} style={authStyles.button} testID="loading-retry">
-            <Text style={authStyles.buttonText}>TRY AGAIN  →</Text>
+            <Text style={authStyles.buttonText}>REINTENTAR  →</Text>
           </Pressable>
         ) : null}
         {onDebugTerminal !== undefined ? (
           <Pressable accessibilityRole="button" onPress={onDebugTerminal} style={styles.debug} testID="loading-debug-terminal">
-            <Text style={styles.debugText}>OPEN TERMINAL / DEBUG</Text>
+            <Text style={styles.debugText}>ABRIR TERMINAL / DEPURACIÓN</Text>
           </Pressable>
         ) : null}
       </View>

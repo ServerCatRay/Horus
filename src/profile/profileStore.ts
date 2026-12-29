@@ -75,13 +75,13 @@ const RESERVED_USERNAMES = new Set([
 
 /** Why a username cannot be a Linux login, or undefined when it can. */
 export function usernameProblem(username: string): string | undefined {
-  if (username.length === 0) return 'Choose a username.';
-  if (username.length > 32) return 'Use at most 32 characters.';
+  if (username.length === 0) return 'Elige un nombre de usuario.';
+  if (username.length > 32) return 'Utiliza como máximo 32 caracteres.';
   if (!USERNAME_PATTERN.test(username)) {
-    return 'Use lowercase letters, digits, _ or -, starting with a letter.';
+    return 'Utiliza letras minúsculas, números, _ o -, y empieza por una letra.';
   }
   if (RESERVED_USERNAMES.has(username) || username.startsWith('harness_')) {
-    return 'That name belongs to a system account. Pick another.';
+    return 'Ese nombre pertenece a una cuenta del sistema. Elige otro.';
   }
   return undefined;
 }

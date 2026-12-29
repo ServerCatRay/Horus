@@ -186,10 +186,10 @@ export function AddUserScreen({existingUsers, onBack, onCreated, actions = DEFAU
           action={busy ? null : <BrandBackButton onPress={onBack} testID="add-user-back" />}
           eyebrow="ACCOUNT / USERS"
           meta={null}
-          title={distro === undefined ? 'Users' : `New ${DISTRO_NAMES[distro]} user`}
+          title={distro === undefined ? 'Usuarios' : `Nuevo usuario ${DISTRO_NAMES[distro]}`}
         />
         {distro === undefined ? (
-          <Text style={styles.detail} testID="add-user-none">Every distribution already has its user.</Text>
+          <Text style={styles.detail} testID="add-user-none">Cada distribución ya tiene su usuario.</Text>
         ) : progress.kind === 'form' ? (
           <View style={styles.body}>
             <Text style={styles.detail}>
@@ -205,14 +205,14 @@ export function AddUserScreen({existingUsers, onBack, onCreated, actions = DEFAU
             <View style={styles.tasks}>
               <SetupTask
                 detail={progress.kind === 'installing' ? installDetail ?? 'Preparing the Linux files. This can take a few minutes.' : undefined}
-                label={`Install ${DISTRO_NAMES[distro]}`}
+                label={`Instalar ${DISTRO_NAMES[distro]}`}
                 status={progress.kind === 'installing' ? 'working'
                   : progress.kind === 'creating' || (progress.kind === 'failed' && progress.stage === 'create') ? 'done'
                   : progress.kind === 'failed' ? 'failed' : 'waiting'}
                 testID="add-user-task-install" />
               <SetupTask
                 detail={progress.kind === 'creating' ? `Saving ${progress.draft.username}…` : undefined}
-                label={`Create ${progress.draft.username}`}
+                label={`Crear ${progress.draft.username}`}
                 status={progress.kind === 'creating' ? 'working'
                   : progress.kind === 'failed' && progress.stage === 'create' ? 'failed'
                   : 'waiting'}
@@ -226,10 +226,10 @@ export function AddUserScreen({existingUsers, onBack, onCreated, actions = DEFAU
                 <Text style={styles.failureMessage} testID="add-user-failure-message">{progress.message}</Text>
                 <Text selectable style={styles.errorCode} testID="add-user-error-code">Error code: {progress.errorCode}</Text>
                 <Pressable accessibilityRole="button" onPress={() => { void (progress.stage === 'install' ? run(progress.draft) : createUser(progress.draft)); }} style={[authStyles.button, styles.button]} testID="add-user-retry">
-                  <Text style={authStyles.buttonText}>TRY AGAIN</Text>
+                  <Text style={authStyles.buttonText}>REINTENTAR</Text>
                 </Pressable>
                 <Pressable accessibilityRole="button" onPress={() => setProgress({kind: 'form'})} style={styles.secondary} testID="add-user-edit">
-                  <Text style={styles.secondaryText}>BACK TO THE FORM</Text>
+                  <Text style={styles.secondaryText}>VOLVER AL FORMULARIO</Text>
                 </Pressable>
               </>
             ) : null}

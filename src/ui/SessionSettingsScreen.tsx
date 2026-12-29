@@ -175,7 +175,7 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
       <ScrollView contentContainerStyle={styles.content}>
         <BrandHeader
           eyebrow="HORUS"
-          title="Settings"
+          title="Ajustes"
           meta={null}
           action={(
             <BrandBackButton onPress={onBack} testID="settings-back" />
@@ -190,13 +190,13 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
           ) : (
             <View style={styles.errorRow}>
               <Text style={styles.error} testID="settings-error">{error}</Text>
-              {loading ? null : <SettingsAction label="RETRY" onPress={() => { void refresh(); }} testID="settings-retry" tone="danger" />}
+              {loading ? null : <SettingsAction label="REINTENTAR" onPress={() => { void refresh(); }} testID="settings-retry" tone="danger" />}
             </View>
           )}
-          title="SESSIONS">
+          title="SESIONES">
           <SettingsRow
             icon="layers"
-            label="Apps at once"
+            label="Aplicaciones simultáneas"
             right={(
               <View style={styles.options}>
                 {Array.from({length: TERMINAL_SESSION_LIMIT_MAX - TERMINAL_SESSION_LIMIT_MIN + 1}, (_, index) => index + TERMINAL_SESSION_LIMIT_MIN).map(limit => {
@@ -301,12 +301,12 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
         <RemoteAccessPanel />
         <DownloadSourcesPanel />
 
-        <SettingsSection title="HELP">
+        <SettingsSection title="AYUDA">
           <SettingsRow
-            accessibilityLabel="Open the Horus documentation in your browser"
+            accessibilityLabel="Abrir la documentación de HORUS en el navegador"
             detail="scariflabs.com/horus/docs"
             icon="book"
-            label="Documentation"
+            label="Documentación"
             onPress={() => { openUrl(HORUS_DOCS_URL).catch(() => undefined); }}
             right={<SettingsExternalMark />}
             testID="settings-docs"

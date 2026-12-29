@@ -126,7 +126,7 @@ export function SettingsAction({label, tone = 'accent', disabled = false, access
 /** A green check for a setting that is already on. */
 export function SettingsCheck({testID}: Readonly<{testID?: string}>): React.JSX.Element {
   return (
-    <View accessibilityLabel="Allowed" style={styles.check} testID={testID}>
+    <View accessibilityLabel="Permitido" style={styles.check} testID={testID}>
       <EntryIcon kind="check" size={13} style={styles.checkIcon} />
     </View>
   );

@@ -24,9 +24,9 @@ describe('remote access', () => {
 
   test('describes each state plainly', () => {
     const base = (parseRemoteAccess(running) as Extract<RemoteAccessResult, {kind: 'success'}>).snapshot;
-    expect(remoteAccessStatusLabel({...base, enabled: false})).toBe('Off. Nothing is listening.');
+    expect(remoteAccessStatusLabel({...base, enabled: false})).toBe('Desactivado. No hay ningún servicio escuchando.');
     expect(remoteAccessStatusLabel(base)).toContain('port 8022 on the phone only');
-    expect(remoteAccessStatusLabel({...base, state: 'failed', detail: 'install_failed'})).toContain('Could not install');
+    expect(remoteAccessStatusLabel({...base, state: 'failed', detail: 'install_failed'})).toContain('No se pudo instalar');
   });
 
   test('panel toggles the switch and revokes a computer', async () => {
@@ -41,14 +41,14 @@ describe('remote access', () => {
       renderer = ReactTestRenderer.create(<RemoteAccessPanel read={read} revoke={revoke} setEnabled={setEnabled} />);
     });
     const status = () => renderer?.root.findByProps({testID: 'remote-access-status'}).props.children;
-    expect(status()).toBe('Off. Nothing is listening.');
+    expect(status()).toBe('Desactivado. No hay ningún servicio escuchando.');
 
     await ReactTestRenderer.act(async () => {
       renderer?.root.findByProps({testID: 'remote-access-toggle'}).props.onPress();
       await Promise.resolve();
     });
     expect(setEnabled).toHaveBeenCalledWith(true);
-    expect(status()).toContain('On.');
+    expect(status()).toContain('Activado.');
 
     await ReactTestRenderer.act(async () => {
       renderer?.root.findByProps({testID: 'remote-access-revoke'}).props.onPress();
@@ -70,12 +70,12 @@ describe('remote access', () => {
         renderer = ReactTestRenderer.create(<RemoteAccessPanel read={read} />);
       });
       const status = () => renderer?.root.findByProps({testID: 'remote-access-status'}).props.children;
-      expect(status()).toContain('On.');
+      expect(status()).toContain('Activado.');
 
       // `horus stop` on the computer.
       read.mockImplementation(async () => off);
       await ReactTestRenderer.act(async () => { await jest.advanceTimersByTimeAsync(5000); });
-      expect(status()).toBe('Off. Nothing is listening.');
+      expect(status()).toBe('Desactivado. No hay ningún servicio escuchando.');
       await ReactTestRenderer.act(async () => { renderer?.unmount(); });
     } finally {
       jest.useRealTimers();
