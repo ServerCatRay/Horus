@@ -98,6 +98,13 @@ class TerminalSessionSpecFactory(
         dnsServersProvider = ::activeDnsServers,
         downloadSources = downloadSourceSettings.read(),
       )
+      val launchSessionCommand = if (
+        toolchainTarget == TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE && sessionCommand != null
+      ) {
+        HorusOpenCodeSessionCommand.wrap(sessionCommand)
+      } else {
+        sessionCommand
+      }
       val launch = if (toolchainTarget == null) {
         launcher.interactiveShellLaunchSpec(
           rootfsDir = rootfsDir,
@@ -117,7 +124,7 @@ class TerminalSessionSpecFactory(
           guestUsername = guestUsername,
           guestUid = guestUid,
           guestGid = guestGid,
-          sessionCommand = sessionCommand,
+          sessionCommand = launchSessionCommand,
           target = toolchainTarget,
           provision = !toolchainReady,
           rootHelper = harnessUser == null,
