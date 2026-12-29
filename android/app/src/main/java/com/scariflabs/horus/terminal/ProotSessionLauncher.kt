@@ -2015,9 +2015,9 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
           exit 23
         fi
       fi
-      opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
+      opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
       if [ ! -f "${'$'}opencode_entry" ]; then
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe.cjs
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs.cjs
       fi
       opencode_payload_valid=false
       opencode_payload_stamp=
@@ -2045,13 +2045,13 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
-        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local/opencode-v2 --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --allow-scripts=@opencode/cli --prefix /root/.local/opencode-v2 --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if [ ! -f "${'$'}opencode_entry" ]; then
-          opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe.cjs
+          opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs.cjs
         fi
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && "${'$'}opencode_entry" --version >/dev/null; }; then
           mark_provision_stage opencode_failed
@@ -2117,9 +2117,9 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
             if [ ! -f "${'$'}opencode_entry" ]; then
-              opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe.cjs
+              opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs.cjs
             fi
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
