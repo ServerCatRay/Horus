@@ -78,7 +78,8 @@ class HorusDeviceModule(
         resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise, completion)
         return@runOnUiThread
       }
-      AlertDialog.Builder(activity)
+      try {
+        AlertDialog.Builder(activity)
         .setTitle("Claim this HORUS installation?")
         .setMessage(
           "This profile will become the only owner allowed to request HORUS-MASTER on this device. " +
@@ -93,6 +94,9 @@ class HorusDeviceModule(
         }
         .setOnCancelListener { resolveHorusMasterStatus("owner_claim_cancelled", promise, completion) }
         .show()
+      } catch (_: Exception) {
+        resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise, completion)
+      }
     }
   }
 
@@ -175,7 +179,11 @@ class HorusDeviceModule(
         .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
         .setNegativeButtonText("Usar contraseña")
         .build()
-      prompt.authenticate(promptInfo, cryptoObject)
+      try {
+        prompt.authenticate(promptInfo, cryptoObject)
+      } catch (_: Exception) {
+        completeHorusMasterPasswordFallback(input, distro, password, confirmOwnerClaim, promise, completion)
+      }
     }
   }
 
@@ -216,7 +224,8 @@ class HorusDeviceModule(
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         setSingleLine(true)
       }
-      AlertDialog.Builder(activity)
+      try {
+        AlertDialog.Builder(activity)
         .setTitle("Autenticación alternativa")
         .setMessage("Introduce la contraseña del perfil propietario de HORUS.")
         .setView(passwordField)
@@ -237,6 +246,9 @@ class HorusDeviceModule(
         }
         .setOnCancelListener { resolveHorusMasterStatus("password_cancelled", promise, completion) }
         .show()
+      } catch (_: Exception) {
+        resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise, completion)
+      }
     }
   }
 
@@ -244,7 +256,7 @@ class HorusDeviceModule(
     if (!completion.claim()) return
     promise.resolve(Arguments.createMap().apply {
       putString("status", status)
-      putBoolean("active", horusMasterGate.isActive())
+      putBoolean("active", runCatching { horusMasterGate.isActive() }.getOrDefault(false))
     })
   }
 
@@ -286,7 +298,7 @@ class HorusDeviceModule(
     }
     promise.resolve(Arguments.createMap().apply {
       putString("status", if (decision == HorusMasterGate.Decision.GRANTED) "success" else decision.name.lowercase())
-      putBoolean("active", horusMasterGate.isActive())
+      putBoolean("active", runCatching { horusMasterGate.isActive() }.getOrDefault(false))
     })
   }
 
