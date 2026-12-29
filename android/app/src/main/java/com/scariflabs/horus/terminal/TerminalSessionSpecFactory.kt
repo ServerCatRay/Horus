@@ -378,8 +378,7 @@ internal object HorusOpenCodeRuntime {
 
   fun wrapSessionCommand(command: String): String? {
     if (!command.contains(INVOCATION)) return null
-    val replacement = command.replace(INVOCATION, "exec zsh -fc 'horus-opencode-v2'")
-    return "stty echo 2>/dev/null || true; \"\$HOME/.local/bin/$SETUP_NAME\" || exit \$?; $replacement"
+    return "stty echo 2>/dev/null || true; \"\$HOME/.local/bin/$SETUP_NAME\" || exit \$?; $command"
   }
 }
 
