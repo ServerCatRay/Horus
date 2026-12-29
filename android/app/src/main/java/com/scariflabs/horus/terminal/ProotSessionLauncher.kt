@@ -186,11 +186,11 @@ class ProotSessionLauncher(
 
   private fun opencodeNativeAgentConfig(includeClaude: Boolean): String {
     val claude = if (includeClaude) {
-      "\"horus-claude-code\":{\"description\":\"Claude Code nativo integrado en OpenCode\",\"mode\":\"primary\",\"model\":\"claude-agent/opus#high\"},"
+      "\"horus-claude-code\":{\"description\":\"Claude Code nativo integrado en OpenCode\",\"mode\":\"primary\"},"
     } else {
       ""
     }
-    val codex = "\"horus-codex\":{\"description\":\"Modelo OpenAI mediante ChatGPT OAuth; no ejecuta Codex CLI\",\"mode\":\"primary\",\"model\":\"openai/gpt-6.1-sol\"}"
+    val codex = "\"horus-codex\":{\"description\":\"Modelo OpenAI mediante ChatGPT OAuth; no ejecuta Codex CLI; hereda el modelo seleccionado\",\"mode\":\"primary\"}"
     return "{\"agents\":{$claude$codex}}"
   }
 
