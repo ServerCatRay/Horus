@@ -55,7 +55,7 @@ Catálogo verificado en `runtime/quantum-agent/role_model_catalog.json` de la ra
 | `wireless_operator` | Operador wireless |
 | `osint_operator` | Operador OSINT |
 
-El catálogo anterior era orientativo y contenía IDs incorrectos o no confirmados. Queda sustituido por esta lista exacta. La disponibilidad efectiva de cada rol debe comprobarse en el runtime y no inferirse solo por estar en el JSON.
+El catálogo anterior era orientativo y contenía IDs incorrectos o no confirmados. Queda sustituido por esta lista exacta. La disponibilidad efectiva de cada rol debe comprobarse en el runtime y no inferirse solo por estar en el JSON.\n\nLa clasificación de propósito que aporta el registro de roles también importa para la política de HORUS: `soundwave` se clasifica como `planning`, `blue_cell` como `observation` y los demás roles, por defecto, como `execution`. HORUS debe tratar los roles de ejecución como activos y someterlos a scope/RoE; no debe inferir que un rol es inocuo por su nombre.
 
 ## Herramientas y capacidades
 
@@ -87,7 +87,7 @@ El adaptador no expondrá herramientas inexistentes ni traducirá nombres técni
 
 Auditar y fijar una versión/release concreta de Decepticon antes de integrar. Inventariar sus paquetes Python, CLI, SDK, MCP, LangGraph/Quantum API, LiteLLM, base de datos, servicios de sandbox/OpenShell, imágenes, volúmenes, puertos, modelos/proveedores y herramientas de los contenedores. Distinguir dependencias obligatorias de perfiles opcionales.
 
-La ruta preferida es un runtime Linux aislado y compatible (local en equipo con recursos suficientes o remoto de confianza), controlado desde HORUS. Android/PRoot no se considerará compatible con Docker/OpenShell hasta demostrarlo mediante pruebas reales. No instalar servicios pesados en la tablet por suposición.
+La ruta preferida es un runtime Linux aislado y compatible (local en equipo con recursos suficientes o remoto de confianza), controlado desde HORUS. Android/PRoot no se considerará compatible con Docker/OpenShell hasta demostrarlo mediante pruebas reales. No instalar servicios pesados en la tablet por suposición.\n\n### Contrato de conexión MCP verificado\n\n- El MCP bridge controla un LangGraph server ya iniciado; el endpoint por defecto es `http://localhost:2024` (`DECEPTICON_API_URL`). El timeout por defecto de las peticiones es 60 segundos.\n- El bridge soporta autenticación `shared-secret` mediante bearer token (`DECEPTICON_MCP_TOKEN`) y JWT con issuer, audience y JWKS o clave pública.\n- El modo de autenticación puede configurarse explícitamente; si no se configura y no hay token/JWT, el modo efectivo es `none`. El propio código impide exponer el transporte HTTP en una interfaz no-loopback sin autenticación, pero HORUS debe exigir autenticación para cualquier conexión remota y no depender solo de esa protección del servidor.\n- Para la primera integración se priorizará endpoint loopback/local con secreto compartido almacenado fuera del repositorio. La conexión remota solo se habilitará con TLS, autenticación fuerte y canal privado. Nunca guardar tokens en AsyncStorage ni incluirlos en logs, comandos o parámetros visibles.\n- El Compose auditado declara servicios de infraestructura y runtime (entre ellos LiteLLM, PostgreSQL, Neo4j, sandbox/OpenShell gateway, LangGraph y componentes auxiliares). Por tanto, el interruptor de HORUS no puede tratar el MCP bridge como si fuera el gestor de todos los contenedores: necesita un adaptador de despliegue separado o un runtime prearrancado.
 
 ## Seguridad y alcance
 
