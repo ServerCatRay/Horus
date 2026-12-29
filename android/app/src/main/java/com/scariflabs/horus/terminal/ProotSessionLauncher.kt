@@ -1983,9 +1983,9 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
 
       target_marker=/root/.cache/horus/${'$'}target.ready
       claude_version_ready() {
-        claude_version=${'$'}(/root/.local/bin/claude --version 2>/dev/null | grep -Eo '[0-9]+\\.[0-9]+\\.[0-9]+' | head -n 1 || true)
+        claude_version=${'$'}(/root/.local/bin/claude --version 2>/dev/null | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1 || true)
         [ -n "${'$'}claude_version" ] || return 1
-        printf '%s\\n' "${'$'}claude_version" | awk -F. '{ exit !(${'$'}1 > 2 || (${'$'}1 == 2 && (${'$'}2 > 1 || (${'$'}2 == 1 && ${'$'}3 >= 248)))) }'
+        printf '%s\n' "${'$'}claude_version" | awk -F. '{ exit !(${'$'}1 > 2 || (${'$'}1 == 2 && (${'$'}2 > 1 || (${'$'}2 == 1 && ${'$'}3 >= 248)))) }'
       }
       if { [ "${'$'}target" = claude ] || [ "${'$'}target" = opencode ]; } && ! claude_version_ready; then
         mark_provision_stage claude
@@ -1994,7 +1994,7 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
           curl --connect-timeout 15 --max-time 300 -fsSL https://claude.ai/install.sh -o /root/.cache/horus/claude-install.sh || return 1
           # Reject an HTML/error page before passing the installer to bash.
           if [ "${'$'}(head -c 2 /root/.cache/horus/claude-install.sh)" != '#!' ]; then
-            printf '%s\\n' "$CLAUDE_INSTALLER_NOT_SCRIPT" >&2
+            printf '%s\n' "$CLAUDE_INSTALLER_NOT_SCRIPT" >&2
             return 1
           fi
           bash /root/.cache/horus/claude-install.sh || return 1
