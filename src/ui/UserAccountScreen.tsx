@@ -96,7 +96,7 @@ export function UserAccountScreen({user, users, onBack, onAddUser, onLogout, onS
         )}
 
         <SettingsSection
-          footer={switchFailed ? 'Couldn’t stop every session. Try again.' : others.length > 0 ? 'Switching stops every running app and shell, then asks for that user’s password.' : undefined}
+          footer={switchFailed ? 'No se pudieron detener todas las sesiones. Inténtalo de nuevo.' : others.length > 0 ? 'Switching stops every running app and shell, then asks for that user’s password.' : undefined}
           footerTone={switchFailed ? 'danger' : 'muted'}
           testID="user-account-users"
           title={others.length > 0 ? 'OTROS USUARIOS' : 'USUARIOS'}>
@@ -235,7 +235,7 @@ function LogoutSection({onLogout}: Readonly<{onLogout: () => Promise<boolean>}>)
     setFailed(!stopped);
   }, [armed, onLogout]);
 
-  const label = stopping ? 'Stopping…' : armed ? 'Tap again to log out' : 'Log out';
+  const label = stopping ? 'Cerrando sesión…' : armed ? 'Toca otra vez para cerrar sesión' : 'Cerrar sesión';
   return (
     <View style={styles.logout}>
       <View style={styles.logoutGroup}>
@@ -251,7 +251,7 @@ function LogoutSection({onLogout}: Readonly<{onLogout: () => Promise<boolean>}>)
         </Pressable>
       </View>
       <Text style={[styles.logoutNote, failed && styles.logoutFailed]}>
-        {failed ? 'Couldn’t stop every session. Try again.' : armed ? 'Every running app and shell will be stopped.' : 'Stops all apps and shells, then opens sign in.'}
+        {failed ? 'No se pudieron detener todas las sesiones. Inténtalo de nuevo.' : armed ? 'Se detendrán todas las aplicaciones y terminales en ejecución.' : 'Detiene todas las aplicaciones y terminales y, después, vuelve al inicio de sesión.'}
       </Text>
     </View>
   );
