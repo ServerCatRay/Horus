@@ -7,11 +7,12 @@ HORUS instala OpenCode V2 en cada HOME privado de agente. Esta integración cons
 OpenCode V2 incluye el proveedor oficial `claude-agent`. Ejecuta Claude Code en el mismo entorno local y muestra sus modelos en el selector de OpenCode.
 
 1. Abre la sesión OpenCode del HOME `opencode`.
-2. Ejecuta `claude auth login` en el HOME privado de Claude Code si aún no has iniciado sesión.
-3. En OpenCode, ejecuta `/connect` y elige **Claude Agent**.
-4. Ejecuta `/models` y selecciona el modelo Claude.
+2. Si `claude` no está instalado en ese HOME, instala Claude Code ahí con el instalador oficial: `curl -fsSL https://claude.ai/install.sh | bash`.
+3. Ejecuta `claude auth login` desde esa misma sesión OpenCode.
+4. En OpenCode, ejecuta `/connect` y elige **Claude Agent**.
+5. Ejecuta `/models` y selecciona el modelo Claude.
 
-OpenCode debe poder encontrar el ejecutable `claude` en el PATH del entorno. No se copian tokens ni se reutilizan credenciales entre los HOME de Claude y OpenCode.
+Cada agente HORUS usa un UID y un HOME privados. Por eso OpenCode no puede ejecutar el binario que está dentro del HOME privado de la sesión Claude. Claude Code debe tener su propio ejecutable y su propio inicio de sesión dentro del HOME `opencode`. No se copian tokens ni se reutilizan credenciales entre los HOME.
 
 ## Modelos Codex con tu cuenta ChatGPT
 
