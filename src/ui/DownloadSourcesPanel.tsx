@@ -59,7 +59,7 @@ export function DownloadSourcesPanel({read = readDownloadSources, write = writeD
 
   const row = (key: SourceKey, label: string, options: readonly MirrorOption[], placeholder: string) => (
     <SettingsRow
-      accessibilityLabel={`${label} download source`}
+      accessibilityLabel={`Fuente de descarga de ${label}`}
       below={open === key && sources !== undefined ? (
         <View style={styles.picker}>
           <MirrorPicker disabled={saving} onSelect={url => choose(key, url)} options={options} placeholder={placeholder} testID={`settings-${key}`} value={sources[key]} />
@@ -76,7 +76,7 @@ export function DownloadSourcesPanel({read = readDownloadSources, write = writeD
     <SettingsSection
       footer={error ? 'Could not save the download source. Try again.' : 'Mirrors are copies of the official servers, for networks that can’t reach them. Debian always uses deb.debian.org, and Claude Code always downloads from Anthropic.'}
       footerTone={error ? 'danger' : 'muted'}
-      title="DOWNLOADS">
+      title="DESCARGAS">
       {row('alpineMirror', 'Alpine packages', ALPINE_MIRRORS, 'https://mirror.example/alpine')}
       {row('npmRegistry', 'npm packages', NPM_REGISTRIES, 'https://registry.example.com')}
     </SettingsSection>
