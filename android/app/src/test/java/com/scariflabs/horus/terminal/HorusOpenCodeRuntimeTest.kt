@@ -30,8 +30,8 @@ class HorusOpenCodeRuntimeTest {
     val wrapped = TerminalSessionSpecFactory.HorusOpenCodeRuntime.wrapSessionCommand(command)
 
     assertNotNull(wrapped)
-    assertTrue(wrapped!!.contains("horus-opencode-v2-setup"))
-    assertTrue(wrapped.contains("OPENCODE_CLAUDE_PATH"))
+    assertTrue(wrapped!!.contains("\"\$HOME/.local/bin/horus-opencode-v2-setup\""))
+    assertTrue(wrapped.contains("export OPENCODE_CLAUDE_PATH=\"\$HOME/.local/bin/claude\""))
     assertTrue(wrapped.contains("OPENCODE_CONFIG_CONTENT"))
     assertTrue(wrapped.contains("horus-claude-code"))
     assertTrue(wrapped.contains("horus-codex"))
