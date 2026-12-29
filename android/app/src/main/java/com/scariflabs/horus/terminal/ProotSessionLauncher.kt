@@ -1233,7 +1233,8 @@ class ProotSessionLauncher(
           hasProcpsPs(rootfsDir)
       TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE ->
         hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs") &&
-          hasOpenCodePayload(guestHomeDir)
+          hasOpenCodePayload(guestHomeDir) &&
+          hasClaudeLauncher(guestHomeDir)
       else -> false
     }
   }
