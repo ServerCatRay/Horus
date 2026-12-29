@@ -556,6 +556,7 @@ class ProotSessionLauncherTest {
       assertTrue(launch.argv.last().contains("head -n 1"))
       assertTrue(launch.argv.last().contains("npm install --global --force"))
       assertTrue(launch.argv.last().contains("--include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex"))
+      assertTrue(launch.argv.last().contains("--allow-scripts=@opencode/cli --prefix /root/.local/opencode-v2"))
       assertTrue(launch.argv.last().contains("--no-progress --loglevel=error @opencode/cli@2.6.7"))
       assertTrue(launch.argv.last().contains("@opencode/cli/bin/opencode.cjs"))
       assertTrue(launch.argv.last().contains("opencode v2.6.7"))
