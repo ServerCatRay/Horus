@@ -239,7 +239,7 @@ export function MetroHomeScreen({githubAccount, user, onOpenUser, accountIntro, 
               <View style={[styles.githubCopy, user !== undefined && styles.userCopy]}>
                 <Text style={styles.tileLabel} testID="metro-github-eyebrow">GITHUB</Text>
                 <Text adjustsFontSizeToFit minimumFontScale={0.65} numberOfLines={1} style={user === undefined ? styles.githubTitle : styles.halfTitle} testID="metro-github-title">
-                  {githubAccount !== undefined ? `@${githubAccount.username}` : user === undefined ? 'Iniciar sesión en GitHub' : 'Log in'}
+                  {githubAccount !== undefined ? `@${githubAccount.username}` : user === undefined ? 'Iniciar sesión en GitHub' : 'Iniciar sesión'}
                 </Text>
               </View>
               {user !== undefined ? null : (
@@ -279,7 +279,7 @@ export function MetroHomeScreen({githubAccount, user, onOpenUser, accountIntro, 
             )}
           </View>
 
-          <Pressable accessibilityRole="button" onPress={() => onOpen({title: 'Files', eyebrow: 'WORKSPACE', kind: 'files'})} style={styles.filesTile} testID="metro-files">
+          <Pressable accessibilityRole="button" onPress={() => onOpen({title: 'Archivos', eyebrow: 'ESPACIO DE TRABAJO', kind: 'files'})} style={styles.filesTile} testID="metro-files">
             <View style={styles.filesCopy}>
               <Text numberOfLines={1} style={styles.filesTitle}>Gestionar archivos</Text>
               <Text numberOfLines={1} style={styles.filesDetail}>Leer y escribir</Text>
@@ -390,7 +390,7 @@ function AccountCoachMark({hole, addableDistro, onOpen, onDismiss}: Readonly<{
       <View style={[styles.coachDim, {height, left: 0, position: 'absolute', top, width: left}]} />
       <View style={[styles.coachDim, {height, left: left + width, position: 'absolute', right: 0, top}]} />
       <Pressable
-        accessibilityLabel="Open Account"
+        accessibilityLabel="Abrir cuenta"
         accessibilityRole="button"
         onPress={onOpen}
         style={[styles.coachRing, {height, left, top, width}]}
