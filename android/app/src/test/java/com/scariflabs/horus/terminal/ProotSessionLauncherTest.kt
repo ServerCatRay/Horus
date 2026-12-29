@@ -558,7 +558,7 @@ class ProotSessionLauncherTest {
       assertTrue(launch.argv.last().contains("--include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex"))
       assertTrue(launch.argv.last().contains("--allow-scripts=@opencode/cli --prefix /root/.local/opencode-v2"))
       assertTrue(launch.argv.last().contains("--no-progress --loglevel=error @opencode/cli@2.6.7"))
-      assertTrue(launch.argv.last().contains("@opencode/cli/bin/opencode.cjs"))
+      assertTrue(launch.argv.last().contains("@opencode/cli/bin/opencode.exe"))
       assertTrue(launch.argv.last().contains("opencode v2.6.7"))
       assertFalse(launch.argv.last().contains("opencode-ai"))
       assertFalse(launch.argv.last().contains("npm install --global --prefix /root/.local/opencode-v2 --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7"))
@@ -1413,7 +1413,7 @@ class ProotSessionLauncherTest {
       val versionLog = File(base, "version.log")
       val npmLog = File(base, "npm.log")
       val packageLog = File(base, "package-manager.log")
-      val entry = File(payloadDir, "opencode.cjs")
+      val entry = File(payloadDir, "opencode.exe")
       val entryPath = entry.absolutePath
       entry.writeText("#!/bin/sh\nif [ \"${'$'}1\" = --version ]; then printf 'version\\n' >> '${versionLog.absolutePath}'; printf 'opencode v2.6.7\\n'; fi\n")
       entry.setExecutable(true)
@@ -1447,7 +1447,7 @@ class ProotSessionLauncherTest {
           "cat > '${entryPath}' <<'HORUS_TEST_ENTRY'\n#!/bin/sh\nif [ \"${'$'}1\" = --version ]; then printf 'version\\n' >> '${versionLog.absolutePath}'; printf 'opencode v2.6.7\\n'; fi\nHORUS_TEST_ENTRY\nchmod u+rx '${entryPath}'",
       )
       val launcher = File(guestBin, "opencode")
-      val expectedLauncher = "#!/bin/sh\nexec \"${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs\" \"${'$'}@\"\n"
+      val expectedLauncher = "#!/bin/sh\nexec \"${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe\" \"${'$'}@\"\n"
       launcher.writeText(expectedLauncher)
       launcher.setExecutable(true)
       Files.setLastModifiedTime(launcher.toPath(), FileTime.fromMillis(1_000_000_000_000L))
@@ -1547,8 +1547,8 @@ class ProotSessionLauncherTest {
       File(rootfs, "usr/bin/node").apply { requireNotNull(parentFile).mkdirs(); writeText("node"); setExecutable(true) }
       File(rootfs, "usr/bin/npm").apply { writeText("npm"); setExecutable(true) }
       val home = File(base, "home").apply { mkdirs() }
-      val entry = File(home, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs")
-      val payloadTarget = File(home, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs-payload").apply {
+      val entry = File(home, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe")
+      val payloadTarget = File(home, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe-payload").apply {
         requireNotNull(parentFile).mkdirs()
         writeText("#!/usr/bin/env node\n// fixture\n")
         setExecutable(true)
@@ -1556,7 +1556,7 @@ class ProotSessionLauncherTest {
       Files.createSymbolicLink(entry.toPath(), payloadTarget.toPath())
       File(home, ".local/bin/opencode").apply {
         requireNotNull(parentFile).mkdirs()
-        writeText("#!/bin/sh\nexec \"\$HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs\" \"\$@\"\n")
+        writeText("#!/bin/sh\nexec \"\$HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe\" \"\$@\"\n")
         setExecutable(true)
       }
       val attributes = Files.readAttributes(entry.toPath(), "unix:size,lastModifiedTime,ino,dev")
@@ -1578,8 +1578,8 @@ class ProotSessionLauncherTest {
       assertTrue(debianNpm.delete())
       assertFalse(launcher.hasProvisionedToolchain(rootfs, home, TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE))
       File(rootfs, "usr/bin/npm").apply { writeText("npm"); setExecutable(true) }
-      val currentMtime = Files.getLastModifiedTime(payloadTarget.toPath()).toMillis()
-      Files.setLastModifiedTime(payloadTarget.toPath(), FileTime.fromMillis(currentMtime + 2_000))
+      val currentMtime = Files.getLastModifiedTime(entry.toPath()).toMillis()
+      Files.setLastModifiedTime(entry.toPath(), FileTime.fromMillis(currentMtime + 2_000))
       assertFalse(launcher.hasProvisionedToolchain(rootfs, home, TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE))
     } finally {
       base.deleteRecursively()
