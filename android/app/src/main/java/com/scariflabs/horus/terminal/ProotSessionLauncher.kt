@@ -175,8 +175,22 @@ class ProotSessionLauncher(
       addAll(launch.environment)
       if (rootHelper) add("HORUS_ROOT_HELPER=1")
       if (!provision) add("HORUS_SKIP_TOOLCHAIN_PROVISION=1")
+      if (target == TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE) {
+        val claudeReady = hasClaudeLauncher(guestHomeDir)
+        add("OPENCODE_CONFIG_CONTENT=${opencodeNativeAgentConfig(claudeReady)}")
+        if (claudeReady) add("OPENCODE_CLAUDE_PATH=/home/$guestUsername/.local/bin/claude")
+      }
     }
     return launch.copy(environment = environment)
+  }
+
+  private fun opencodeNativeAgentConfig(includeClaude: Boolean): String {
+    val codexAgent =
+      "\"horus-codex\":{\"description\":\"Modelo OpenAI para programación mediante ChatGPT OAuth; no ejecuta Codex CLI\",\"mode\":\"primary\",\"model\":\"openai/gpt-6.1-sol\"}"
+    val claudeAgent =
+      "\"horus-claude-code\":{\"description\":\"Claude Code nativo integrado en OpenCode\",\"mode\":\"primary\",\"model\":\"claude-agent/opus#high\"}"
+    val agents = if (includeClaude) "$claudeAgent,$codexAgent" else codexAgent
+    return "{\"agents\":{$agents}}"
   }
 
   /**
@@ -1233,8 +1247,7 @@ class ProotSessionLauncher(
           hasProcpsPs(rootfsDir)
       TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE ->
         hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs") &&
-          hasOpenCodePayload(guestHomeDir) &&
-          hasClaudeLauncher(guestHomeDir)
+          hasOpenCodePayload(guestHomeDir)
       else -> false
     }
   }
