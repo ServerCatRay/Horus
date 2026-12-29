@@ -29,7 +29,7 @@ internal class HorusFileManager(
     destinationPath: List<String>?,
     newName: String?,
   ): Outcome {
-    if (!GuestFileBrowser.isValidPath(path)) return Outcome.Failure("invalid_path")
+    if (!GuestFileBrowser.isValidPath(path) || path.isEmpty()) return Outcome.Failure("invalid_path")
     val root = rootFor(rootName) ?: return Outcome.Failure("invalid_path")
     val source = resolve(root, path, allowMissingLeaf = operation == "create_file" || operation == "create_directory")
       ?: return Outcome.Failure("not_found")
