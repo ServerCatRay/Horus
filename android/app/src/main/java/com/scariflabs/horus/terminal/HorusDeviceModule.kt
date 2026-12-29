@@ -51,7 +51,12 @@ class HorusDeviceModule(
     val input = request.takeIf { it.hasKey("input") }?.getString("input") ?: ""
     val distro = request.takeIf { it.hasKey("distro") }?.getString("distro")
     val password = request.takeIf { it.hasKey("password") }?.getString("password")
-    val preflight = horusMasterGate.inspectRequest(input, distro)
+    val preflight = try {
+      horusMasterGate.inspectRequest(input, distro)
+    } catch (_: Exception) {
+      resolveHorusMasterDecision(HorusMasterGate.Decision.UNAVAILABLE, promise, completion)
+      return
+    }
     if (preflight != null && preflight != HorusMasterGate.Decision.OWNER_CLAIM_CONFIRMATION_REQUIRED) {
       resolveHorusMasterDecision(preflight, promise, completion)
       return
@@ -140,10 +145,13 @@ class HorusDeviceModule(
               return
             }
             if (!completion.claim()) return
-            val verified = runCatching { horusMasterBiometric.verify(result) }.getOrDefault(false)
-            val decision = if (verified) {
-              horusMasterGate.requestAfterBiometric(input, distro, confirmOwnerClaim)
-            } else {
+            val decision = try {
+              if (horusMasterBiometric.verify(result)) {
+                horusMasterGate.requestAfterBiometric(input, distro, confirmOwnerClaim)
+              } else {
+                HorusMasterGate.Decision.UNAVAILABLE
+              }
+            } catch (_: Exception) {
               HorusMasterGate.Decision.UNAVAILABLE
             }
             resolveHorusMasterDecision(decision, promise, completion, completionClaimed = true)
@@ -181,7 +189,11 @@ class HorusDeviceModule(
   ) {
     if (!suppliedPassword.isNullOrEmpty()) {
       if (!completion.claim()) return
-      val decision = horusMasterGate.request(input, distro, suppliedPassword, confirmOwnerClaim)
+      val decision = try {
+        horusMasterGate.request(input, distro, suppliedPassword, confirmOwnerClaim)
+      } catch (_: Exception) {
+        HorusMasterGate.Decision.UNAVAILABLE
+      }
       if (decision == HorusMasterGate.Decision.GRANTED) {
         runCatching { horusMasterBiometric.refreshAfterPasswordAuthentication() }
       }
@@ -213,7 +225,11 @@ class HorusDeviceModule(
         }
         .setPositiveButton("VERIFICAR") { _, _ ->
           if (!completion.claim()) return@setPositiveButton
-          val decision = horusMasterGate.request(input, distro, passwordField.text?.toString(), confirmOwnerClaim)
+          val decision = try {
+            horusMasterGate.request(input, distro, passwordField.text?.toString(), confirmOwnerClaim)
+          } catch (_: Exception) {
+            HorusMasterGate.Decision.UNAVAILABLE
+          }
           if (decision == HorusMasterGate.Decision.GRANTED) {
             runCatching { horusMasterBiometric.refreshAfterPasswordAuthentication() }
           }
@@ -240,8 +256,12 @@ class HorusDeviceModule(
   ) {
     if (!completionClaimed && !completion.claim()) return
     if (decision == HorusMasterGate.Decision.GRANTED) {
-      val notificationsEnabled = (appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
-        .areNotificationsEnabled()
+      val notificationsEnabled = try {
+        (appContext.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager)
+          ?.areNotificationsEnabled() == true
+      } catch (_: Exception) {
+        false
+      }
       if (!notificationsEnabled) {
         horusMasterGate.revoke()
         promise.resolve(Arguments.createMap().apply {
