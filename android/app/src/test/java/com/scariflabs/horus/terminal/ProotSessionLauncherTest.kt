@@ -1548,12 +1548,15 @@ class ProotSessionLauncherTest {
       File(rootfs, "usr/bin/npm").apply { writeText("npm"); setExecutable(true) }
       val home = File(base, "home").apply { mkdirs() }
       val entry = File(home, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe")
-      val payloadTarget = File(home, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe-payload").apply {
+      entry.apply {
         requireNotNull(parentFile).mkdirs()
-        writeText("#!/usr/bin/env node\n// fixture\n")
+        writeBytes(byteArrayOf(
+          0x7f, 0x45, 0x4c, 0x46, 0x02, 0x01, 0x01, 0x00,
+          0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+          0x00, 0x00, 0xb7.toByte(), 0x00,
+        ))
         setExecutable(true)
       }
-      Files.createSymbolicLink(entry.toPath(), payloadTarget.toPath())
       File(home, ".local/bin/opencode").apply {
         requireNotNull(parentFile).mkdirs()
         writeText("#!/bin/sh\nexec \"\$HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe\" \"\$@\"\n")
