@@ -118,6 +118,51 @@ class OpenCodeV2SetupTests(unittest.TestCase):
         self.assertEqual(jsonc.read_text(encoding="utf-8"), original)
         self.assertFalse(self.config_path().exists())
         self.assertIn("JSONC config preserved", result.stdout)
+        agents = config_dir / "agents"
+        codex = agents / "horus-codex.md"
+        claude = agents / "horus-claude-code.md"
+        self.assertTrue(codex.is_file())
+        self.assertTrue(claude.is_file())
+        self.assertIn("mode: primary", codex.read_text(encoding="utf-8"))
+        self.assertIn("model: claude-agent/opus#high", claude.read_text(encoding="utf-8"))
+        self.assertEqual(stat.S_IMODE(codex.stat().st_mode), 0o600)
+        self.assertEqual(stat.S_IMODE(claude.stat().st_mode), 0o600)
+
+    def test_jsonc_agent_install_is_idempotent_and_preserves_custom_agent(self):
+        self.install_claude_fixture()
+        config_dir = self.home / ".config/opencode"
+        config_dir.mkdir(parents=True)
+        (config_dir / "opencode.jsonc").write_text(
+            '{\\n  // keep this file untouched\\n  "theme": "dark"\\n}\\n',
+            encoding="utf-8",
+        )
+        agents = config_dir / "agents"
+        agents.mkdir()
+        custom = agents / "horus-codex.md"
+        custom.write_text("---\\nmode: primary\\n---\\nMy custom agent.\\n", encoding="utf-8")
+
+        first = self.run_setup()
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.assertEqual(custom.read_text(encoding="utf-8"), "---\\nmode: primary\\n---\\nMy custom agent.\\n")
+        claude = agents / "horus-claude-code.md"
+        self.assertTrue(claude.is_file())
+        mtime = claude.stat().st_mtime_ns
+
+        second = self.run_setup()
+        self.assertEqual(second.returncode, 0, second.stderr)
+        self.assertEqual(claude.stat().st_mtime_ns, mtime)
+
+    def test_rejects_symlinked_agents_directory_without_writing_outside_home(self):
+        config_dir = self.home / ".config/opencode"
+        config_dir.mkdir(parents=True)
+        (config_dir / "opencode.jsonc").write_text('{"theme":"dark"}\\n', encoding="utf-8")
+        outside = self.root / "outside-agents"
+        outside.mkdir()
+        (config_dir / "agents").symlink_to(outside, target_is_directory=True)
+
+        result = self.run_setup()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(list(outside.iterdir()), [])
 
     def test_rejects_symlinked_claude_install_directory(self):
         outside = self.root / "outside-local"
