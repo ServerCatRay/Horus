@@ -7,9 +7,9 @@ HORUS mantiene una única interfaz OpenCode V2. Claude Agent y los modelos OpenA
 OpenCode V2 incorpora el proveedor oficial Claude Agent. HORUS instala Claude Code en el HOME privado de OpenCode y comprueba la versión mínima compatible.
 
 1. Abre OpenCode y espera al aprovisionamiento inicial.
-2. Ejecuta `claude auth login` en esa sesión.
+2. Escribe `!` en el prompt vacío y ejecuta `claude auth login`; así haces el inicio de sesión dentro de la propia interfaz OpenCode.
 3. Ejecuta `/connect` y elige **Claude Agent**.
-4. Ejecuta `/models` y selecciona el modelo Claude.
+4. Ejecuta `/models` y selecciona el modelo Claude. El agente `horus-claude-code` aparece en el selector de agentes.
 
 La autenticación se realiza en el HOME de OpenCode. HORUS no copia credenciales desde el HOME aislado de Claude.
 
@@ -25,7 +25,7 @@ OpenCode V2 incluye el proveedor OpenAI. Para conectarlo:
 
 El código de dispositivo evita el callback localhost:1455 y no necesita una API key.
 
-Esto permite usar modelos OpenAI dentro de OpenCode, pero **no ejecuta el agente autónomo Codex CLI**.
+HORUS añade el agente `horus-codex` al selector. Esto permite usar modelos OpenAI dentro de OpenCode, pero **no ejecuta el agente autónomo Codex CLI**.
 
 ## Codex CLI
 
