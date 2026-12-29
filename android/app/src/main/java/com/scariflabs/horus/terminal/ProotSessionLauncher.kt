@@ -2122,9 +2122,6 @@ EOF
         else
           if ! {
             opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-            if [ ! -f "${'$'}opencode_entry" ]; then
-              opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs.cjs
-            fi
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -3368,9 +3365,6 @@ EOF
         else
           if ! {
             opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-            if [ ! -f "${'$'}opencode_entry" ]; then
-              opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs.cjs
-            fi
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
@@ -4612,9 +4606,6 @@ EOF
         else
           if ! {
             opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-            if [ ! -f "${'$'}opencode_entry" ]; then
-              opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs.cjs
-            fi
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
