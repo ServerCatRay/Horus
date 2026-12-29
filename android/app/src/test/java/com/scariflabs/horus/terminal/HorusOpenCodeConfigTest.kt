@@ -30,6 +30,10 @@ class HorusOpenCodeConfigTest {
         "~/.local/lib/node_modules/@openai/codex/bin/codex.js",
         codex.getJSONObject("options").getString("codexPath"),
       )
+      val setup = home.resolve(".local/bin/horus-opencode-codex-setup")
+      assertTrue(setup.isFile && setup.canExecute())
+      assertTrue(setup.readText().contains("0.174.0"))
+      assertTrue(setup.readText().contains("$HOME/.local"))
     } finally {
       home.deleteRecursively()
     }
