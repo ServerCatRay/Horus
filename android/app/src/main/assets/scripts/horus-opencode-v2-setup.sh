@@ -7,9 +7,23 @@ if [ "$(opencode --version 2>/dev/null || true)" != "$EXPECTED_OPENCODE_VERSION"
   exit 1
 fi
 
-# Claude Agent is built into OpenCode V2. Install its CLI in this private
-# OpenCode HOME; never reuse credentials from HORUS' separate Claude HOME.
+# Claude Code lives only in this OpenCode harness HOME.
 claude="$HOME/.local/bin/claude"
+if [ -L "$HOME/.local" ] || [ -L "$HOME/.local/bin" ]; then
+  printf '%s\n' 'HORUS: refusing a symlinked Claude install directory.' >&2
+  exit 1
+fi
+if [ -L "$claude" ]; then
+  claude_target="$(readlink -f "$claude" 2>/dev/null || true)"
+  case "$claude_target" in
+    "$HOME/.local/"*) ;;
+    *)
+      printf '%s\n' 'HORUS: refusing a Claude launcher outside the private HOME.' >&2
+      exit 1
+      ;;
+  esac
+fi
+
 claude_version_ok() {
   [ -x "$claude" ] || return 1
   version="$("$claude" --version 2>/dev/null | sed -nE 's/.*([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' | head -n 1)"
@@ -22,25 +36,37 @@ if claude_version_ok; then
   claude_ready=1
 else
   cache="$HOME/.cache/horus"
+  temp="$cache/claude-install.sh.tmp"
+  if [ -L "$HOME/.cache" ] || [ -L "$cache" ] || [ -L "$temp" ]; then
+    printf '%s\n' 'HORUS: refusing a symlinked Claude installer cache.' >&2
+    exit 1
+  fi
   mkdir -p "$cache"
-  if curl -fsSL https://claude.ai/install.sh -o "$cache/claude-install.sh" &&
-    [ "$(head -c 2 "$cache/claude-install.sh")" = '#!' ] &&
-    bash "$cache/claude-install.sh" &&
+  rm -f "$temp"
+  if curl -fsSL https://claude.ai/install.sh -o "$temp" &&
+    [ "$(head -c 2 "$temp")" = '#!' ] &&
+    bash "$temp" &&
     claude_version_ok; then
     claude_ready=1
     printf '%s\n' 'HORUS: Claude Code is ready for OpenCode.'
   else
     printf '%s\n' 'HORUS: Claude Code setup failed; OpenCode will start without Claude Agent.' >&2
   fi
+  rm -f "$temp"
 fi
 
-# Merge HORUS agent shortcuts without replacing the user's other OpenCode
-# settings, providers, MCP servers, or custom agents.
+# Preserve JSONC instead of creating a shadowing opencode.json file.
 config_dir="$HOME/.config/opencode"
 config="$config_dir/opencode.json"
-if [ -L "$HOME/.config" ] || [ -L "$config_dir" ] || [ -L "$config" ] || [ -L "$config.tmp" ]; then
+jsonc="$config_dir/opencode.jsonc"
+if [ -L "$HOME/.config" ] || [ -L "$config_dir" ] || [ -L "$config" ] ||
+  [ -L "$config.tmp" ] || [ -L "$jsonc" ]; then
   printf '%s\n' 'HORUS: refusing a symlinked OpenCode config path.' >&2
   exit 1
+fi
+if [ -f "$jsonc" ]; then
+  printf '%s\n' 'HORUS: JSONC config preserved; agent shortcuts are not written to disk.'
+  exit 0
 fi
 mkdir -p "$config_dir"
 HORUS_CLAUDE_AGENT_READY="$claude_ready" node - "$config" <<'NODE'
