@@ -1115,7 +1115,7 @@ class ProotSessionLauncher(
 
   private fun hasOpenCodePayload(guestHomeDir: File): Boolean {
     // OpenCode V2's npm postinstall selects the native Linux ARM64 binary.
-    // Alpine stores it at the .exe entrypoint even though it is an ELF file.
+    // Alpine's postinstall replaces the .cjs entrypoint with the native ELF.
     val entry = File(
       guestHomeDir,
       ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs",
@@ -2023,9 +2023,6 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
         fi
       fi
       opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-      if [ ! -f "${'$'}opencode_entry" ]; then
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs.cjs
-      fi
       opencode_payload_valid=false
       opencode_payload_stamp=
       if [ "${'$'}target" = opencode ] && [ -f "${'$'}opencode_entry" ]; then
@@ -2159,9 +2156,6 @@ EOF
         else
           if ! {
             opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-            if [ ! -f "${'$'}opencode_entry" ]; then
-              opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs.cjs
-            fi
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
             opencode_relative="${'$'}{opencode_entry#/root/}"
