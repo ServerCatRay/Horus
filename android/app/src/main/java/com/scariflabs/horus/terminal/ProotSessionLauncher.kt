@@ -1115,8 +1115,8 @@ class ProotSessionLauncher(
 
   private fun hasOpenCodePayload(guestHomeDir: File): Boolean {
     val entry = listOf(
-      File(guestHomeDir, ".local/lib/node_modules/opencode-ai/bin/opencode"),
-      File(guestHomeDir, ".local/lib/node_modules/opencode-ai/bin/opencode.exe"),
+      File(guestHomeDir, ".local/lib/node_modules/@opencode/cli/bin/opencode.cjs"),
+      File(guestHomeDir, ".local/lib/node_modules/@opencode/cli/bin/opencode.cjs"),
     ).firstOrNull { it.isFile && it.canExecute() } ?: return false
     return runCatching {
       entry.inputStream().use {
@@ -1127,8 +1127,8 @@ class ProotSessionLauncher(
 
   private fun openCodePayloadStamp(guestHomeDir: File): String? {
     val entry = listOf(
-      File(guestHomeDir, ".local/lib/node_modules/opencode-ai/bin/opencode"),
-      File(guestHomeDir, ".local/lib/node_modules/opencode-ai/bin/opencode.exe"),
+      File(guestHomeDir, ".local/lib/node_modules/@opencode/cli/bin/opencode.cjs"),
+      File(guestHomeDir, ".local/lib/node_modules/@opencode/cli/bin/opencode.cjs"),
     ).firstOrNull { it.isFile && it.canExecute() } ?: return null
     return filePayloadStamp(entry)
   }
@@ -1219,8 +1219,7 @@ class ProotSessionLauncher(
           hasCodexPayload(guestHomeDir) &&
           hasProcpsPs(rootfsDir)
       TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE ->
-        (hasPortableShellLauncher(guestHomeDir, launcher, ".local/lib/node_modules/opencode-ai/bin/opencode") ||
-          hasPortableShellLauncher(guestHomeDir, launcher, ".local/lib/node_modules/opencode-ai/bin/opencode.exe")) &&
+        (hasPortableShellLauncher(guestHomeDir, launcher, ".local/lib/node_modules/@opencode/cli/bin/opencode.cjs")) &&
           hasOpenCodePayload(guestHomeDir)
       else -> false
     }
@@ -2037,11 +2036,11 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
         # npm/postinstall can retain an existing corrupted selected binary.
         # Remove only the replaceable package, preserving ~/.config/opencode.
         rm -f "${'$'}target_marker"
-        if ! rm -rf /root/.local/lib/node_modules/opencode-ai; then
+        if ! rm -rf /root/.local/lib/node_modules/@opencode/cli; then
           mark_provision_stage opencode_failed
           exit 24
         fi
-        if ! run_downloading OpenCode "${'$'}(npm_download_kb opencode-ai)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --force --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error opencode-ai; then
+        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
           mark_provision_stage opencode_failed
           exit 24
         fi
