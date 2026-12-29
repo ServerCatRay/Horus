@@ -111,35 +111,35 @@ internal object HorusOpenCodeConfig {
   private const val CODEX_SETUP_SCRIPT = """#!/bin/sh
 set -eu
 node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 20 ? 0 : 1)' || {
-  printf '%s\\n' 'HORUS: OpenCode Codex bridge requires Node.js 20 or newer.' >&2
+  printf '%s\n' 'HORUS: OpenCode Codex bridge requires Node.js 20 or newer.' >&2
   exit 1
 }
-prefix="\${'$'}HOME/.local"
-entry="\${'$'}prefix/lib/node_modules/@openai/codex/bin/codex.js"
-package="\${'$'}prefix/lib/node_modules/@openai/codex/package.json"
+prefix="${'$'}HOME/.local"
+entry="${'$'}prefix/lib/node_modules/@openai/codex/bin/codex.js"
+package="${'$'}prefix/lib/node_modules/@openai/codex/package.json"
 usable() {
-  [ -f "\${'$'}entry" ] || return 1
-  chmod u+rx "\${'$'}entry" 2>/dev/null || true
-  [ -x "\${'$'}entry" ] || return 1
-  node "\${'$'}entry" --version >/dev/null 2>&1 || return 1
-  version="$(node -p "require('\${'$'}package').version" 2>/dev/null || true)"
-  [ -n "\${'$'}version" ] || return 1
-  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "\${'$'}version" || return 1
+  [ -f "${'$'}entry" ] || return 1
+  chmod u+rx "${'$'}entry" 2>/dev/null || true
+  [ -x "${'$'}entry" ] || return 1
+  node "${'$'}entry" --version >/dev/null 2>&1 || return 1
+  version="$(node -p "require('${'$'}package').version" 2>/dev/null || true)"
+  [ -n "${'$'}version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[0,174,0]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "${'$'}version" || return 1
 }
 if ! usable; then
-  npm install --global --prefix "\${'$'}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
+  npm install --global --prefix "${'$'}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @openai/codex
 fi
 if ! usable; then
-  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "\${'$'}package")"
-  npm install --global --prefix "\${'$'}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "\${'$'}spec"
-  native="\${'$'}prefix/lib/node_modules/@openai/codex-linux-arm64"
-  nested="\${'$'}prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
-  if [ -d "\${'$'}native" ] && [ ! -d "\${'$'}nested" ]; then
-    mkdir -p "$(dirname "\${'$'}nested")"
-    mv "\${'$'}native" "\${'$'}nested"
+  spec="$(node -e 'const p=require(process.argv[1]); const s=p.optionalDependencies && p.optionalDependencies["@openai/codex-linux-arm64"]; if(!s || s!=="npm:@openai/codex@"+p.version+"-linux-arm64") process.exit(1); console.log("@openai/codex-linux-arm64@"+s)' "${'$'}package")"
+  npm install --global --prefix "${'$'}prefix" --include=optional --no-package-lock --no-audit --no-fund --no-progress --loglevel=error "${'$'}spec"
+  native="${'$'}prefix/lib/node_modules/@openai/codex-linux-arm64"
+  nested="${'$'}prefix/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64"
+  if [ -d "${'$'}native" ] && [ ! -d "${'$'}nested" ]; then
+    mkdir -p "$(dirname "${'$'}nested")"
+    mv "${'$'}native" "${'$'}nested"
   fi
 fi
-usable || { printf '%s\\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
+usable || { printf '%s\n' 'HORUS: Codex CLI could not be installed or its native runtime is unavailable.' >&2; exit 1; }
 ""
 
   private fun isCodexPlugin(entry: Any?): Boolean {
