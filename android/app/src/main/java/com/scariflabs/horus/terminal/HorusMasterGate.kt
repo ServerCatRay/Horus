@@ -4,9 +4,9 @@ package com.scariflabs.horus.terminal
  * Native owner gate for HORUS-MASTER.
  *
  * The trigger is only a request. First-time ownership requires explicit
- * native confirmation plus either a verified biometric operation or the
- * existing native password check. Owner identity comes from the signed
- * Android Keystore installation record.
+ * native confirmation and the existing HORUS profile password check.
+ * Owner identity is stored in app-private preferences; no second login
+ * system or biometric/Keystore credential is used.
  */
 internal class HorusMasterGate(
   private val ownerStore: HorusMasterOwnerStore,
@@ -43,18 +43,6 @@ internal class HorusMasterGate(
       is ProfileUsersCore.Check.Locked -> Decision.LOCKED
       ProfileUsersCore.Check.Unavailable -> Decision.UNAVAILABLE
     }
-  }
-
-  /** Called only after Android BiometricPrompt returns a verified CryptoObject. */
-  @Synchronized
-  fun requestAfterBiometric(
-    input: String,
-    distro: String?,
-    confirmOwnerClaim: Boolean = false,
-  ): Decision {
-    val preflight = inspectRequest(input, distro, confirmOwnerClaim)
-    if (preflight != null) return preflight
-    return grant(requireNotNull(distro), confirmOwnerClaim)
   }
 
   @Synchronized
@@ -139,7 +127,7 @@ internal class HorusMasterGate(
   }
 
   companion object {
-    /** Zero means no time-based expiry; app lock/logout/process death still revoke. */
+    /** Zero means no time-based expiry; manual revocation still applies. */
     const val DEFAULT_GRANT_DURATION_MS = 0L
     const val MIN_CONFIGURABLE_DURATION_MS = 60L * 1000L
     const val MAX_CONFIGURABLE_DURATION_MS = 365L * 24L * 60L * 60L * 1000L
