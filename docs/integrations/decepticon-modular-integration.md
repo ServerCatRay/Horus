@@ -99,6 +99,20 @@ La ruta preferida es un runtime Linux aislado y compatible (local en equipo con 
 - Registro auditable de quién inició, qué agente actuó, sobre qué alcance, qué herramienta se invocó y qué resultado produjo.
 - El botón OFF detiene la admisión de nuevas tareas y ejecuta el cierre controlado; una tarea activa no se mata abruptamente salvo acción explícita de emergencia.
 
+## Estado de implementación en HORUS
+
+Primera base de código añadida en `src/decepticon/decepticonRuntime.ts`:
+
+- Catálogo TypeScript con los 28 IDs exactos auditados.
+- Clasificación de propósito de roles según el registro de Decepticon.
+- Controlador de ciclo de vida con estado inicial `OFF`, conexión solo tras acción explícita, filtrado de roles desconocidos, desconexión con drenaje, estado de error y notificación de desconexión.
+- Protección contra resultados de conexión obsoletos y contra excepciones de observadores de UI.
+- Driver inyectable: la lógica de estado no contiene comandos de shell, no instala Docker y no inicia servicios por su cuenta.
+
+Pruebas unitarias añadidas en `__tests__/decepticonRuntime.test.ts` para catálogo, estado OFF, conexión, filtrado de roles, llamadas concurrentes, apagado ordenado, errores y carrera de desconexión.
+
+**Pendiente y no simulado:** no existe todavía un driver MCP real, almacenamiento seguro de credenciales, comprobación HTTP/health, gestor del despliegue Docker, pantalla ni interruptor en la UI. Por tanto, este primer módulo es una base testeable del ciclo de vida, no una integración operativa. La ejecución de Jest/TypeScript debe quedar confirmada por CI; no se declara pasada desde esta sesión.
+
 ## Fases de implementación
 
 1. Auditoría de compatibilidad y pin de versión: API/MCP, roles, herramientas, dependencias, requisitos y licencias.
