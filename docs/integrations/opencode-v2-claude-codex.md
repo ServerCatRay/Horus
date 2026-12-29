@@ -1,37 +1,47 @@
-# OpenCode V2: Claude Agent y modelos Codex
+# OpenCode V2: Claude Code y modelos Codex/OpenAI
 
-HORUS instala OpenCode V2 en cada HOME privado de agente. Esta integración conserva la autenticación de cada herramienta y no modifica Qwen ni los agentes de HORUS.
+HORUS mantiene una única interfaz OpenCode. Claude y los modelos OpenAI se seleccionan desde el flujo de proveedores/modelos de OpenCode, sin abrir terminales de agente independientes.
 
 ## Claude Code dentro de OpenCode
 
-OpenCode V2 incluye el proveedor oficial `claude-agent`. Ejecuta Claude Code en el mismo entorno local y muestra sus modelos en el selector de OpenCode.
+OpenCode V2 incluye el proveedor oficial `Claude Agent`. HORUS instala Claude Code en el HOME privado de OpenCode y valida que la versión sea 2.1.248 o posterior.
 
-1. HORUS instala Claude Code en el HOME privado de OpenCode y comprueba que la versión sea 2.1.248 o posterior.
-2. Abre la sesión OpenCode y ejecuta `claude auth login` una sola vez en ese HOME.
+1. Abre la sesión OpenCode.
+2. Ejecuta `claude auth login` una sola vez en ese HOME y completa el inicio de sesión.
 3. En OpenCode, ejecuta `/connect` y elige **Claude Agent**.
 4. Ejecuta `/models` y selecciona el modelo Claude.
 
-Cada agente HORUS usa un UID y un HOME privados. Por eso OpenCode no puede ejecutar el binario que está dentro del HOME privado de la sesión Claude. HORUS instala un ejecutable propio en el HOME `opencode`; no copia tokens ni reutiliza credenciales entre los HOME. La autenticación sigue siendo tuya y se realiza desde la sesión OpenCode.
+Claude y OpenCode tienen HOME separados. HORUS instala un ejecutable propio de Claude en el HOME de OpenCode; no copia `~/.claude`, tokens ni credenciales desde el perfil Claude independiente.
 
-## Codex CLI dentro de OpenCode
+## Codex y modelos OpenAI dentro de OpenCode
 
-HORUS configura el complemento V2 `codex-opencode-multiuser@0.2.5` en el HOME privado de OpenCode. Antes de abrir OpenCode, un bootstrap instala y valida allí el ejecutable oficial `@openai/codex` (versión mínima 0.174.0). No depende del HOME de la sesión Codex de HORUS.
+La vía compatible que se debe usar ahora es el proveedor OpenAI integrado en OpenCode V2. Permite iniciar sesión con ChatGPT sin introducir una API key y seleccionar los modelos disponibles desde OpenCode.
 
-1. Abre OpenCode. En el primer inicio puede tardar mientras instala el complemento.
-2. Ejecuta `/codex-profiles` para abrir la gestión de perfiles.
-3. Inicia sesión en el perfil `codex-default` con tu cuenta ChatGPT/Codex.
-4. Abre un chat nuevo y selecciona el proveedor/modelo Codex en el selector de OpenCode.
+1. En OpenCode, ejecuta `/connect`.
+2. Elige **OpenAI** y el método **Sign in with ChatGPT**.
+3. Completa la autenticación en el navegador.
+4. Ejecuta `/models` y selecciona el modelo disponible.
 
-El complemento utiliza `codex app-server`: mantiene el hilo de Codex, expone sus modelos y traduce las solicitudes de aprobación a permisos de OpenCode. El modo predeterminado es Auto (escritura limitada al espacio de trabajo y aprobación bajo petición); también ofrece Ask y Plan. Full access requiere que lo selecciones expresamente.
+Esto ofrece modelos OpenAI/Codex dentro del selector de modelos de OpenCode. No equivale a ejecutar el agente autónomo Codex CLI.
 
-El complemento es de terceros, licencia MIT, no un componente oficial de OpenAI. Su integración usa APIs experimentales de Codex App Server, por lo que una actualización futura de Codex podría requerir adaptar el puente. HORUS fija la versión del complemento para evitar actualizaciones inesperadas.
+## Codex CLI mediante app-server: pendiente de compatibilidad
 
-## Límites y privacidad
+HORUS no activa el complemento de terceros `codex-opencode-multiuser`. Aunque el complemento ofrece integración mediante `codex app-server` y solicitudes de aprobación en OpenCode, el runtime Android PRoot de HORUS no dispone del sandbox Linux de Codex y el arranque en segundo plano de app-server no está soportado por la configuración actual.
 
-- Claude y Codex conservan sus propios procesos de autenticación.
-- No se copian credenciales entre los HOME privados.
-- No se modifican Qwen ni los agentes existentes.
-- El Browser MCP de HORUS se mantiene como servidor independiente.
-- La selección de proveedor/modelo requiere iniciar sesión en la cuenta correspondiente.
-- La disponibilidad de modelos depende de la cuenta y de la versión del CLI.
+La sesión Codex independiente de HORUS utiliza un wrapper específico para PRoot. No se debe reutilizar ese wrapper ni conceder `danger-full-access` al complemento para simular el sandbox: eso daría al proceso acceso a todos los archivos del usuario del entorno invitado y dejaría de ofrecer el aislamiento esperado.
 
+La integración Codex CLI solo se activará cuando exista un puente compatible con PRoot que:
+- mantenga el proceso en primer plano o gestione su ciclo de vida de forma controlada;
+- traduzca cada operación de lectura, escritura, shell y red a permisos visibles y verificables;
+- no desactive las aprobaciones ni simule un sandbox inexistente;
+- conserve la autenticación en un HOME propio, sin copiar tokens entre perfiles;
+- tenga pruebas de cancelación, cierre, reanudación y aislamiento.
+
+## Privacidad y límites
+
+- No se modifican Qwen ni la lógica de los agentes existentes.
+- No se copian credenciales entre los HOME de Claude, Codex y OpenCode.
+- No se habilita acceso total para ocultar limitaciones del entorno.
+- La autenticación de Claude y ChatGPT se realiza una sola vez desde la sesión OpenCode.
+- La disponibilidad de modelos depende de la cuenta y de las versiones instaladas.
+- No se compila ni genera ninguna APK en esta fase.
