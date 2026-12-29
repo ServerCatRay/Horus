@@ -1,40 +1,40 @@
 # OpenCode V2: Claude Code y Codex
 
-HORUS mantiene una única interfaz OpenCode. Los proveedores y modelos se seleccionan desde OpenCode; no se abren terminales de agente independientes.
+HORUS mantiene una única interfaz OpenCode V2. Claude y los modelos Codex/OpenAI se seleccionan desde el flujo de proveedores de OpenCode; no se abren terminales de agente independientes.
 
 ## Claude Code
 
-OpenCode V2 incorpora el proveedor oficial **Claude Agent**. HORUS instala Claude Code en el HOME privado de OpenCode y valida la versión mínima compatible.
+OpenCode V2 incluye el proveedor oficial **Claude Agent**. HORUS instala Claude Code en el HOME privado de OpenCode y comprueba que sea la versión 2.1.248 o posterior.
 
 1. Abre la sesión OpenCode.
-2. Ejecuta `claude auth login` una vez y completa el inicio de sesión.
+2. Ejecuta `claude auth login` una vez en ese HOME.
 3. Ejecuta `/connect` y elige **Claude Agent**.
 4. Ejecuta `/models` y selecciona el modelo Claude.
 
-No se copian tokens ni archivos de autenticación desde el HOME aislado de Claude.
+HORUS no copia credenciales desde el HOME aislado de Claude.
 
-## Modelos OpenAI/Codex
+## Codex y modelos OpenAI
 
-OpenCode V2 permite conectar el proveedor OpenAI mediante **Sign in with ChatGPT**, sin introducir una API key:
+La vía compatible en Android/PRoot es el proveedor OpenAI integrado en OpenCode V2:
 
 1. Ejecuta `/connect`.
-2. Elige **OpenAI → Sign in with ChatGPT**.
-3. Completa la autenticación.
-4. Ejecuta `/models` y selecciona un modelo disponible.
+2. Elige **OpenAI** y **Sign in with ChatGPT**.
+3. Completa la autenticación en el navegador.
+4. Ejecuta `/models` y selecciona el modelo disponible.
 
-Esto permite usar los modelos OpenAI/Codex en el selector de OpenCode, pero no ejecuta el agente autónomo Codex CLI.
+Esto permite usar modelos Codex/OpenAI en el selector de OpenCode sin introducir una API key. No es lo mismo que ejecutar el agente autónomo Codex CLI.
 
 ## Codex CLI mediante app-server
 
-La integración directa del agente Codex CLI queda pendiente. Los complementos de terceros revisados necesitan el sandbox de Codex, que no está disponible en el PRoot Android de HORUS. No se instalará un puente que desactive aprobaciones o use `danger-full-access` para compensar esa limitación.
+HORUS no activa el complemento de terceros `codex-opencode-multiuser`. El runtime Android PRoot actual no ofrece el sandbox Linux de Codex y no se ha demostrado que el proceso app-server funcione con el ciclo de vida y los permisos de HORUS.
 
-Se retomará cuando podamos garantizar permisos verificables, aislamiento del HOME, ciclo de vida controlado, cancelación y reanudación probadas dentro de HORUS.
+No se concede `danger-full-access` para simular el sandbox. La integración de Codex CLI queda pendiente hasta validar aislamiento, aprobaciones, cancelación, cierre y reanudación en el dispositivo.
 
-## Garantías
+## Restricciones
 
-- No se modifica Qwen ni la lógica de los agentes existentes.
-- Los HOME de Claude, Codex y OpenCode siguen separados.
-- No se copian credenciales entre perfiles.
-- No se compila ni genera ninguna APK en esta fase.
+- No modificar Qwen ni su lógica.
+- No copiar credenciales entre los HOME de Claude, Codex y OpenCode.
+- No desactivar aprobaciones ni habilitar acceso total para ocultar limitaciones de PRoot.
+- No compilar ni generar APK durante esta fase.
 
-Para los pasos completos y las limitaciones técnicas, consulta `opencode-v2-claude-codex.md`.
+Consulta `opencode-v2-claude-codex.md` para el procedimiento y las limitaciones completas.
