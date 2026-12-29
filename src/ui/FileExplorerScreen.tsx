@@ -68,7 +68,7 @@ function FileRow({entry, onPress, onManage}: {entry: GuestFileEntry; onPress: ()
   return (
     <View style={[styles.fileRow, !isOpenable && styles.fileRowDisabled]}>
       <Pressable
-        accessibilityLabel={`${entry.kind}, ${entry.name}${entry.kind === 'file' ? `, ${formatSize(entry.sizeBytes)}` : ''}`}
+        accessibilityLabel={`${entry.kind === 'file' ? 'archivo' : 'carpeta'}, ${entry.name}${entry.kind === 'file' ? `, ${formatSize(entry.sizeBytes)}` : ''}`}
         accessibilityRole="button"
         accessibilityState={{disabled: !isOpenable}}
         disabled={!isOpenable}
@@ -385,7 +385,7 @@ export function FileExplorerScreen({onBack}: {onBack: () => void}): React.JSX.El
                           autoFocus
                           value={operationName}
                           onChangeText={setOperationName}
-                          placeholder={operation === 'copy' || operation === 'move' ? 'Carpeta de destino (relativa a la raíz; vacío = raíz)' : 'Name'}
+                          placeholder={operation === 'copy' || operation === 'move' ? 'Carpeta de destino (relativa a la raíz; vacío = raíz)' : 'Nombre'}
                           placeholderTextColor={uiColors.subdued}
                           style={styles.operationInput}
                           editable={!operationBusy}
