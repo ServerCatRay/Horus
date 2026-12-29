@@ -21,7 +21,7 @@ class HorusBrowserModule(
       promise.reject("E_INVALID_URL", "HORUS Browser only accepts absolute HTTP or HTTPS URLs.")
       return
     }
-    val activity = context.currentActivity
+    val activity = currentActivity
     if (activity == null) {
       promise.reject("E_NO_ACTIVITY", "HORUS must be in the foreground to open its browser.")
       return
