@@ -38,10 +38,14 @@ class OpenCodeV2SetupTests(unittest.TestCase):
         return path
 
     def install_claude_fixture(self):
-        return self.write_command(
-            "claude",
+        claude = self.home / ".local/bin/claude"
+        claude.parent.mkdir(parents=True, exist_ok=True)
+        claude.write_text(
             "#!/bin/sh\nprintf '%s\\n' 'Claude Code 2.1.248'\n",
+            encoding="utf-8",
         )
+        claude.chmod(0o755)
+        return claude
 
     def run_setup(self):
         return subprocess.run(
