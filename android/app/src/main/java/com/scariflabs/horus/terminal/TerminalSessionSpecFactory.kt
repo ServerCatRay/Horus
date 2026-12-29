@@ -370,9 +370,8 @@ node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 20 ? 0 : 1)
   printf '%s\n' 'HORUS: OpenCode V2 requires Node.js 20 or newer.' >&2
   exit 1
 }
-prefix="${'$'}
-is_aarch64_elf() {
-  node - "${'$'}$'}1" <<'NODE'
+prefix="${'is_aarch64_elf() {
+  node - "${'$'}1" <<'NODE'
 const fs = require("fs")
 const b = fs.readFileSync(process.argv[2])
 if (b.length < 20 || b[0] !== 0x7f || b[1] !== 0x45 || b[2] !== 0x4c || b[3] !== 0x46 ||
@@ -380,40 +379,93 @@ if (b.length < 20 || b[0] !== 0x7f || b[1] !== 0x45 || b[2] !== 0x4c || b[3] !==
 NODE
 }
 find_entry() {
-  for candidate in "${'$'}$'}entry_dir/opencode.exe" "${'$'}$'}entry_dir/opencode.cjs" "${'$'}$'}entry_dir/opencode"; do
-    [ -f "${'$'} "${'$'}$'}candidate" 2>/dev/null || true
-    if is_aarch64_elf "${'$'}$'}candidate"; then printf '%s\n' "${'$'}$'}candidate"; return 0; fi
+  for candidate in "${'$'}entry_dir/opencode.exe" "${'$'}entry_dir/opencode.cjs" "${'$'}entry_dir/opencode"; do
+    [ -f "${'$'} "${'$'}candidate" 2>/dev/null || true
+    if is_aarch64_elf "${'$'}candidate"; then printf '%s\n' "${'$'}candidate"; return 0; fi
   done
   return 1
 }
 install_opencode() {
-  rm -rf "${'$'}$'}prefix"
-  npm install --global --allow-scripts=@opencode/cli --prefix "${'$'}$'}prefix" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7
+  rm -rf "${'$'}prefix"
+  npm install --global --allow-scripts=@opencode/cli --prefix "${'$'}prefix" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7
 }
-entry="${'$'}$'}(find_entry 2>/dev/null || true)"
-if [ -z "${'$'}$'}entry" ] || [ "${'$'}$'}("${'$'}$'}entry" --version 2>/dev/null || true)" != "${'$'}$'}expected" ]; then
+entry="${'$'}(find_entry 2>/dev/null || true)"
+if [ -z "${'$'}entry" ] || [ "${'$'}("${'$'}entry" --version 2>/dev/null || true)" != "${'$'}expected" ]; then
   install_opencode
-  entry="${'$'}$'}(find_entry)" || { printf '%s\n' 'HORUS: OpenCode V2 ARM64 executable unavailable.' >&2; exit 1; }
+  entry="${'$'}(find_entry)" || { printf '%s\n' 'HORUS: OpenCode V2 ARM64 executable unavailable.' >&2; exit 1; }
 fi
-[ "${'$'}$'}("${'$'}$'}entry" --version 2>/dev/null || true)" = "${'$'}$'}expected" ] || { printf '%s\n' 'HORUS: OpenCode V2 version check failed.' >&2; exit 1; }
-entry_relative="${'$'}$'}(printf '%s' "${'$'}$'}entry" | sed "s#^${'$'}$'}prefix/##")"
-launcher="${'$'} '#!/bin/sh\nexec "${'$'}$'}HOME/.local/opencode-v2/%s" "${'$'}$'}@"\n' "${'$'}$'}entry_relative" > "${'$'}$'}launcher_tmp"
-chmod 755 "${'$'}$'}launcher_tmp"
-mv -f "${'$'}$'}launcher_tmp" "${'$'}$'}launcher"
+[ "${'$'}("${'$'}entry" --version 2>/dev/null || true)" = "${'$'}expected" ] || { printf '%s\n' 'HORUS: OpenCode V2 version check failed.' >&2; exit 1; }
+entry_relative="${'$'}(printf '%s' "${'$'}entry" | sed "s#^${'$'}prefix/##")"
+launcher="${'$'} '#!/bin/sh\nexec "${'$'}HOME/.local/opencode-v2/%s" "${'$'}@"\n' "${'$'}entry_relative" > "${'$'}launcher_tmp"
+chmod 755 "${'$'}launcher_tmp"
+mv -f "${'$'}launcher_tmp" "${'$'}launcher"
 
-claude="${'$'}$'}HOME/.local/bin/claude"
+claude="${'$'}HOME/.local/bin/claude"
 claude_version_ok() {
-  [ -x "${'$'}$'}claude" ] || return 1
-  version="${'$'}$'}("${'$'}$'}claude" --version 2>/dev/null | sed -nE 's/.*([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' | head -n 1)"
-  [ -n "${'$'}$'}version" ] || return 1
-  node -e 'const v=process.argv[1].split(".").map(Number), m=[2,1,248]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "${'$'}$'}version"
+  [ -x "${'$'}claude" ] || return 1
+  version="${'$'}("${'$'}claude" --version 2>/dev/null | sed -nE 's/.*([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' | head -n 1)"
+  [ -n "${'$'}version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[2,1,248]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "${'$'}version"
 }
 if ! claude_version_ok; then
-  cache="${'$'}$'}HOME/.cache/horus"
-  mkdir -p "${'$'}$'}cache"
-  if curl -fsSL https://claude.ai/install.sh -o "${'$'}$'}cache/claude-install.sh" &&
-    [ "${'$'}$'}(head -c 2 "${'$'}$'}cache/claude-install.sh")" = '#!' ] &&
-    bash "${'$'}$'}cache/claude-install.sh" && claude_version_ok; then
+  cache="${'$'}HOME/.cache/horus"
+  mkdir -p "${'$'}cache"
+  if curl -fsSL https://claude.ai/install.sh -o "${'$'}cache/claude-install.sh" &&
+    [ "${'$'}(head -c 2 "${'$'}cache/claude-install.sh")" = '#!' ] &&
+    bash "${'$'}cache/claude-install.sh" && claude_version_ok; then
+    printf '%s\n' 'HORUS: Claude Code is ready for OpenCode.'
+  else
+    printf '%s\n' 'HORUS: Claude Code setup failed; OpenCode will start without Claude Agent.' >&2
+  fi
+fi
+printf '%s\n' 'HORUS: OpenCode V2 is ready.'
+
+"""
+}
+}}HOME/.local/opencode-v2"
+is_aarch64_elf() {
+  node - "${'$'}1" <<'NODE'
+const fs = require("fs")
+const b = fs.readFileSync(process.argv[2])
+if (b.length < 20 || b[0] !== 0x7f || b[1] !== 0x45 || b[2] !== 0x4c || b[3] !== 0x46 ||
+    b[4] !== 2 || b[5] !== 1 || b.readUInt16LE(18) !== 183) process.exit(1)
+NODE
+}
+find_entry() {
+  for candidate in "${'$'}entry_dir/opencode.exe" "${'$'}entry_dir/opencode.cjs" "${'$'}entry_dir/opencode"; do
+    [ -f "${'$'} "${'$'}candidate" 2>/dev/null || true
+    if is_aarch64_elf "${'$'}candidate"; then printf '%s\n' "${'$'}candidate"; return 0; fi
+  done
+  return 1
+}
+install_opencode() {
+  rm -rf "${'$'}prefix"
+  npm install --global --allow-scripts=@opencode/cli --prefix "${'$'}prefix" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7
+}
+entry="${'$'}(find_entry 2>/dev/null || true)"
+if [ -z "${'$'}entry" ] || [ "${'$'}("${'$'}entry" --version 2>/dev/null || true)" != "${'$'}expected" ]; then
+  install_opencode
+  entry="${'$'}(find_entry)" || { printf '%s\n' 'HORUS: OpenCode V2 ARM64 executable unavailable.' >&2; exit 1; }
+fi
+[ "${'$'}("${'$'}entry" --version 2>/dev/null || true)" = "${'$'}expected" ] || { printf '%s\n' 'HORUS: OpenCode V2 version check failed.' >&2; exit 1; }
+entry_relative="${'$'}(printf '%s' "${'$'}entry" | sed "s#^${'$'}prefix/##")"
+launcher="${'$'} '#!/bin/sh\nexec "${'$'}HOME/.local/opencode-v2/%s" "${'$'}@"\n' "${'$'}entry_relative" > "${'$'}launcher_tmp"
+chmod 755 "${'$'}launcher_tmp"
+mv -f "${'$'}launcher_tmp" "${'$'}launcher"
+
+claude="${'$'}HOME/.local/bin/claude"
+claude_version_ok() {
+  [ -x "${'$'}claude" ] || return 1
+  version="${'$'}("${'$'}claude" --version 2>/dev/null | sed -nE 's/.*([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' | head -n 1)"
+  [ -n "${'$'}version" ] || return 1
+  node -e 'const v=process.argv[1].split(".").map(Number), m=[2,1,248]; for(let i=0;i<3;i++){if((v[i]||0)!==m[i]){process.exit((v[i]||0)<m[i]?1:0)}}' "${'$'}version"
+}
+if ! claude_version_ok; then
+  cache="${'$'}HOME/.cache/horus"
+  mkdir -p "${'$'}cache"
+  if curl -fsSL https://claude.ai/install.sh -o "${'$'}cache/claude-install.sh" &&
+    [ "${'$'}(head -c 2 "${'$'}cache/claude-install.sh")" = '#!' ] &&
+    bash "${'$'}cache/claude-install.sh" && claude_version_ok; then
     printf '%s\n' 'HORUS: Claude Code is ready for OpenCode.'
   else
     printf '%s\n' 'HORUS: Claude Code setup failed; OpenCode will start without Claude Agent.' >&2
