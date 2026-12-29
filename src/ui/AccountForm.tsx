@@ -94,28 +94,28 @@ export function AccountForm({draft, onSubmit, distroName}: AccountFormProps): Re
     <View>
       <AvatarPicker onChange={draft.setAvatar} value={draft.avatar} />
       <TextInput
-        accessibilityLabel="Username"
+        accessibilityLabel="Nombre de usuario"
         autoCapitalize="none"
         autoComplete="off"
         autoCorrect={false}
         maxLength={32}
         onChangeText={draft.setUsername}
         onSubmitEditing={() => passwordRef.current?.focus()}
-        placeholder="Username"
+        placeholder="Nombre de usuario"
         placeholderTextColor={uiColors.subdued}
         returnKeyType="next"
         style={[authStyles.input, styles.field]}
         submitBehavior="submit"
         testID="account-username"
         value={draft.username} />
-      <Text accessibilityLabel={`${draft.username.length} of 32 characters used`} style={styles.note} testID="account-username-count">{`${draft.username.length}/32`}</Text>
+      <Text accessibilityLabel={`${draft.username.length} de 32 caracteres utilizados`} style={styles.note} testID="account-username-count">{`${draft.username.length}/32`}</Text>
       <TextInput
-        accessibilityLabel="Create password"
+        accessibilityLabel="Crear contraseña"
         autoCapitalize="none"
         autoCorrect={false}
         onChangeText={draft.setPassword}
         onSubmitEditing={() => confirmRef.current?.focus()}
-        placeholder="Create password"
+        placeholder="Crear contraseña"
         placeholderTextColor={uiColors.subdued}
         ref={passwordRef}
         returnKeyType="next"
@@ -125,12 +125,12 @@ export function AccountForm({draft, onSubmit, distroName}: AccountFormProps): Re
         testID="account-password"
         value={draft.password} />
       <TextInput
-        accessibilityLabel="Repeat password"
+        accessibilityLabel="Repetir contraseña"
         autoCapitalize="none"
         autoCorrect={false}
         onChangeText={draft.setConfirmation}
         onSubmitEditing={onSubmit}
-        placeholder="Repeat password"
+        placeholder="Repetir contraseña"
         placeholderTextColor={uiColors.subdued}
         ref={confirmRef}
         returnKeyType="done"
