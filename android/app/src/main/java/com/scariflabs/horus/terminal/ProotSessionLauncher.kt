@@ -4512,7 +4512,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
     }
   }
 }}target" = claude ]; then exit 22; fi
-          printf '%s\\n' 'HORUS: Claude Agent is unavailable; OpenCode can still start.' >&2
+          printf '%s\n' 'HORUS: Claude Agent is unavailable; OpenCode can still start.' >&2
         fi
       fi
       $CODEX_INSTALL_SCRIPT
