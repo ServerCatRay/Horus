@@ -5,7 +5,6 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.FileTime
-import org.json.JSONObject
 
 /**
  * Launch policy for interactive guest sessions. Builds the
@@ -186,25 +185,15 @@ class ProotSessionLauncher(
   }
 
   private fun opencodeNativeAgentConfig(includeClaude: Boolean): String {
-    val agents = JSONObject()
-    if (includeClaude) {
-      agents.put(
-        "horus-claude-code",
-        JSONObject()
-          .put("description", "Claude Code nativo integrado en OpenCode")
-          .put("mode", "primary")
-          .put("model", "claude-agent/opus#high"),
-      )
+    val claude = if (includeClaude) {
+      "\"horus-claude-code\":{\"description\":\"Claude Code nativo integrado en OpenCode\",\"mode\":\"primary\",\"model\":\"claude-agent/opus#high\"},"
+    } else {
+      ""
     }
-    agents.put(
-      "horus-codex",
-      JSONObject()
-        .put("description", "Modelo OpenAI mediante ChatGPT OAuth; no ejecuta Codex CLI")
-        .put("mode", "primary")
-        .put("model", "openai/gpt-6.1-sol"),
-    )
-    return JSONObject().put("agents", agents).toString()
+    val codex = "\"horus-codex\":{\"description\":\"Modelo OpenAI mediante ChatGPT OAuth; no ejecuta Codex CLI\",\"mode\":\"primary\",\"model\":\"openai/gpt-6.1-sol\"}"
+    return "{\"agents\":{$claude$codex}}"
   }
+
   /**
    * Runs the opt-in USB SSH server. Root installs dropbear and prepares the
    * host key, then the server drops to the profile user, so that is the only
