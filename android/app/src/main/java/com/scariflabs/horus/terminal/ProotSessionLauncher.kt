@@ -1116,12 +1116,10 @@ class ProotSessionLauncher(
   private fun hasOpenCodePayload(guestHomeDir: File): Boolean {
     val entry = File(guestHomeDir, ".local/lib/node_modules/@opencode/cli/bin/opencode.cjs")
     if (!entry.isFile || !entry.canRead() || !entry.canExecute()) return false
-    // OpenCode V2's npm entry point is a Node.js CommonJS launcher, not an ELF
-    // binary. The native Linux/musl executable is selected by the package's
-    // postinstall and is validated by actually running --version in the guest
-    // provisioning script before the readiness marker is written.
+    // The V2 npm entry point is a Node launcher, not an ELF file. The
+    // provisioning script runs --version inside the guest before stamping it.
     return runCatching {
-      entry.inputStream().bufferedReader(Charsets.UTF_8).use { it.readLine() == "#!/usr/bin/env node" }
+      entry.inputStream().bufferedReader(Charsets.UTF_8).use { it.readLine()?.startsWith("#!") == true }
     }.getOrDefault(false)
   }
 
