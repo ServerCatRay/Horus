@@ -556,6 +556,7 @@ class ProotSessionLauncherTest {
       assertTrue(launch.argv.last().contains("claude_version_ready"))
       assertTrue(launch.argv.last().contains("target" + " = claude"))
       assertTrue(launch.argv.last().contains("target" + " = opencode"))
+      assertTrue(launch.argv.last().contains("Claude Agent is built into OpenCode V2"))
       assertTrue(launch.argv.last().contains(">= 248"))
       assertTrue(launch.argv.last().contains("head -n 1"))
       assertTrue(launch.argv.last().contains("npm install --global --force"))
