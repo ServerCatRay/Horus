@@ -1114,22 +1114,20 @@ class ProotSessionLauncher(
   }
 
   private fun hasOpenCodePayload(guestHomeDir: File): Boolean {
-    val entry = listOf(
-      File(guestHomeDir, ".local/lib/node_modules/@opencode/cli/bin/opencode.cjs"),
-      File(guestHomeDir, ".local/lib/node_modules/@opencode/cli/bin/opencode.cjs"),
-    ).firstOrNull { it.isFile && it.canExecute() } ?: return false
+    val entry = File(guestHomeDir, ".local/lib/node_modules/@opencode/cli/bin/opencode.cjs")
+    if (!entry.isFile || !entry.canRead() || !entry.canExecute()) return false
+    // OpenCode V2's npm entry point is a Node.js CommonJS launcher, not an ELF
+    // binary. The native Linux/musl executable is selected by the package's
+    // postinstall and is validated by actually running --version in the guest
+    // provisioning script before the readiness marker is written.
     return runCatching {
-      entry.inputStream().use {
-        it.read() == 0x7f && it.read() == 0x45 && it.read() == 0x4c && it.read() == 0x46
-      }
+      entry.inputStream().bufferedReader(Charsets.UTF_8).use { it.readLine() == "#!/usr/bin/env node" }
     }.getOrDefault(false)
   }
 
   private fun openCodePayloadStamp(guestHomeDir: File): String? {
-    val entry = listOf(
-      File(guestHomeDir, ".local/lib/node_modules/@opencode/cli/bin/opencode.cjs"),
-      File(guestHomeDir, ".local/lib/node_modules/@opencode/cli/bin/opencode.cjs"),
-    ).firstOrNull { it.isFile && it.canExecute() } ?: return null
+    val entry = File(guestHomeDir, ".local/lib/node_modules/@opencode/cli/bin/opencode.cjs")
+      .takeIf { it.isFile && it.canExecute() } ?: return null
     return filePayloadStamp(entry)
   }
 
