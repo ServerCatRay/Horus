@@ -2026,9 +2026,6 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
         fi
       fi
       opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-      if [ ! -f "${'$'}opencode_entry" ]; then
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs.cjs
-      fi
       opencode_payload_valid=false
       opencode_payload_stamp=
       if [ "${'$'}target" = opencode ] && [ -f "${'$'}opencode_entry" ]; then
@@ -2060,9 +2057,6 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
           exit 24
         fi
         opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-        if [ ! -f "${'$'}opencode_entry" ]; then
-          opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs.cjs
-        fi
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && "${'$'}opencode_entry" --version >/dev/null; }; then
           mark_provision_stage opencode_failed
           exit 24
@@ -2419,7 +2413,9 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
       }
       install_opencode() {
         node_packages || return 1
-        npm install --global --prefix "${'
+        npm install --global --allow-scripts=@opencode/cli --prefix "${'$'}HOME/.local/opencode-v2" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+        test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && "${'$'}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'$'}entry"
       }
       agent_ready() {
         test -x "${'$'}launcher" && { [ "${'$'}tool" != codex ] || codex_stamped; }
@@ -3276,9 +3272,6 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         fi
       fi
       opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-      if [ ! -f "${'$'}opencode_entry" ]; then
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs.cjs
-      fi
       opencode_payload_valid=false
       opencode_payload_stamp=
       if [ "${'$'}target" = opencode ] && [ -f "${'$'}opencode_entry" ]; then
@@ -3310,9 +3303,6 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           exit 24
         fi
         opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-        if [ ! -f "${'$'}opencode_entry" ]; then
-          opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs.cjs
-        fi
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && "${'$'}opencode_entry" --version >/dev/null; }; then
           mark_provision_stage opencode_failed
           exit 24
@@ -4526,9 +4516,6 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
         fi
       fi
       opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-      if [ ! -f "${'$'}opencode_entry" ]; then
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs.cjs
-      fi
       opencode_payload_valid=false
       opencode_payload_stamp=
       if [ "${'$'}target" = opencode ] && [ -f "${'$'}opencode_entry" ]; then
@@ -4560,9 +4547,6 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           exit 24
         fi
         opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
-        if [ ! -f "${'$'}opencode_entry" ]; then
-          opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs.cjs
-        fi
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && "${'$'}opencode_entry" --version >/dev/null; }; then
           mark_provision_stage opencode_failed
           exit 24
