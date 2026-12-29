@@ -1,9 +1,9 @@
 package com.scariflabs.horus.terminal
 
-import android.util.AtomicFile
 import java.io.File
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -66,16 +66,20 @@ internal object HorusOpenCodeConfig {
     root.put("plugins", merged)
 
     val configWritten = try {
-      val atomic = AtomicFile(configFile)
-      val stream = atomic.startWrite()
+      val temporary = File(configDir, ".opencode.json.tmp")
+      if (Files.isSymbolicLink(temporary.toPath())) return false
+      temporary.writeText(root.toString(2), StandardCharsets.UTF_8)
       try {
-        stream.write(root.toString(2).toByteArray(StandardCharsets.UTF_8))
-        atomic.finishWrite(stream)
-        true
-      } catch (error: Exception) {
-        atomic.failWrite(stream)
-        false
+        Files.move(
+          temporary.toPath(),
+          configFile.toPath(),
+          StandardCopyOption.ATOMIC_MOVE,
+          StandardCopyOption.REPLACE_EXISTING,
+        )
+      } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
+        Files.move(temporary.toPath(), configFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
       }
+      true
     } catch (_: Exception) {
       false
     }
