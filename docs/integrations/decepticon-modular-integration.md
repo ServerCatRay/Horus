@@ -22,30 +22,40 @@ Estados: `OFF`, `STARTING`, `READY`, `STOPPING`, `ERROR`, `DISCONNECTED`.
 
 HORUS tendrá un catálogo Decepticon separado del catálogo HORUS/OpenCode. Cada agente se crea como perfil/adaptador HORUS con ID estable, nombre, propósito, capacidades, herramientas permitidas y requisitos. La ejecución real se delega al rol equivalente del runtime Decepticon; no se simula un agente si el backend no está disponible.
 
-Perfiles especialistas a mapear desde el catálogo oficial (confirmar nombres/roles contra la versión fijada del runtime):
-- Coordinación: Decepticon / coordinator.
-- Reconocimiento: Recon.
-- Análisis: Analyst.
-- Investigación de vulnerabilidades: VulnResearch.
-- Detección y escaneo: Detector, Scanner.
-- Explotación controlada y validación: Exploit, Exploiter, FindingVerifier.
-- Post-explotación en laboratorio autorizado: PostExploit.
-- Informes: FindingReporter.
-- Forense: Forensicator.
-- Ingeniería inversa: Reverser.
-- Seguridad cloud: CloudHunter.
-- Active Directory: ADOperator.
-- IoT: IoTOperator.
-- Wireless: WirelessOperator.
-- Móvil: MobileOperator.
-- ICS/OT: ICSOperator.
-- OSINT: OSINTOperator.
-- Cadena de suministro: SupplyChainOperator.
-- Auditoría contractual: ContractAuditor.
-- Planificación: Soundwave.
-- Observación/defensa: Blue (validar el rol y sus herramientas con la versión instalada).
+Catálogo verificado en `runtime/quantum-agent/role_model_catalog.json` de la rama `main` auditada: 28 IDs de rol. Los IDs se conservan exactamente; los nombres visibles en español son etiquetas de HORUS, no nombres de API:
 
-No crear identidades falsas: el catálogo solo marcará un rol como disponible cuando la API de runtime confirme que está registrado. Los perfiles deshabilitados o ausentes aparecerán como no disponibles.
+| ID de runtime | Nombre visible en HORUS |
+|---|---|
+| `decepticon` | Coordinador Decepticon |
+| `exploit` | Especialista Exploit |
+| `exploiter` | Ejecutor Exploit |
+| `patcher` | Patcher |
+| `contract_auditor` | Auditor de contratos |
+| `analyst` | Analista |
+| `vulnresearch` | Investigador de vulnerabilidades |
+| `detector` | Detector |
+| `verifier` | Verificador |
+| `finding_reporter` | Informes de hallazgos |
+| `blue_cell` | Blue Team |
+| `autobot` | AutoBot |
+| `postexploit` | Post-explotación |
+| `ad_operator` | Operador Active Directory |
+| `cloud_hunter` | Analista cloud |
+| `reverser` | Ingeniería inversa |
+| `phisher` | Simulación de phishing |
+| `mobile_operator` | Operador móvil |
+| `iot_operator` | Operador IoT |
+| `ics_operator` | Operador ICS/OT |
+| `forensicator` | Análisis forense |
+| `supply_chain_operator` | Cadena de suministro |
+| `soundwave` | Soundwave |
+| `autohunt` | AutoHunt |
+| `recon` | Reconocimiento |
+| `scanner` | Escáner |
+| `wireless_operator` | Operador wireless |
+| `osint_operator` | Operador OSINT |
+
+El catálogo anterior era orientativo y contenía IDs incorrectos o no confirmados. Queda sustituido por esta lista exacta. La disponibilidad efectiva de cada rol debe comprobarse en el runtime y no inferirse solo por estar en el JSON.
 
 ## Herramientas y capacidades
 
@@ -59,6 +69,17 @@ Integrar a través del SDK/API/MCP oficial y adaptadores tipados, agrupando las 
 - Investigación, análisis forense e ingeniería inversa.
 - Capacidades Blue/defensivas y observación.
 - Skills, workflows, plugins y catálogos de conocimiento que Decepticon registre.
+
+Superficie MCP identificada en los módulos fuente auditados (los nombres son exactos y no implican que todos los servicios opcionales estén desplegados):
+
+- Ciclo de vida: `decepticon_list_graphs`, `decepticon_start_engagement`, `decepticon_engagement_status`, `decepticon_engagement_findings`, `decepticon_cancel_engagement`.
+- Control interactivo: `decepticon_list_engagements`, `decepticon_send_message`, `decepticon_transcript`, `decepticon_engagement_state`, `decepticon_watch`.
+- Blue Team: `decepticon_blue_status`, `decepticon_blue_sources`, `decepticon_blue_events`, `decepticon_blue_incidents`, `decepticon_blue_notifications`, `decepticon_blue_body`, `decepticon_blue_search`, `decepticon_blue_timeline`.
+- Plugins: `decepticon_plugin_bundles`, `decepticon_plugin_enable`, `decepticon_plugin_disable`.
+
+Las herramientas de plugins cambian el estado de bundles en el servidor; HORUS debe exigir confirmación antes de habilitar o deshabilitar. Las herramientas de ciclo de vida pueden iniciar o cancelar engagements y requieren validación de alcance y permisos. Las herramientas Blue marcadas como lectura deben permanecer de solo lectura en HORUS.
+
+**Límite importante verificado:** el MCP de Decepticon es un plano de control sobre un LangGraph server ya activo; no arranca por sí solo todos los contenedores ni sustituye el despliegue. La documentación de MCP externo indica que la conexión a servidores como Kali MCP o HexStrike es opt-in mediante `langchain-mcp-adapters` y `DECEPTICON_MCP__SERVERS`. HORUS no debe mostrar esas herramientas externas como integradas hasta que estén configuradas y el runtime confirme su carga.
 
 El adaptador no expondrá herramientas inexistentes ni traducirá nombres técnicos de comandos/API. La interfaz básica de HORUS estará en español; identificadores, código, comandos y nombres técnicos conservarán su forma original.
 
