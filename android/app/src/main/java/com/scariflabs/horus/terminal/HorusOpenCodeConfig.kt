@@ -15,7 +15,7 @@ import org.json.JSONObject
  */
 internal object HorusOpenCodeConfig {
   private const val PLUGIN_ID = "codex-opencode-multiuser"
-  private const val PLUGIN_PACKAGE = "codex-opencode-multiuser@0.2.5"
+  private const val PLUGIN_PACKAGE = "codex-opencode-multiuser@0.2.6"
   private const val CODEX_ENTRY = "~/.local/lib/node_modules/@openai/codex/bin/codex.js"
 
   fun ensureCodexProvider(home: File): Boolean {
