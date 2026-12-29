@@ -41,12 +41,12 @@ export function MirrorPicker({options, value, onSelect, disabled = false, placeh
           selected={!customOpen && value === option.url}
           testID={`${testID}-${option.id}`} />
       ))}
-      <Choice disabled={disabled} label="Custom" onPress={() => setCustomOpen(true)} selected={customOpen} testID={`${testID}-custom`} />
+      <Choice disabled={disabled} label="Personalizado" onPress={() => setCustomOpen(true)} selected={customOpen} testID={`${testID}-custom`} />
       {customOpen ? (
         <View style={styles.custom}>
           <View style={styles.customRow}>
             <TextInput
-              accessibilityLabel="Custom mirror address"
+              accessibilityLabel="Dirección personalizada del espejo"
               autoCapitalize="none"
               autoCorrect={false}
               editable={!disabled}
@@ -59,10 +59,10 @@ export function MirrorPicker({options, value, onSelect, disabled = false, placeh
               testID={`${testID}-custom-url`}
               value={custom} />
             <Pressable accessibilityRole="button" disabled={disabled} onPress={useCustom} style={styles.use} testID={`${testID}-custom-use`}>
-              <Text style={styles.useText}>USE</Text>
+              <Text style={styles.useText}>USAR</Text>
             </Pressable>
           </View>
-          {error ? <Text style={styles.error} testID={`${testID}-custom-error`}>Use an https:// address.</Text> : null}
+          {error ? <Text style={styles.error} testID={`${testID}-custom-error`}>Utiliza una dirección https://.</Text> : null}
         </View>
       ) : null}
     </View>
