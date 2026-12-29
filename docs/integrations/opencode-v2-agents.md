@@ -1,6 +1,6 @@
 # OpenCode V2: Claude y OpenAI/Codex
 
-HORUS mantiene una única interfaz OpenCode V2. Claude Agent y los modelos OpenAI se conectan desde el selector integrado de OpenCode. No se abren terminales de agente independientes.
+HORUS mantiene una única interfaz OpenCode V2. Añade los accesos `horus-claude-code` y `horus-codex` al menú de agentes cuando sus proveedores están disponibles. No se abren terminales de agente independientes.
 
 ## Claude Agent
 
@@ -25,7 +25,7 @@ OpenCode V2 incluye el proveedor OpenAI. Para conectarlo:
 
 El código de dispositivo evita el callback localhost:1455 y no necesita una API key.
 
-Esto permite usar modelos OpenAI dentro de OpenCode, pero **no ejecuta el agente autónomo Codex CLI**.
+El acceso `horus-codex` aparece en el menú de agentes y hereda el modelo OpenAI/Codex seleccionado. Esto permite usar modelos OpenAI dentro de OpenCode, pero **no ejecuta el agente autónomo Codex CLI**.
 
 ## Codex CLI
 
