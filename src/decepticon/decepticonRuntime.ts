@@ -50,7 +50,8 @@ export function decepticonRolePurpose(role: DecepticonRoleId): DecepticonRolePur
 export class DecepticonRuntimeController {
   private snapshot: DecepticonSnapshot = {state: 'OFF', availableRoles: []};
   private transition: Promise<DecepticonSnapshot> | null = null;
-  private listeners = new Set<(snapshot: DecepticonSnapshot) => void>();\n  private connectionGeneration = 0;
+  private listeners = new Set<(snapshot: DecepticonSnapshot) => void>();
+  private connectionGeneration = 0;
 
   constructor(private readonly driver: DecepticonDriver) {}
 
@@ -60,23 +61,29 @@ export class DecepticonRuntimeController {
 
   subscribe(listener: (snapshot: DecepticonSnapshot) => void): () => void {
     this.listeners.add(listener);
-    listener(this.snapshot);
+    try {
+      listener(this.snapshot);
+    } catch {
+      // A UI observer must not break runtime state transitions.
+    }
     return () => this.listeners.delete(listener);
   }
 
   async enable(): Promise<DecepticonSnapshot> {
     if (this.transition) return this.transition;
     if (this.snapshot.state === 'READY') return this.snapshot;
-    this.publish({state: 'STARTING', availableRoles: []});
-    this.transition = (async () => {
+    const generation = this.connectionGeneration;
+    this.transition = Promise.resolve().then(async () => {
       try {
         const result = await this.driver.connect();
+        if (generation !== this.connectionGeneration) return this.snapshot;
         const availableRoles = [...new Set(result.availableRoles.filter(isDecepticonRoleId))];
         if (availableRoles.length === 0) {
           throw new Error('Decepticon runtime reported no known roles');
         }
         this.publish({state: 'READY', availableRoles});
       } catch (error) {
+        if (generation !== this.connectionGeneration) return this.snapshot;
         this.publish({
           state: 'ERROR',
           availableRoles: [],
@@ -84,7 +91,8 @@ export class DecepticonRuntimeController {
         });
       }
       return this.snapshot;
-    })();
+    });
+    this.publish({state: 'STARTING', availableRoles: []});
     try {
       return await this.transition;
     } finally {
@@ -122,11 +130,18 @@ export class DecepticonRuntimeController {
 
   markDisconnected(message = 'Decepticon runtime disconnected'): void {
     if (this.snapshot.state === 'OFF') return;
+    this.connectionGeneration += 1;
     this.publish({state: 'DISCONNECTED', availableRoles: [], message});
   }
 
   private publish(snapshot: DecepticonSnapshot): void {
     this.snapshot = snapshot;
-    for (const listener of this.listeners) listener(snapshot);
+    for (const listener of this.listeners) {
+      try {
+        listener(snapshot);
+      } catch {
+        // A UI observer must not break runtime state transitions.
+      }
+    }
   }
 }
