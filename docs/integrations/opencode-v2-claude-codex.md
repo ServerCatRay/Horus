@@ -4,22 +4,22 @@
 
 Al abrir OpenCode, HORUS añade dos agentes principales a la configuración en memoria, sin sobrescribir el archivo global del usuario:
 
-- **`horus-claude-code`**: aparece cuando Claude Code está instalado en el HOME privado de OpenCode. Usa el proveedor Claude Agent después de iniciar sesión.
-- **`horus-codex`**: usa el proveedor OpenAI con autenticación ChatGPT. No ejecuta Codex CLI; es un agente HORUS que hereda el modelo seleccionado.
+- **`horus-claude-code`**: usa el proveedor nativo Claude Agent y el modelo inicial `claude-agent/opus#high`. HORUS le pasa la ruta de la CLI instalada en el HOME privado de OpenCode.
+- **`horus-codex`**: usa el proveedor OpenAI con autenticación ChatGPT. No ejecuta Codex CLI; hereda el modelo OpenAI que selecciones en `/models`.
 
-Ambos heredan el modelo activo de `/models`; así no se fija una versión de modelo que pueda no estar disponible en la cuenta. Primero conecta el proveedor y elige su modelo; después selecciona el agente HORUS en el selector de agentes.
+Conecta cada proveedor y selecciona sus modelos antes de usar el agente correspondiente. El agente Claude tiene un modelo inicial recomendado; el agente Codex no fija una versión concreta para respetar los modelos disponibles en tu cuenta.
 
 HORUS mantiene una única interfaz OpenCode. Claude y los modelos OpenAI se seleccionan desde el flujo de proveedores/modelos de OpenCode, sin abrir terminales de agente independientes.
 
 ## Claude Code dentro de OpenCode
 
-OpenCode V2 incluye el proveedor oficial `Claude Agent`. HORUS intenta instalar Claude Code en el HOME privado de OpenCode y valida que la versión sea 2.1.248 o posterior. Si esa instalación opcional falla, OpenCode sigue arrancando; el agente Claude no aparece hasta que la CLI esté disponible.
+OpenCode V2 incluye el proveedor oficial `Claude Agent`. HORUS intenta instalar Claude Code en el HOME privado de OpenCode y valida que la versión sea 2.1.248 o posterior. En el primer inicio el acceso puede aparecer mientras se completa esa instalación; si la descarga falla, OpenCode sigue arrancando, pero el agente no funcionará hasta que la CLI esté disponible.
 
 1. Abre la sesión OpenCode.
 2. Ejecuta `claude auth login` una sola vez en ese HOME y completa el inicio de sesión.
 3. En OpenCode, ejecuta `/connect` y elige **Claude Agent**.
-4. Ejecuta `/models` y selecciona un modelo Claude.
-5. En el selector de agentes, elige `horus-claude-code`.
+4. En el selector de agentes, elige `horus-claude-code`.
+5. El modelo inicial es `claude-agent/opus#high`; puedes cambiarlo desde `/models` si tu cuenta ofrece otra variante.
 
 Claude y OpenCode tienen HOME separados. HORUS instala un ejecutable propio de Claude en el HOME de OpenCode; no copia `~/.claude`, tokens ni credenciales desde el perfil Claude independiente.
 
