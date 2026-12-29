@@ -196,7 +196,7 @@ export function ProjectHubScreen({toolName, connected, projects, loadingRepos, g
             </View>
             {mode === 'folder' ? (
               <View style={styles.formRow}>
-                <TextInput accessibilityLabel="Nombre de la nueva carpeta del proyecto" autoCapitalize="none" autoCorrect={false} maxLength={48} onChangeText={setNewProject} onSubmitEditing={create} placeholder="my-project" placeholderTextColor={uiColors.subdued} returnKeyType="go" style={styles.input} testID="project-new-name" value={newProject} />
+                <TextInput accessibilityLabel="Nombre de la nueva carpeta del proyecto" autoCapitalize="none" autoCorrect={false} maxLength={48} onChangeText={setNewProject} onSubmitEditing={create} placeholder="mi-proyecto" placeholderTextColor={uiColors.subdued} returnKeyType="go" style={styles.input} testID="project-new-name" value={newProject} />
                 <Pressable accessibilityRole="button" onPress={create} style={styles.smallButton} testID="project-create"><Text style={styles.smallButtonText}>Crear</Text></Pressable>
               </View>
             ) : (
