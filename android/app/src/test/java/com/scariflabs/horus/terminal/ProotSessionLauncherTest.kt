@@ -1555,28 +1555,28 @@ class ProotSessionLauncherTest {
       Files.createSymbolicLink(entry.toPath(), payloadTarget.toPath())
       File(home, ".local/bin/opencode").apply {
         requireNotNull(parentFile).mkdirs()
-        writeText("#!/bin/sh\\nexec \\\"\\$HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe\\\" \\\"\\$@\\\"\\n")
+        writeText("#!/bin/sh\nexec \\"\$HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe\\" \\"\$@\\"\n")
         setExecutable(true)
       }
       val claudeLauncher = File(home, ".local/bin/claude").apply {
-        writeText("#!/bin/sh\\n")
+        writeText("#!/bin/sh\n")
         setExecutable(true)
       }
       val attributes = Files.readAttributes(entry.toPath(), "unix:size,lastModifiedTime,ino,dev")
       val stamp = "${attributes["size"]}:${(attributes["lastModifiedTime"] as FileTime).toMillis() / 1000}:${attributes["ino"]}:${attributes["dev"]}"
       File(home, ".cache/horus/opencode.ready").apply {
         requireNotNull(parentFile).mkdirs()
-        writeText("ready:$stamp\\n")
+        writeText("ready:$stamp\n")
       }
       val hostProc = File(base, "proc").apply { mkdirs() }
-      File(hostProc, "stat").writeText("live stat\\n")
-      File(hostProc, "loadavg").writeText("0.01 0.02 0.03 1/2 3\\n")
+      File(hostProc, "stat").writeText("live stat\n")
+      File(hostProc, "loadavg").writeText("0.01 0.02 0.03 1/2 3\n")
       val launcher = launcher(base, hostProc)
 
       assertTrue(launcher.hasProvisionedToolchain(rootfs, home, TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE))
       assertTrue(claudeLauncher.delete())
       assertFalse(launcher.hasProvisionedToolchain(rootfs, home, TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE))
-      claudeLauncher.writeText("#!/bin/sh\\n")
+      claudeLauncher.writeText("#!/bin/sh\n")
       claudeLauncher.setExecutable(true)
       assertTrue(launcher.hasProvisionedToolchain(rootfs, home, TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE))
       // Debian's npm is npm's own release in /usr/local/bin.
