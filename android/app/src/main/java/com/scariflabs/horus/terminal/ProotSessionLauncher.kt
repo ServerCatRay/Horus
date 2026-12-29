@@ -2407,11 +2407,11 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
         stage="${'$'}HOME/.local/opencode-v2"
         npm install --global --prefix "${'$'}stage" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
         entry="${'$'}stage/lib/node_modules/@opencode/cli/bin/opencode.cjs"
-        test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && "${'$'}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'$'}entry"
+        test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && /usr/bin/node "${'$'}entry" --version | grep -qx "opencode v2.6.7" && write_launcher /usr/bin/node "${'$'}entry"
       }
       opencode_v2_ready() {
         entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
-        test -x "${'$'}entry" && [ "$("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
+        test -x "${'$'}entry" && [ "$(/usr/bin/node "${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
         test -x "${'$'}launcher" && { [ "${'$'}tool" != codex ] || codex_stamped; } && { [ "${'$'}tool" != opencode ] || opencode_v2_ready; }
