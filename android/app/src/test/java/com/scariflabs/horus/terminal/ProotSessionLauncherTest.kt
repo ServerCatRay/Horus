@@ -639,6 +639,48 @@ class ProotSessionLauncherTest {
       )
       assertTrue(readyLaunch.environment.contains("HORUS_SKIP_TOOLCHAIN_PROVISION=1"))
       assertTrue(readyLaunch.argv.any { it.contains("HORUS_SKIP_TOOLCHAIN_PROVISION") })
+
+      val openCodeHome = File(base, "harness-homes/opencode").apply { mkdirs() }
+      File(openCodeHome, ".local/bin/claude").apply {
+        requireNotNull(parentFile).mkdirs()
+        writeText("#!/bin/sh\nexit 0\n")
+        setExecutable(true)
+      }
+      val openCodeLaunch = launcher(base, hostProc).toolchainSessionLaunchSpec(
+        rootfsDir = rootfs,
+        guestHomeDir = openCodeHome,
+        workspaceDir = workspace,
+        guestUsername = "harness_opencode",
+        guestUid = 61_003,
+        guestGid = 1_000,
+        target = TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE,
+        sessionCommand = "exec opencode",
+        provision = false,
+      )
+      val openCodeConfig = openCodeLaunch.environment.first { it.startsWith("OPENCODE_CONFIG_CONTENT=") }
+      assertTrue(openCodeLaunch.environment.contains("OPENCODE_CLAUDE_PATH=/home/harness_opencode/.local/bin/claude"))
+      assertTrue(openCodeConfig.contains("horus-claude-code"))
+      assertTrue(openCodeConfig.contains("claude-agent/opus#high"))
+      assertTrue(openCodeConfig.contains("horus-codex"))
+      assertTrue(openCodeConfig.contains("openai/gpt-6.1-sol"))
+      assertTrue(openCodeConfig.contains("no ejecuta Codex CLI"))
+
+      val openCodeHomeWithoutClaude = File(base, "harness-homes/opencode-no-claude").apply { mkdirs() }
+      val openCodeLaunchWithoutClaude = launcher(base, hostProc).toolchainSessionLaunchSpec(
+        rootfsDir = rootfs,
+        guestHomeDir = openCodeHomeWithoutClaude,
+        workspaceDir = workspace,
+        guestUsername = "harness_opencode_no_claude",
+        guestUid = 61_004,
+        guestGid = 1_000,
+        target = TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE,
+        sessionCommand = "exec opencode",
+        provision = false,
+      )
+      val codexOnlyConfig = openCodeLaunchWithoutClaude.environment.first { it.startsWith("OPENCODE_CONFIG_CONTENT=") }
+      assertFalse(openCodeLaunchWithoutClaude.environment.any { it.startsWith("OPENCODE_CLAUDE_PATH=") })
+      assertFalse(codexOnlyConfig.contains("horus-claude-code"))
+      assertTrue(codexOnlyConfig.contains("horus-codex"))
     } finally {
       base.deleteRecursively()
     }
@@ -1430,6 +1472,7 @@ class ProotSessionLauncherTest {
       }
       command("zsh", "exit 0")
       command("node", "exit 0")
+      command("claude", "printf '2.1.267\\n'")
       // This fast-path fixture has a ready Node/npm toolchain on either host
       // distribution. Never let a missing fixture invoke the host's apt/apk.
       for (manager in listOf("apt-get", "apk")) {
@@ -1584,10 +1627,10 @@ class ProotSessionLauncherTest {
 
       assertTrue(launcher.hasProvisionedToolchain(rootfs, home, TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE))
       assertTrue(claudeLauncher.delete())
-      assertFalse(launcher.hasProvisionedToolchain(rootfs, home, TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE))
-      claudeLauncher.writeText("#!/bin/sh\nexec \"\$HOME/.local/share/claude/claude\" \"\$@\"\n")
-      claudeLauncher.setExecutable(true)
-      assertTrue(launcher.hasProvisionedToolchain(rootfs, home, TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE))
+      assertTrue(
+        "Claude Agent is optional; a valid OpenCode runtime remains ready without the Claude CLI",
+        launcher.hasProvisionedToolchain(rootfs, home, TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE),
+      )
       // Debian's npm is npm's own release in /usr/local/bin.
       val debianNpm = File(rootfs, "usr/local/bin/npm").apply { requireNotNull(parentFile).mkdirs() }
       assertTrue(File(rootfs, "usr/bin/npm").renameTo(debianNpm))
