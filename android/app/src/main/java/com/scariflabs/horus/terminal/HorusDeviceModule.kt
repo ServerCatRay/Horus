@@ -141,8 +141,7 @@ class HorusDeviceModule(
         return
       }
       try {
-        ContextCompat.startForegroundService(
-          appContext,
+        appContext.startForegroundService(
           Intent(appContext, HorusMasterForegroundService::class.java),
         )
       } catch (_: RuntimeException) {
