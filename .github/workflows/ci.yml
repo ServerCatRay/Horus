@@ -69,6 +69,9 @@ jobs:
       - name: Browser MCP security tests
         run: python3 -m unittest discover -s scripts -p 'test_horus_browser_mcp.py'
 
+      - name: OpenCode V2 bootstrap tests
+        run: python3 -m unittest discover -s scripts -p 'test_horus_opencode_v2_setup.py'
+
       - name: OpenCode V2 bootstrap shell syntax
         run: sh -n android/app/src/main/assets/scripts/horus-opencode-v2-setup.sh
 
