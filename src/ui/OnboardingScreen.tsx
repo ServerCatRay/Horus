@@ -136,7 +136,7 @@ export function OnboardingScreen({rootfsInstalled, actions, permissions = DEFAUL
       return (
         <AuthScreenLayout brandTestID="setup" footer={<PrimaryButton label="CONTINUE  →" onPress={submitAccount} testID="profile-continue" />} pinned screenTestID="onboarding-account">
           <View style={styles.step}>
-            <StepHeader detail="Los agentes pueden utilizar tu código y tus cuentas. Tu contraseña los protege si alguien coge tu teléfono." step={stepNumber} title="Create your user" />
+            <StepHeader detail="Los agentes pueden utilizar tu código y tus cuentas. Tu contraseña los protege si alguien coge tu teléfono." step={stepNumber} title="Crea tu usuario" />
             <AccountForm distroName={DISTRO_NAMES[distro]} draft={account} onSubmit={submitAccount} />
           </View>
         </AuthScreenLayout>
@@ -164,7 +164,7 @@ function DistroStep({step, distro, onChoose, onContinue}: Readonly<{step: number
   return (
     <AuthScreenLayout brandTestID="setup" footer={<PrimaryButton label="CONTINUE  →" onPress={onContinue} testID="distro-continue" />} pinned screenTestID="onboarding-distro">
       <View style={styles.step}>
-        <StepHeader detail="Más adelante podrás añadir otro usuario desde Ajustes." step={step} title="Choose your Linux" />
+        <StepHeader detail="Más adelante podrás añadir otro usuario desde Ajustes." step={step} title="Elige tu distribución Linux" />
         <View accessibilityRole="radiogroup" style={styles.distros}>
           {DISTRO_OPTIONS.map(option => {
             const selected = option.distro === distro;
@@ -268,7 +268,7 @@ function PermissionsStep({step, permissions, onContinue}: PermissionsStepProps):
   return (
     <AuthScreenLayout brandTestID="setup" footer={footer} pinned screenTestID="onboarding-permissions">
       <View style={styles.step}>
-        <StepHeader detail="Para que los agentes sigan trabajando con la pantalla apagada." step={step} title="Keep your agents running" />
+        <StepHeader detail="Para que los agentes sigan trabajando con la pantalla apagada." step={step} title="Mantén tus agentes en ejecución" />
         <View style={styles.checklist}>
           <PermissionCheck allowed={notificationsAllowed} detail="When an agent finishes or needs you." icon="bell" label="Notifications" onPress={state.requestNotifications} testID="permission-notifications" />
           <PermissionCheck allowed={batteryAllowed} detail="So Android doesn’t pause agents." icon="battery" label="Unrestricted battery" onPress={state.requestBattery} testID="permission-battery" />
@@ -534,7 +534,7 @@ function KeysStep({step, onDone}: Readonly<{step: number; onDone: () => void}>):
   return (
     <AuthScreenLayout brandTestID="setup" footer={<PrimaryButton label="START USING HORUS  →" onPress={onDone} testID="onboarding-done" />} pinned screenTestID="onboarding-keys">
       <View style={styles.step}>
-        <StepHeader detail="Las teclas que faltan en tu teléfono aparecen sobre el teclado. Pruébalas." step={step} title="Terminal keys" />
+        <StepHeader detail="Las teclas que faltan en tu teléfono aparecen sobre el teclado. Pruébalas." step={step} title="Teclas de terminal" />
         <View accessibilityLiveRegion="polite" style={styles.keyInfo} testID="onboarding-key-card">
           <Text style={[styles.keyInfoLabel, info === undefined && styles.keyInfoPrompt]} testID="onboarding-key-label">{info?.label ?? 'TAP A KEY'}</Text>
           <Text numberOfLines={2} style={styles.keyInfoDetail} testID="onboarding-key-detail">{info?.detail ?? 'See what each one does.'}</Text>
