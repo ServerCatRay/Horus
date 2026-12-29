@@ -1114,7 +1114,7 @@ class ProotSessionLauncher(
   }
 
   private fun hasOpenCodePayload(guestHomeDir: File): Boolean {
-    val entry = File(guestHomeDir, ".local/lib/node_modules/@opencode/cli/bin/opencode.cjs")
+    val entry = File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs")
     if (!entry.isFile || !entry.canRead() || !entry.canExecute()) return false
     // The V2 npm entry point is a Node launcher, not an ELF file. The
     // provisioning script runs --version inside the guest before stamping it.
@@ -1124,7 +1124,7 @@ class ProotSessionLauncher(
   }
 
   private fun openCodePayloadStamp(guestHomeDir: File): String? {
-    val entry = File(guestHomeDir, ".local/lib/node_modules/@opencode/cli/bin/opencode.cjs")
+    val entry = File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs")
       .takeIf { it.isFile && it.canExecute() } ?: return null
     val codexStamp = codexPayloadStamp(guestHomeDir) ?: return null
     val openCodeStamp = filePayloadStamp(entry) ?: return null
@@ -1217,7 +1217,7 @@ class ProotSessionLauncher(
           hasCodexPayload(guestHomeDir) &&
           hasProcpsPs(rootfsDir)
       TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE ->
-        hasPortableShellLauncher(guestHomeDir, launcher, ".local/lib/node_modules/@opencode/cli/bin/opencode.cjs") &&
+        hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs") &&
           hasOpenCodePayload(guestHomeDir) &&
           hasCodexPayload(guestHomeDir)
       else -> false
@@ -2659,7 +2659,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
         test -f "${'
       }
       opencode_v2_ready() {
@@ -3919,7 +3919,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
         test -f "${'
       }
       opencode_v2_ready() {
@@ -5179,7 +5179,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
         test -f "${'
       }
       opencode_v2_ready() {
@@ -6405,7 +6405,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
         test -f "${'
       }
       opencode_v2_ready() {
@@ -7665,7 +7665,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
         test -f "${'
       }
       opencode_v2_ready() {
@@ -8925,7 +8925,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
         test -f "${'
       }
       opencode_v2_ready() {
@@ -10151,7 +10151,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
         test -f "${'
       }
       opencode_v2_ready() {
@@ -11411,7 +11411,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
         test -f "${'
       }
       opencode_v2_ready() {
@@ -12671,7 +12671,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
         test -f "${'
       }
       opencode_v2_ready() {
@@ -13897,7 +13897,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
         test -f "${'
       }
       opencode_v2_ready() {
@@ -15157,7 +15157,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
         test -f "${'
       }
       opencode_v2_ready() {
@@ -16417,7 +16417,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
         test -f "${'
       }
       opencode_v2_ready() {
@@ -17643,7 +17643,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
         test -f "${'
       }
       opencode_v2_ready() {
@@ -18903,7 +18903,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
         test -f "${'
       }
       opencode_v2_ready() {
@@ -20163,7 +20163,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
         test -f "${'
       }
       opencode_v2_ready() {
@@ -21389,7 +21389,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
         test -f "${'
       }
       opencode_v2_ready() {
@@ -22649,7 +22649,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
         test -f "${'
       }
       opencode_v2_ready() {
@@ -23909,7 +23909,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
         test -f "${'
       }
       opencode_v2_ready() {
