@@ -223,7 +223,7 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
         {masterOwner || masterUnclaimed ? (
           <SettingsSection
             title="HORUS-MASTER"
-            footer={masterError ?? (masterDuration === 0 ? 'Sin caducidad temporal. Se revoca al bloquear, cerrar sesión o cerrar el proceso.' : 'La duración elegida se aplicará a la próxima activación de HORUS-MASTER.')}>
+            footer={masterError ?? (masterDuration === 0 ? 'Sin caducidad temporal. Solo se revoca al desactivar HORUS-MASTER; la recuperación tras muerte del proceso aún está pendiente.' : 'La duración elegida se aplicará a la próxima activación de HORUS-MASTER.')}>
             <SettingsRow
               icon="layers"
               label="Estado"
@@ -242,7 +242,7 @@ export function SessionSettingsScreen({onBack, openUrl = url => Linking.openURL(
             {masterActive ? null : (
               <SettingsRow
                 label="Palabra de activación"
-                detail={masterUnclaimed ? "Esta instalación aún no tiene propietario. La primera activación solicitará confirmar la propiedad y autenticarse." : "La autenticación biométrica o contraseña se solicitará después."}
+                detail={masterUnclaimed ? "Esta instalación aún no tiene propietario. La primera activación solicitará confirmar la propiedad y verificar la contraseña de HORUS." : "Se solicitará la contraseña original de inicio de sesión de HORUS."}
                 right={(
                   <View style={styles.masterActivation}>
                     <TextInput
