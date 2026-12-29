@@ -69,13 +69,13 @@ if [ -f "$jsonc" ]; then
   # Create only missing files; never overwrite a user-customized agent.
   agents_dir="$config_dir/agents"
   if [ -L "$agents_dir" ]; then
-    printf '%s\\n' 'HORUS: refusing a symlinked OpenCode agents directory.' >&2
+    printf '%s\n' 'HORUS: refusing a symlinked OpenCode agents directory.' >&2
     exit 1
   fi
   mkdir -p "$agents_dir"
   if [ -L "$agents_dir/horus-codex.md" ] ||
     { [ "$claude_ready" = "1" ] && [ -L "$agents_dir/horus-claude-code.md" ]; }; then
-    printf '%s\\n' 'HORUS: refusing a symlinked HORUS agent file.' >&2
+    printf '%s\n' 'HORUS: refusing a symlinked HORUS agent file.' >&2
     exit 1
   fi
   umask 077
@@ -93,7 +93,7 @@ const agents = [{
     "",
     "You are the HORUS OpenAI/Codex model agent. Use the model selected for this OpenCode session. Do not claim to be Codex CLI; this agent uses the active OpenCode model provider.",
     "",
-  ].join("\\n"),
+  ].join("\n"),
 }]
 if (process.env.HORUS_CLAUDE_AGENT_READY === "1") {
   agents.push({
@@ -107,7 +107,7 @@ if (process.env.HORUS_CLAUDE_AGENT_READY === "1") {
       "",
       "You are the HORUS Claude Code agent. Use the native Claude Agent provider configured for this OpenCode session.",
       "",
-    ].join("\\n"),
+    ].join("\n"),
   })
 }
 for (const agent of agents) {
@@ -128,7 +128,7 @@ for (const agent of agents) {
   }
 }
 NODE
-  printf '%s\\n' 'HORUS: JSONC config preserved; global HORUS agent files are available.'
+  printf '%s\n' 'HORUS: JSONC config preserved; global HORUS agent files are available.'
   exit 0
 fi
 mkdir -p "$config_dir"
