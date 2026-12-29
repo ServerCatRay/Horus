@@ -1566,6 +1566,10 @@ class ProotSessionLauncherTest {
         writeText("#!/bin/sh\nexec \"\$HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs\" \"\$@\"\n")
         setExecutable(true)
       }
+      val claudeLauncher = File(home, ".local/bin/claude").apply {
+        writeText("#!/bin/sh\nexec \"\$HOME/.local/share/claude/claude\" \"\$@\"\n")
+        setExecutable(true)
+      }
       val attributes = Files.readAttributes(entry.toPath(), "unix:size,lastModifiedTime,ino,dev")
       val stamp = "${attributes["size"]}:${(attributes["lastModifiedTime"] as FileTime).toMillis() / 1000}:${attributes["ino"]}:${attributes["dev"]}"
       File(home, ".cache/horus/opencode.ready").apply {
@@ -1577,6 +1581,11 @@ class ProotSessionLauncherTest {
       File(hostProc, "loadavg").writeText("0.01 0.02 0.03 1/2 3\n")
       val launcher = launcher(base, hostProc)
 
+      assertTrue(launcher.hasProvisionedToolchain(rootfs, home, TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE))
+      assertTrue(claudeLauncher.delete())
+      assertFalse(launcher.hasProvisionedToolchain(rootfs, home, TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE))
+      claudeLauncher.writeText("#!/bin/sh\nexec \"\$HOME/.local/share/claude/claude\" \"\$@\"\n")
+      claudeLauncher.setExecutable(true)
       assertTrue(launcher.hasProvisionedToolchain(rootfs, home, TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE))
       // Debian's npm is npm's own release in /usr/local/bin.
       val debianNpm = File(rootfs, "usr/local/bin/npm").apply { requireNotNull(parentFile).mkdirs() }
