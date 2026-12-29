@@ -171,6 +171,9 @@ internal object ProvisioningProcess {
       if (!Thread.currentThread().isInterrupted) runCatching { drain.join(500) }
       runCatching { process.inputStream.close() }
       if (drain.isAlive) { drain.interrupt(); runCatching { drain.join(500) } }
+      // Stream teardown can clear the caller's interrupt flag on some JVM/Android runtimes.
+      // Cancellation is part of the caller contract, so restore it after all cleanup has finished.
+      if (outcome == "cancelled") Thread.currentThread().interrupt()
     }
     val result = output.result(outcome, runCatching { process.exitValue() }.getOrNull())
     return if (result.succeeded && result.stage?.endsWith("_failed") == true) result.copy(outcome = "incomplete") else result

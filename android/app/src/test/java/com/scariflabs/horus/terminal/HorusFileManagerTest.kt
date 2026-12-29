@@ -81,6 +81,22 @@ class HorusFileManagerTest {
   }
 
   @Test
+  fun rejectsEmptyPathsForEveryMutation() {
+    val operations = listOf("create_file", "create_directory", "rename", "delete", "copy", "move")
+    for (operation in operations) {
+      val result = manager.perform(
+        operation,
+        "workspace",
+        emptyList(),
+        if (operation == "copy" || operation == "move") "home" else null,
+        if (operation == "copy" || operation == "move") emptyList() else null,
+        if (operation == "rename") "renamed" else null,
+      )
+      assertTrue("$operation must reject an empty path", result == HorusFileManager.Outcome.Failure("invalid_path"))
+    }
+  }
+
+  @Test
   fun refusesOverwritesAndRootDeletion() {
     assertTrue(manager.perform("create_file", "home", listOf("a.txt"), null, null, null) is HorusFileManager.Outcome.Success)
     assertTrue(manager.perform("create_file", "home", listOf("a.txt"), null, null, null) is HorusFileManager.Outcome.Failure)

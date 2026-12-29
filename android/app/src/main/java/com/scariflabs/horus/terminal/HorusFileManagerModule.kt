@@ -36,7 +36,7 @@ class HorusFileManagerModule(
       executor.execute {
         try {
         val storePaths = DistroStorePaths(File(context.filesDir, TerminalRuntimeContract.STORAGE_ROOT_DIR_NAME))
-        val distro = runCatching {
+        val activeRecord = try {
           DistroStoreCore(
             paths = storePaths,
             downloader = HttpArchiveDownloader(),
@@ -49,8 +49,16 @@ class HorusFileManagerModule(
                 entry: RootfsCatalogEntry,
               ): GuestProbeResult = throw UnsupportedOperationException("File manager does not run guest probes")
             },
-          ).readActiveRecord()?.distro
-        }.getOrNull() ?: RootfsCatalog.DISTRO_ALPINE
+          ).readActiveRecord()
+        } catch (_: Exception) {
+          promise.resolve(error("runtime_unavailable"))
+          return@execute
+        }
+        val distro = activeRecord?.distro
+        if (distro == null || distro !in ProfileUsersCore.DISTROS) {
+          promise.resolve(error("runtime_unavailable"))
+          return@execute
+        }
         val manager = HorusFileManager(storePaths.homeFor(distro).toPath(), storePaths.defaultWorkspace.toPath())
         val outcome = manager.perform(operation, root, path, destinationRoot, destinationPath, newName)
         val result = when (outcome) {
