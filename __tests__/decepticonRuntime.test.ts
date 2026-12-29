@@ -65,6 +65,7 @@ describe('DecepticonRuntimeController', () => {
     const runtime = new DecepticonRuntimeController(driver({connect}));
     const first = runtime.enable();
     const second = runtime.enable();
+    await Promise.resolve();
     expect(connect).toHaveBeenCalledTimes(1);
     finish({availableRoles: ['recon']});
     await Promise.all([first, second]);
@@ -101,6 +102,7 @@ describe('DecepticonRuntimeController', () => {
     }));
     const runtime = new DecepticonRuntimeController(driver({connect}));
     const pending = runtime.enable();
+    await Promise.resolve();
     runtime.markDisconnected('network lost during connect');
     finish({availableRoles: ['recon']});
     await pending;
