@@ -1114,22 +1114,35 @@ class ProotSessionLauncher(
   }
 
   private fun hasOpenCodePayload(guestHomeDir: File): Boolean {
-    val entry = listOf(
-      File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"),
-      File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"),
-    ).firstOrNull { it.isFile && it.canExecute() } ?: return false
+    // OpenCode's npm postinstall copies the platform-native ELF over the
+    // package's bin/opencode.cjs entry point. The suffix remains .cjs, but
+    // the installed file must be a 64-bit little-endian AArch64 executable.
+    val entry = File(
+      guestHomeDir,
+      ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs",
+    )
+    if (!entry.isFile || !entry.canRead() || !entry.canExecute()) return false
     return runCatching {
       entry.inputStream().use {
-        it.read() == 0x7f && it.read() == 0x45 && it.read() == 0x4c && it.read() == 0x46
+        val header = ByteArray(20)
+        it.read(header) == header.size &&
+          header[0] == 0x7f.toByte() &&
+          header[1] == 0x45.toByte() &&
+          header[2] == 0x4c.toByte() &&
+          header[3] == 0x46.toByte() &&
+          header[4] == 2.toByte() &&
+          header[5] == 1.toByte() &&
+          header[18] == 0xb7.toByte() &&
+          header[19] == 0.toByte()
       }
     }.getOrDefault(false)
   }
 
   private fun openCodePayloadStamp(guestHomeDir: File): String? {
-    val entry = listOf(
-      File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"),
-      File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"),
-    ).firstOrNull { it.isFile && it.canExecute() } ?: return null
+    val entry = File(
+      guestHomeDir,
+      ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs",
+    ).takeIf { it.isFile && it.canExecute() } ?: return null
     return filePayloadStamp(entry)
   }
 
