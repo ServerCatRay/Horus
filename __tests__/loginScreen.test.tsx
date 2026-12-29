@@ -34,12 +34,12 @@ describe('LoginScreen', () => {
     // The chosen user is the focus; the brand shows only with the user list.
     expect(has('login-logo')).toBe(false);
     expect(has('login-user-alpine-selected')).toBe(true);
-    expect(renderer.root.findByProps({testID: 'login-password'}).props.placeholder).toBe('Enter Password');
+    expect(renderer.root.findByProps({testID: 'login-password'}).props.placeholder).toBe('Introduce la contraseña');
     // One user has nobody to switch to.
     expect(has('login-back')).toBe(false);
 
     await press('login-submit');
-    expect(renderer.root.findByProps({testID: 'login-validation-error'}).props.children).toBe('Enter horus’s password to unlock Horus.');
+    expect(renderer.root.findByProps({testID: 'login-validation-error'}).props.children).toBe('Introduce la contraseña de horus para desbloquear HORUS.');
 
     await type('correct horse');
     await press('login-submit');
@@ -68,7 +68,7 @@ describe('LoginScreen', () => {
     await press('login-user-debian');
     expect(has('login-user-debian-selected')).toBe(true);
     expect(renderer.root.findByProps({testID: 'login-password'}).props.value).toBe('');
-    expect(renderer.root.findByProps({testID: 'login-password'}).props.accessibilityLabel).toBe('deb’s password');
+    expect(renderer.root.findByProps({testID: 'login-password'}).props.accessibilityLabel).toBe('Contraseña de deb');
 
     await type('debian pass');
     await press('login-submit');
