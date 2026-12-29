@@ -1115,8 +1115,8 @@ class ProotSessionLauncher(
 
   private fun hasOpenCodePayload(guestHomeDir: File): Boolean {
     val entry = listOf(
-      File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"),
-      File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"),
+      File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"),
+      File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"),
     ).firstOrNull { it.isFile && it.canExecute() } ?: return false
     return runCatching {
       entry.inputStream().use {
@@ -1127,8 +1127,8 @@ class ProotSessionLauncher(
 
   private fun openCodePayloadStamp(guestHomeDir: File): String? {
     val entry = listOf(
-      File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"),
-      File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"),
+      File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"),
+      File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"),
     ).firstOrNull { it.isFile && it.canExecute() } ?: return null
     return filePayloadStamp(entry)
   }
@@ -1219,8 +1219,8 @@ class ProotSessionLauncher(
           hasCodexPayload(guestHomeDir) &&
           hasProcpsPs(rootfsDir)
       TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE ->
-        (hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe") ||
-          hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe")) &&
+        (hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs") ||
+          hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs")) &&
           hasOpenCodePayload(guestHomeDir)
       else -> false
     }
@@ -2650,7 +2650,7 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
       runCatching { (System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()) / 1000L }.getOrDefault(0L)
     }
   }
-}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
+}}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
         test -f "${'
       }
       agent_ready() {
