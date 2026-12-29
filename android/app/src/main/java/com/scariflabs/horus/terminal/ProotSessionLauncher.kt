@@ -1116,7 +1116,7 @@ class ProotSessionLauncher(
 
   private fun hasOpenCodePayload(guestHomeDir: File): Boolean {
     // OpenCode V2's npm postinstall installs a native Linux ARM64 ELF at this entrypoint.
-    val entry = File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe")
+    val entry = File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs")
     if (!entry.isFile || !entry.canRead() || !entry.canExecute() || Files.isSymbolicLink(entry.toPath())) return false
     return runCatching {
       entry.inputStream().use {
@@ -1131,7 +1131,7 @@ class ProotSessionLauncher(
   }
 
   private fun openCodePayloadStamp(guestHomeDir: File): String? {
-    val entry = File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe")
+    val entry = File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs")
       .takeIf { it.isFile && it.canExecute() && !Files.isSymbolicLink(it.toPath()) } ?: return null
     return filePayloadStamp(entry)
   }
@@ -1222,7 +1222,7 @@ class ProotSessionLauncher(
           hasCodexPayload(guestHomeDir) &&
           hasProcpsPs(rootfsDir)
       TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE ->
-        hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe") &&
+        hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs") &&
           hasOpenCodePayload(guestHomeDir)
       else -> false
     }
@@ -2013,7 +2013,7 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
           exit 23
         fi
       fi
-      opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
+      opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
 
       opencode_payload_valid=false
       opencode_payload_stamp=
@@ -2045,10 +2045,7 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
-        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
-        if [ ! -f "${'$'}opencode_entry" ]; then
-          opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
-        fi
+        opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && "${'$'}opencode_entry" --version >/dev/null; }; then
           mark_provision_stage opencode_failed
           exit 24
@@ -2113,7 +2110,7 @@ EOF
           fi
         else
           if ! {
-            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe
+            opencode_entry=/root/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs
 
             test -f "${'$'}opencode_entry"
             test -x "${'$'}opencode_entry"
@@ -2123,7 +2120,7 @@ EOF
             if [ ! -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ] || [ ! -x "${'$'}opencode_launcher" ] || [ "${'$'}(cat "${'$'}opencode_launcher" 2>/dev/null || true)" != "${'$'}opencode_expected" ]; then
               rm -f "${'$'}opencode_launcher"
               # OpenCode's postinstall selects a native Linux binary named
-              # opencode.exe on Alpine; it must not be passed to Node.
+              # opencode.cjs on Alpine; it must not be passed to Node.
               cat > "${'$'}opencode_launcher" <<EOF
 #!/bin/sh
 exec "\${'$'}HOME/${'$'}opencode_relative" "\${'$'}@"
@@ -2404,11 +2401,11 @@ ${CODEX_INSTALL_SCRIPT.prependIndent("      ")}
       install_opencode() {
         node_packages || return 1
         npm install --global --allow-scripts=@opencode/cli --prefix "${'$'}HOME/.local/opencode-v2" --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7 || return 1
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
         test -f "${'$'}entry" && chmod u+rx "${'$'}entry" && "${'$'}entry" --version | grep -qx "opencode v2.6.7" && write_launcher '' "${'$'}entry"
       }
       opencode_stamped() {
-        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"
+        entry="${'$'}HOME/.local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.cjs"
         test -x "${'$'}entry" && [ "${'$'}("${'$'}entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]
       }
       agent_ready() {
