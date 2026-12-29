@@ -79,6 +79,7 @@ export class DecepticonRuntimeController {
         if (generation !== this.connectionGeneration) return this.snapshot;
         const availableRoles = [...new Set(result.availableRoles.filter(isDecepticonRoleId))];
         if (availableRoles.length === 0) {
+          await this.driver.disconnect({drain: true});
           throw new Error('Decepticon runtime reported no known roles');
         }
         this.publish({state: 'READY', availableRoles});
@@ -107,17 +108,22 @@ export class DecepticonRuntimeController {
       this.publish({state: 'OFF', availableRoles: []});
       return this.snapshot;
     }
+    const generation = this.connectionGeneration;
     this.publish({state: 'STOPPING', availableRoles: []});
     this.transition = (async () => {
       try {
         await this.driver.disconnect({drain: true});
-        this.publish({state: 'OFF', availableRoles: []});
+        if (generation === this.connectionGeneration) {
+          this.publish({state: 'OFF', availableRoles: []});
+        }
       } catch (error) {
-        this.publish({
-          state: 'ERROR',
-          availableRoles: [],
-          message: error instanceof Error ? error.message : 'Shutdown failed',
-        });
+        if (generation === this.connectionGeneration) {
+          this.publish({
+            state: 'ERROR',
+            availableRoles: [],
+            message: error instanceof Error ? error.message : 'Shutdown failed',
+          });
+        }
       }
       return this.snapshot;
     })();
