@@ -40,19 +40,19 @@ function normalizeEndpoint(value: string): string {
     throw new Error('MCP endpoint must not contain credentials or a fragment');
   }
   if (parsed.search !== '') throw new Error('MCP endpoint must not contain query parameters');
-  const path = parsed.pathname.replace(/\\/+$/, '');
+  const path = parsed.pathname.replace(/\/+$/, '');
   parsed.pathname = path.endsWith('/mcp') ? path : `${path}/mcp`;
   return parsed.toString();
 }
 
 function parseSseData(body: string): unknown {
-  const events = body.split(/\\r?\\n\\r?\\n/);
+  const events = body.split(/\r?\n\r?\n/);
   let last: unknown;
   for (const event of events) {
-    const data = event.split(/\\r?\\n/)
+    const data = event.split(/\r?\n/)
       .filter(line => line.startsWith('data:'))
       .map(line => line.slice(5).replace(/^ /, ''))
-      .join('\\n');
+      .join('\n');
     if (data === '' || data === '[DONE]') continue;
     try {
       last = JSON.parse(data) as unknown;
@@ -169,7 +169,7 @@ export class DecepticonMcpClient {
     if (!isRecord(response.result)) throw new Error('Invalid MCP tool result');
     if (response.result.isError === true) {
       const content = Array.isArray(response.result.content) ? response.result.content : [];
-      const message = content.map((item: unknown) => isRecord(item) && typeof item.text === 'string' ? item.text : '').filter(Boolean).join('\\n');
+      const message = content.map((item: unknown) => isRecord(item) && typeof item.text === 'string' ? item.text : '').filter(Boolean).join('\n');
       throw new Error(message || `Decepticon tool failed: ${name}`);
     }
     return response.result;
