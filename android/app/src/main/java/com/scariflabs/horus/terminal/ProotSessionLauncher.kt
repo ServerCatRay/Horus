@@ -2047,7 +2047,7 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
           chmod u+rx "${'$'}opencode_launcher_backup" || true
         fi
         rm -f "${'$'}opencode_launcher"
-        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local/opencode-v2 --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+        if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --allow-scripts=@opencode/cli --prefix /root/.local/opencode-v2 --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
           if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
