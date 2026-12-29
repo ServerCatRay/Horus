@@ -2037,12 +2037,25 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
+        opencode_launcher=/root/.local/bin/opencode
+        opencode_launcher_backup=/root/.cache/horus/opencode-v1-launcher
+        rm -f "${'$'}opencode_launcher_backup"
+        if [ -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ]; then
+          if ! cp -L "${'$'}opencode_launcher" "${'$'}opencode_launcher_backup"; then
+            mark_provision_stage opencode_failed
+            exit 24
+          fi
+          chmod u+rx "${'$'}opencode_launcher_backup" || true
+        fi
+        rm -f "${'$'}opencode_launcher"
         if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
         opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -3284,12 +3297,25 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
+        opencode_launcher=/root/.local/bin/opencode
+        opencode_launcher_backup=/root/.cache/horus/opencode-v1-launcher
+        rm -f "${'$'}opencode_launcher_backup"
+        if [ -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ]; then
+          if ! cp -L "${'$'}opencode_launcher" "${'$'}opencode_launcher_backup"; then
+            mark_provision_stage opencode_failed
+            exit 24
+          fi
+          chmod u+rx "${'$'}opencode_launcher_backup" || true
+        fi
+        rm -f "${'$'}opencode_launcher"
         if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
         opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -4531,12 +4557,25 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
+        opencode_launcher=/root/.local/bin/opencode
+        opencode_launcher_backup=/root/.cache/horus/opencode-v1-launcher
+        rm -f "${'$'}opencode_launcher_backup"
+        if [ -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ]; then
+          if ! cp -L "${'$'}opencode_launcher" "${'$'}opencode_launcher_backup"; then
+            mark_provision_stage opencode_failed
+            exit 24
+          fi
+          chmod u+rx "${'$'}opencode_launcher_backup" || true
+        fi
+        rm -f "${'$'}opencode_launcher"
         if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
         opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -7004,12 +7043,25 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
+        opencode_launcher=/root/.local/bin/opencode
+        opencode_launcher_backup=/root/.cache/horus/opencode-v1-launcher
+        rm -f "${'$'}opencode_launcher_backup"
+        if [ -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ]; then
+          if ! cp -L "${'$'}opencode_launcher" "${'$'}opencode_launcher_backup"; then
+            mark_provision_stage opencode_failed
+            exit 24
+          fi
+          chmod u+rx "${'$'}opencode_launcher_backup" || true
+        fi
+        rm -f "${'$'}opencode_launcher"
         if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
         opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -8251,12 +8303,25 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
+        opencode_launcher=/root/.local/bin/opencode
+        opencode_launcher_backup=/root/.cache/horus/opencode-v1-launcher
+        rm -f "${'$'}opencode_launcher_backup"
+        if [ -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ]; then
+          if ! cp -L "${'$'}opencode_launcher" "${'$'}opencode_launcher_backup"; then
+            mark_provision_stage opencode_failed
+            exit 24
+          fi
+          chmod u+rx "${'$'}opencode_launcher_backup" || true
+        fi
+        rm -f "${'$'}opencode_launcher"
         if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
         opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -10724,12 +10789,25 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
+        opencode_launcher=/root/.local/bin/opencode
+        opencode_launcher_backup=/root/.cache/horus/opencode-v1-launcher
+        rm -f "${'$'}opencode_launcher_backup"
+        if [ -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ]; then
+          if ! cp -L "${'$'}opencode_launcher" "${'$'}opencode_launcher_backup"; then
+            mark_provision_stage opencode_failed
+            exit 24
+          fi
+          chmod u+rx "${'$'}opencode_launcher_backup" || true
+        fi
+        rm -f "${'$'}opencode_launcher"
         if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
         opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -11971,12 +12049,25 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
+        opencode_launcher=/root/.local/bin/opencode
+        opencode_launcher_backup=/root/.cache/horus/opencode-v1-launcher
+        rm -f "${'$'}opencode_launcher_backup"
+        if [ -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ]; then
+          if ! cp -L "${'$'}opencode_launcher" "${'$'}opencode_launcher_backup"; then
+            mark_provision_stage opencode_failed
+            exit 24
+          fi
+          chmod u+rx "${'$'}opencode_launcher_backup" || true
+        fi
+        rm -f "${'$'}opencode_launcher"
         if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
         opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -14444,12 +14535,25 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
+        opencode_launcher=/root/.local/bin/opencode
+        opencode_launcher_backup=/root/.cache/horus/opencode-v1-launcher
+        rm -f "${'$'}opencode_launcher_backup"
+        if [ -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ]; then
+          if ! cp -L "${'$'}opencode_launcher" "${'$'}opencode_launcher_backup"; then
+            mark_provision_stage opencode_failed
+            exit 24
+          fi
+          chmod u+rx "${'$'}opencode_launcher_backup" || true
+        fi
+        rm -f "${'$'}opencode_launcher"
         if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
         opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -15691,12 +15795,25 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
+        opencode_launcher=/root/.local/bin/opencode
+        opencode_launcher_backup=/root/.cache/horus/opencode-v1-launcher
+        rm -f "${'$'}opencode_launcher_backup"
+        if [ -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ]; then
+          if ! cp -L "${'$'}opencode_launcher" "${'$'}opencode_launcher_backup"; then
+            mark_provision_stage opencode_failed
+            exit 24
+          fi
+          chmod u+rx "${'$'}opencode_launcher_backup" || true
+        fi
+        rm -f "${'$'}opencode_launcher"
         if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
         opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -18164,12 +18281,25 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
+        opencode_launcher=/root/.local/bin/opencode
+        opencode_launcher_backup=/root/.cache/horus/opencode-v1-launcher
+        rm -f "${'$'}opencode_launcher_backup"
+        if [ -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ]; then
+          if ! cp -L "${'$'}opencode_launcher" "${'$'}opencode_launcher_backup"; then
+            mark_provision_stage opencode_failed
+            exit 24
+          fi
+          chmod u+rx "${'$'}opencode_launcher_backup" || true
+        fi
+        rm -f "${'$'}opencode_launcher"
         if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
         opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -19411,12 +19541,25 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
+        opencode_launcher=/root/.local/bin/opencode
+        opencode_launcher_backup=/root/.cache/horus/opencode-v1-launcher
+        rm -f "${'$'}opencode_launcher_backup"
+        if [ -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ]; then
+          if ! cp -L "${'$'}opencode_launcher" "${'$'}opencode_launcher_backup"; then
+            mark_provision_stage opencode_failed
+            exit 24
+          fi
+          chmod u+rx "${'$'}opencode_launcher_backup" || true
+        fi
+        rm -f "${'$'}opencode_launcher"
         if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
         opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -21884,12 +22027,25 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
+        opencode_launcher=/root/.local/bin/opencode
+        opencode_launcher_backup=/root/.cache/horus/opencode-v1-launcher
+        rm -f "${'$'}opencode_launcher_backup"
+        if [ -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ]; then
+          if ! cp -L "${'$'}opencode_launcher" "${'$'}opencode_launcher_backup"; then
+            mark_provision_stage opencode_failed
+            exit 24
+          fi
+          chmod u+rx "${'$'}opencode_launcher_backup" || true
+        fi
+        rm -f "${'$'}opencode_launcher"
         if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
         opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
@@ -23131,12 +23287,25 @@ ${ZSH_EXIT_SCRIPT.prependIndent("      ")}
           mark_provision_stage opencode_failed
           exit 24
         fi
+        opencode_launcher=/root/.local/bin/opencode
+        opencode_launcher_backup=/root/.cache/horus/opencode-v1-launcher
+        rm -f "${'$'}opencode_launcher_backup"
+        if [ -f "${'$'}opencode_launcher" ] || [ -L "${'$'}opencode_launcher" ]; then
+          if ! cp -L "${'$'}opencode_launcher" "${'$'}opencode_launcher_backup"; then
+            mark_provision_stage opencode_failed
+            exit 24
+          fi
+          chmod u+rx "${'$'}opencode_launcher_backup" || true
+        fi
+        rm -f "${'$'}opencode_launcher"
         if ! run_downloading OpenCode "${'$'}(npm_download_kb @opencode/cli)" /root/.npm /root/.cache/horus/opencode-install.log npm install --global --prefix /root/.local --no-package-lock --no-audit --no-fund --no-progress --loglevel=error @opencode/cli@2.6.7; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
         opencode_entry=/root/.local/lib/node_modules/@opencode/cli/bin/opencode.cjs
         if ! { test -f "${'$'}opencode_entry" && { [ -x "${'$'}opencode_entry" ] || chmod u+rx "${'$'}opencode_entry"; } && [ "${'$'}("${'$'}opencode_entry" --version 2>/dev/null || true)" = "opencode v2.6.7" ]; }; then
+          if [ -f "${'$'}opencode_launcher_backup" ]; then cp -p "${'$'}opencode_launcher_backup" "${'$'}opencode_launcher" && chmod u+rx "${'$'}opencode_launcher" || true; fi
           mark_provision_stage opencode_failed
           exit 24
         fi
