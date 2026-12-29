@@ -90,6 +90,12 @@ class TerminalSessionSpecFactory(
     } catch (_: Exception) {
       return BuildOutcome.Failure("internal_error")
     }
+    if (toolchainTarget == TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE &&
+      !HorusOpenCodeConfig.ensureCodexProvider(guestHomeDir)
+    ) {
+      android.util.Log.w(LOG_TAG, "opencode_codex_plugin_config_skipped")
+      TerminalDebugLog.record(context, "opencode_codex_plugin_config_skipped")
+    }
     return try {
       val launcher = ProotSessionLauncher(
         runtime = located.runtime,
