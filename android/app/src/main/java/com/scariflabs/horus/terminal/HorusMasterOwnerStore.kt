@@ -2,6 +2,17 @@ package com.scariflabs.horus.terminal
 
 import android.content.SharedPreferences
 
+internal sealed class HorusMasterOwnerRecord {
+  object Unclaimed : HorusMasterOwnerRecord()
+  data class Valid(val distro: String) : HorusMasterOwnerRecord()
+  object Invalid : HorusMasterOwnerRecord()
+}
+
+internal interface HorusMasterOwnerStore {
+  fun read(): HorusMasterOwnerRecord
+  fun claim(distro: String): Boolean
+}
+
 /**
  * Stores the single local HORUS owner profile in app-private preferences.
  *
