@@ -5,7 +5,7 @@ function response(body: unknown, headers: Record<string, string> = {}, status = 
     ok: status >= 200 && status < 300,
     status,
     headers: {get: (name: string) => headers[name] ?? headers[name.toLowerCase()] ?? null} as unknown as Headers,
-    text: async () => body === undefined ? '' : JSON.stringify(body),
+    text: async () => body === undefined ? '' : typeof body === 'string' ? body : JSON.stringify(body),
   } as Response;
 }
 
