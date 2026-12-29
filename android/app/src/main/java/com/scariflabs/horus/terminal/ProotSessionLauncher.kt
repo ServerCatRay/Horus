@@ -1115,8 +1115,8 @@ class ProotSessionLauncher(
 
   private fun hasOpenCodePayload(guestHomeDir: File): Boolean {
     val entry = listOf(
-      File(guestHomeDir, ".local/lib/node_modules/opencode-ai/bin/opencode"),
-      File(guestHomeDir, ".local/lib/node_modules/opencode-ai/bin/opencode.cjs"),
+      File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"),
+      File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"),
     ).firstOrNull { it.isFile && it.canExecute() } ?: return false
     return runCatching {
       entry.inputStream().use {
@@ -1127,8 +1127,8 @@ class ProotSessionLauncher(
 
   private fun openCodePayloadStamp(guestHomeDir: File): String? {
     val entry = listOf(
-      File(guestHomeDir, ".local/lib/node_modules/opencode-ai/bin/opencode"),
-      File(guestHomeDir, ".local/lib/node_modules/opencode-ai/bin/opencode.cjs"),
+      File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"),
+      File(guestHomeDir, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe"),
     ).firstOrNull { it.isFile && it.canExecute() } ?: return null
     return filePayloadStamp(entry)
   }
@@ -1219,8 +1219,8 @@ class ProotSessionLauncher(
           hasCodexPayload(guestHomeDir) &&
           hasProcpsPs(rootfsDir)
       TerminalRuntimeContract.TOOLCHAIN_TARGET_OPENCODE ->
-        (hasPortableShellLauncher(guestHomeDir, launcher, ".local/lib/node_modules/opencode-ai/bin/opencode") ||
-          hasPortableShellLauncher(guestHomeDir, launcher, ".local/lib/node_modules/opencode-ai/bin/opencode.cjs")) &&
+        (hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe") ||
+          hasPortableShellLauncher(guestHomeDir, launcher, ".local/opencode-v2/lib/node_modules/@opencode/cli/bin/opencode.exe")) &&
           hasOpenCodePayload(guestHomeDir)
       else -> false
     }
