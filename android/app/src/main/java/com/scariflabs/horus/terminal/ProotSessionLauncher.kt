@@ -2063,6 +2063,40 @@ ${PACKAGE_LOCK_SCRIPT.prependIndent("      ")}
         opencode_payload_valid=true
       fi
 
+      if [ "${'$' }target" = opencode ]; then
+        # Claude Agent is built into OpenCode V2. Make the Claude CLI installed
+        # into this same private home portable for the non-root harness user.
+        if ! {
+          claude_launcher=/root/.local/bin/claude
+          if [ -L "${'$' }claude_launcher" ]; then
+            claude_target="${'$' }(readlink -f "${'$' }claude_launcher" 2>/dev/null || true)"
+            case "${'$' }claude_target" in
+              /root/*)
+                claude_relative="${'$' }{claude_target#/root/}"
+                rm -f "${'$' }claude_launcher"
+                cat > "${'$' }claude_launcher" <<EOF
+#!/bin/sh
+exec "\${'$' }HOME/${'$' }claude_relative" "\${'$' }@"
+EOF
+                ;;
+              /*)
+                rm -f "${'$' }claude_launcher"
+                cat > "${'$' }claude_launcher" <<EOF
+#!/bin/sh
+exec "\${'$' }claude_target" "\${'$' }@"
+EOF
+                ;;
+              *) exit 25 ;;
+            esac
+          fi
+          test ! -L "${'$' }claude_launcher"
+          if [ ! -x "${'$' }claude_launcher" ]; then chmod u+rx "${'$' }claude_launcher"; fi
+          test -x "${'$' }claude_launcher"
+        }; then
+          mark_provision_stage normalize_failed
+          exit 25
+        fi
+      fi
       if [ "${'$'}target" != shell ] && [ "${'$'}target" != github ]; then
         # npm's global bin links are not consistent across Alpine/PRoot and
         # published entrypoints can lose their execute bit. Rebuild only the
