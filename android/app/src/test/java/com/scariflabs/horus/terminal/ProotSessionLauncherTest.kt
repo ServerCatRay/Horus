@@ -673,7 +673,8 @@ class ProotSessionLauncherTest {
       assertTrue(config.contains("hereda el modelo seleccionado"))
       assertTrue(config.contains("no ejecuta Codex CLI"))
 
-      // First launch provisions Claude before OpenCode starts, so its native agent is configured immediately.
+      // First launch installs Claude in the setup wrapper after root provisioning.
+      // Do not advertise Claude in the environment layer until the CLI exists.
       val firstRunHome = File(base, "harness-homes/opencode-first-run").apply { mkdirs() }
       val firstRunLaunch = launcher(base, hostProc).toolchainSessionLaunchSpec(
         rootfsDir = rootfs,
@@ -687,8 +688,8 @@ class ProotSessionLauncherTest {
         provision = true,
       )
       val firstRunConfig = firstRunLaunch.environment.first { it.startsWith("OPENCODE_CONFIG_CONTENT=") }
-      assertTrue(firstRunConfig.contains("horus-claude-code"))
-      assertTrue(firstRunLaunch.environment.any { it.startsWith("OPENCODE_CLAUDE_PATH=") })
+      assertFalse(firstRunConfig.contains("horus-claude-code"))
+      assertFalse(firstRunLaunch.environment.any { it.startsWith("OPENCODE_CLAUDE_PATH=") })
 
       val codexOnlyHome = File(base, "harness-homes/opencode-no-claude").apply { mkdirs() }
       val codexOnlyLaunch = launcher(base, hostProc).toolchainSessionLaunchSpec(
