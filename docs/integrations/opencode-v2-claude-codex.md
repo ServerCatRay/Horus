@@ -9,7 +9,7 @@ Antes de abrir OpenCode, HORUS ejecuta su script de preparación. Este valida la
 - **`horus-claude-code`**: agente principal fijado al proveedor nativo `claude-agent/opus#high`. Solo se añade cuando Claude Code está disponible.
 - **`horus-codex`**: agente principal que hereda el modelo activo. Para usarlo como Codex, primero selecciona un modelo OpenAI/Codex en `/models`.
 
-Si el archivo de configuración del usuario contiene comentarios o sintaxis JSONC, HORUS lo conserva intacto y no inyecta los accesos directos automáticamente. En ese caso se puede seguir conectando y seleccionando proveedores manualmente; no se arriesga a destruir la configuración personal.
+Si el archivo de configuración del usuario contiene comentarios o sintaxis JSONC, HORUS lo conserva intacto y crea los accesos directos como agentes Markdown globales en `~/.config/opencode/agents/`. Si el usuario ya tiene un archivo con ese nombre, HORUS lo conserva sin sobrescribirlo. Así los agentes aparecen en el selector sin reescribir la configuración personal.
 
 ## Claude Code dentro de OpenCode
 
